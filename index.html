@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Club Manager Sim 2026/27 - Transfer Market Expanded</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-subtle: #f6f8fa;
+    --bg-inset: #eff2f5;
+    --border: #d0d7de;
+    --border-muted: #e1e4e8;
+    --text: #1f2328;
+    --text-muted: #656d76;
+    --accent: #0969da;
+    --accent-bg: #ddf4ff;
+    --accent-text: #0969da;
+    --success: #1a7f37;
+    --success-bg: #dafbe1;
+    --warning: #9a6700;
+    --warning-bg: #fff8c5;
+    --danger: #cf222e;
+    --danger-bg: #ffebe9;
+    --star: #bf8700;
+  }
+  body.theme-jef {
+    --accent: #008037;
+    --accent-bg: #fff4b3;
+    --accent-text: #00662c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    font-size: 14px;
+  }
+  header {
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px 0 24px;
+  }
+  .repo-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .repo-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 18px;
+  }
+  .repo-title .owner { color: var(--accent); font-weight: 400; }
+  .repo-title .name { font-weight: 700; color: var(--text); }
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text-muted);
+  }
+  .badge-accent { background: var(--accent-bg); border-color: var(--accent); color: var(--accent-text); }
+  .badge-success { background: var(--success-bg); border-color: #4ac26b; color: var(--success); }
+  .badge-warning { background: var(--warning-bg); border-color: #d4a72c; color: var(--warning); }
+  .badge-danger { background: var(--danger-bg); border-color: #ff8182; color: var(--danger); }
+  .badge-star { background: #fff5cc; border-color: #d4a72c; color: #7a4f01; }
+
+  .stats-pill {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .stats-pill span {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    padding: 4px 10px;
+    border-radius: 6px;
+  }
+
+  nav.tabs {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+  }
+  nav.tabs button {
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 8px 14px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  nav.tabs button:hover { background: var(--bg-inset); border-radius: 6px 6px 0 0; }
+  nav.tabs button.active {
+    font-weight: 700;
+    border-bottom-color: #fd8c73;
+  }
+  body.theme-jef nav.tabs button.active {
+    border-bottom-color: #ffd600;
+  }
+
+  main {
+    max-width: 1180px;
+    margin: 20px auto;
+    padding: 0 20px 60px 20px;
+  }
+  .card {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg);
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .card-header {
+    background: var(--bg-subtle);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 16px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .card-body { padding: 16px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    color: var(--text);
+    cursor: pointer;
+  }
+  .btn:hover { background: var(--bg-inset); }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #ffffff;
+  }
+  .btn-primary:hover { opacity: 0.92; background: var(--accent); }
+  .btn-danger {
+    background: var(--bg);
+    border-color: var(--border);
+    color: var(--danger);
+  }
+  .btn-danger:hover { background: var(--danger-bg); border-color: var(--danger); }
+  .btn-sm { padding: 3px 8px; font-size: 12px; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  th, td {
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--border-muted);
+    text-align: left;
+  }
+  th {
+    background: var(--bg-subtle);
+    font-weight: 600;
+    color: var(--text-muted);
+    font-size: 12px;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #fafbfc; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  .club-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+  }
+  .club-card {
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 14px;
+    cursor: pointer;
+    background: var(--bg);
+    transition: border-color 0.15s;
+  }
+  .club-card:hover { border-color: var(--accent); background: var(--bg-subtle); }
+  .club-card.recommended {
+    border: 2px solid #008037;
+    background: #fffdf0;
+  }
+
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 16px;
+  }
+
+  .commit-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border-muted);
+    gap: 12px;
+  }
+  .commit-item:last-child { border-bottom: none; }
+  .commit-hash {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    color: var(--text-muted);
+    background: var(--bg-subtle);
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid var(--border-muted);
+  }
+  .hidden { display: none !important; }
+  .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .alert-box {
+    padding: 12px 16px;
+    border-radius: 6px;
+    border: 1px solid #d4a72c;
+    background: var(--warning-bg);
+    margin-bottom: 16px;
+  }
+  textarea {
+    width: 100%;
+    height: 180px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--bg-subtle);
+  }
+
+    th.market-sortable { cursor: pointer; user-select: none; white-space: nowrap; }
+    th.market-sortable:hover { color: var(--accent); background: var(--accent-bg); }
+    th.market-sortable::after { content: ""; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="repo-bar">
+    <div class="repo-title">
+      <span class="owner">manager</span> / <span class="name" id="headerClubName">club-sim-2026</span>
+      <span class="badge">main</span>
+      <span class="badge badge-accent" id="headerSeason">2026/27 シーズン</span>
+    </div>
+    <div class="stats-pill" id="headerStats" style="display:none;">
+      <span id="statWeek">第1節 / 38</span>
+      <span id="statBudget">資金: €0.0M</span>
+      <span id="statPos">順位: -位</span>
+    </div>
+  </div>
+  <nav class="tabs hidden" id="mainTabs">
+    <button data-tab="overview" class="active">概要 / 試合</button>
+    <button data-tab="squad">スカッド / 引退意向</button>
+    <button data-tab="transfers">移籍市場 / オファー</button>
+    <button data-tab="academy">アカデミー (★異常値)</button>
+    <button data-tab="table">順位表</button>
+    <button data-tab="save">セーブ / JSON</button>
+  </nav>
+</header>
+
+<main>
+  <section id="setupView">
+    <div class="card">
+      <div class="card-header">
+        <span>クラブを選択して監督に就任する（2026/27 明治安田J1リーグ / 資金10倍モード）</span>
+        <span class="badge badge-success">ライトモード専用・音なし・評判系なし・無制限シーズン</span>
+      </div>
+      <div class="card-body">
+        <p style="margin-bottom:14px; color:var(--text-muted);">
+          あなたが監督となり、移籍・若手昇格・30歳以上選手の引退判断をすべて行います。Jリーグでは <strong>ジェフユナイテッド市原・千葉</strong> をおすすめしています（クラブ規模に応じた資金設定）。
+        </p>
+        <div class="club-grid" id="clubGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="gameView" class="hidden">
+    <div id="tab-overview" class="tab-panel">
+      <div id="retirementAlert" class="alert-box hidden"></div>
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header">
+            <span>次節の試合（プレシーズン選択なし）</span>
+            <button class="btn btn-primary" id="btnPlayMatch">1節すすめる</button>
+          </div>
+          <div class="card-body" id="nextMatchBox"></div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <span>一括進行 / クラブ運営</span>
+            <div class="row-actions">
+              <button class="btn" id="btnSim5">5節すすめる</button>
+              <button class="btn" id="btnSimEnd">シーズン終了まで</button>
+            </div>
+          </div>
+          <div class="card-body" id="clubSummaryBox"></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">直近の試合結果</div>
+        <div class="card-body" id="recentResultsBox" style="color:var(--text-muted);">まだ試合がありません。</div>
+      </div>
+    </div>
+
+    <div id="tab-squad" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-header">
+          <span>トップチーム・スカッド（監督判断）</span>
+          <span class="badge">30歳以上は引退意向が表示されます</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>名前</th><th>POS</th><th class="num">年齢</th><th class="num">OVR</th><th class="num">POT</th><th class="num">市場価値</th><th>状態 / 引退意向</th><th>監督アクション</th>
+              </tr>
+            </thead>
+            <tbody id="squadBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-transfers" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-header">
+          <span>自クラブ選手への獲得オファー</span>
+          <button class="btn btn-sm" id="btnGenOffer">オファーを確認更新</button>
+        </div>
+        <div class="card-body" id="offersBox">現在届いているオファーはありません。</div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <span>移籍市場（J1・J2・J3／プレミアリーグ）</span>
+          <span class="badge badge-accent" id="marketBudgetLabel">予算: €0.0M</span>
+        </div>
+        <div class="card-body" style="padding-bottom:10px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <input id="marketSearch" type="search" placeholder="選手名・クラブ名で検索" style="flex:1;min-width:210px;padding:7px 9px;border:1px solid var(--border);border-radius:6px;font:inherit;">
+            <select id="marketLeague" style="padding:7px 9px;border:1px solid var(--border);border-radius:6px;background:white;font:inherit;">
+              <option value="all">すべてのリーグ</option><option value="J1">J1</option><option value="J2">J2</option><option value="J3">J3</option>
+              <option value="Premier League">プレミアリーグ</option>
+            </select>
+            <span class="badge" id="marketCountLabel">0名</span>
+          </div>
+          <div id="marketDataStatus" role="status" style="margin-top:7px;color:var(--text-muted);font-size:12px;">Jリーグ・プレミアリーグの選手データを読み込み中です…</div>
+          <p style="margin-top:4px;color:var(--text-muted);font-size:12px;">列名をクリックすると「昇順 → 降順 → 指定なし」に切り替わります。年齢・所属・ポジション・能力値は公開選手データを基準にし、OVR/POT・市場価値はゲーム用推定値です。初回読み込みにはインターネット接続が必要です。</p>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th data-market-sort="name" data-label="名前" class="market-sortable">名前 ↕</th><th data-market-sort="club" data-label="現所属" class="market-sortable">現所属 ↕</th><th data-market-sort="league" data-label="リーグ" class="market-sortable">リーグ ↕</th><th data-market-sort="pos" data-label="POS" class="market-sortable">POS ↕</th><th class="num market-sortable" data-market-sort="age" data-label="年齢">年齢 ↕</th><th class="num market-sortable" data-market-sort="ovr" data-label="OVR">OVR ↕</th><th class="num market-sortable" data-market-sort="pot" data-label="POT">POT ↕</th><th class="num market-sortable" data-market-sort="fee" data-label="移籍金">移籍金 ↕</th><th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="marketBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-academy" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-header">
+          <span>ユース・アカデミー（毎シーズン★異常値2名排出）</span>
+          <span class="badge badge-star">ワンクリック昇格</span>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>名前</th><th>POS</th><th class="num">年齢</th><th class="num">OVR</th><th class="num">POT</th><th>特性</th><th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="academyBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-table" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-header">2026/27 明治安田J1リーグ 順位表</div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th class="num">#</th><th>クラブ</th><th class="num">試合</th><th class="num">勝</th><th class="num">分</th><th class="num">敗</th><th class="num">得失</th><th class="num">勝点</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-save" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-header">
+          <span>セーブデータ管理（GitHub方式 JSON エクスポート / インポート）</span>
+          <div class="row-actions">
+            <button class="btn btn-primary btn-sm" id="btnExport">JSONを出力</button>
+            <button class="btn btn-sm" id="btnImport">JSONから復元</button>
+            <button class="btn btn-danger btn-sm" id="btnReset">最初からやり直す</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <p style="margin-bottom:8px; color:var(--text-muted);">ブラウザへの自動保存に加え、JSON形式でコピーしてGitHubリポジトリに保存することもできます。</p>
+          <textarea id="saveTextarea" placeholder="「JSONを出力」を押すとここにセーブデータが表示されます。"></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+const J1_CLUBS = [
+  {
+    id: 'jef', name: 'ジェフユナイテッド市原・千葉', short: 'ジェフ千葉', recommended: true,
+    budget: 120.0, strength: 76,
+    players: [
+      { name:'ホセ・スアレス', pos:'GK', age:31, ovr:77, pot:78 },
+      { name:'薄井 覇斗', pos:'GK', age:27, ovr:70, pot:78 },
+      { name:'鈴木 椋大', pos:'GK', age:32, ovr:72, pot:72 },
+      { name:'岡本 享也', pos:'GK', age:31, ovr:68, pot:70 },
+      { name:'ンドカ・ボニフェイス', pos:'DF', age:30, ovr:76, pot:77 },
+      { name:'久保庭 良太', pos:'DF', age:25, ovr:73, pot:82 },
+      { name:'鈴木 大輔', pos:'DF', age:36, ovr:72, pot:72 },
+      { name:'前 貴之', pos:'DF', age:33, ovr:73, pot:73 },
+      { name:'飯田 貴敬', pos:'DF', age:32, ovr:72, pot:73 },
+      { name:'鳥海 晃司', pos:'DF', age:31, ovr:75, pot:76 },
+      { name:'河野 貴志', pos:'DF', age:30, ovr:72, pot:75 },
+      { name:'石尾 陸登', pos:'DF', age:25, ovr:72, pot:80 },
+      { name:'佐藤 柚太', pos:'DF', age:20, ovr:64, pot:78 },
+      { name:'齋藤 隼士', pos:'DF', age:18, ovr:61, pot:82 },
+      { name:'ダニエル・ホール', pos:'DF', age:27, ovr:73, pot:77 },
+      { name:'田口 泰士', pos:'MF', age:35, ovr:74, pot:74 },
+      { name:'小林 祐介', pos:'MF', age:32, ovr:72, pot:72 },
+      { name:'エドゥアルド', pos:'MF', age:29, ovr:74, pot:78 },
+      { name:'津久井 匠海', pos:'MF', age:24, ovr:73, pot:82 },
+      { name:'米倉 恒貴', pos:'MF', age:38, ovr:68, pot:68 },
+      { name:'椿 直起', pos:'MF', age:26, ovr:75, pot:80 },
+      { name:'杉山 直宏', pos:'MF', age:28, ovr:74, pot:77 },
+      { name:'マテウス・インディオ', pos:'MF', age:27, ovr:76, pot:80 },
+      { name:'姫野 誠', pos:'MF', age:18, ovr:67, pot:89 },
+      { name:'天笠 泰輝', pos:'MF', age:26, ovr:72, pot:77 },
+      { name:'安井 拓也', pos:'MF', age:28, ovr:72, pot:75 },
+      { name:'イサカ・ゼイン', pos:'MF', age:29, ovr:74, pot:77 },
+      { name:'品田 愛斗', pos:'MF', age:27, ovr:74, pot:80 },
+      { name:'伊藤 暖', pos:'MF', age:17, ovr:60, pot:84 },
+      { name:'喜田 陽', pos:'MF', age:26, ovr:71, pot:76 },
+      { name:'日高 大', pos:'MF', age:31, ovr:72, pot:72 },
+      { name:'田中 和樹', pos:'FW', age:26, ovr:75, pot:80 },
+      { name:'呉屋 大翔', pos:'FW', age:32, ovr:73, pot:73 },
+      { name:'石川 大地', pos:'FW', age:30, ovr:74, pot:75 },
+      { name:'矢村 健', pos:'FW', age:29, ovr:74, pot:77 },
+      { name:'ホシャ', pos:'FW', age:29, ovr:75, pot:78 },
+      { name:'エリソン', pos:'FW', age:27, ovr:79, pot:84 }
+    ]
+  },
+  { id: 'kashima', name: '鹿島アントラーズ', short: '鹿島', budget: 250.0, strength: 80 },
+  { id: 'kobe', name: 'ヴィッセル神戸', short: '神戸', budget: 280.0, strength: 80 },
+  { id: 'urawa', name: '浦和レッズ', short: '浦和', budget: 270.0, strength: 78 },
+  { id: 'kawasaki', name: '川崎フロンターレ', short: '川崎F', budget: 240.0, strength: 79 },
+  { id: 'hiroshima', name: 'サンフレッチェ広島', short: '広島', budget: 220.0, strength: 79 },
+  { id: 'machida', name: 'FC町田ゼルビア', short: '町田', budget: 230.0, strength: 79 },
+  { id: 'gamba', name: 'ガンバ大阪', short: 'G大阪', budget: 200.0, strength: 78 },
+  { id: 'fctokyo', name: 'FC東京', short: 'FC東京', budget: 210.0, strength: 78 },
+  { id: 'ymf', name: '横浜F・マリノス', short: '横浜FM', budget: 230.0, strength: 77 },
+  { id: 'kashiwa', name: '柏レイソル', short: '柏', budget: 160.0, strength: 76 },
+  { id: 'cerezo', name: 'セレッソ大阪', short: 'C大阪', budget: 180.0, strength: 76 },
+  { id: 'kyoto', name: '京都サンガF.C.', short: '京都', budget: 160.0, strength: 75 },
+  { id: 'nagoya', name: '名古屋グランパス', short: '名古屋', budget: 190.0, strength: 76 },
+  { id: 'shimizu', name: '清水エスパルス', short: '清水', budget: 150.0, strength: 74 },
+  { id: 'verdy', name: '東京ヴェルディ', short: '東京V', budget: 140.0, strength: 74 },
+  { id: 'fukuoka', name: 'アビスパ福岡', short: '福岡', budget: 130.0, strength: 74 },
+  { id: 'okayama', name: 'ファジアーノ岡山', short: '岡山', budget: 120.0, strength: 73 },
+  { id: 'nagasaki', name: 'V・ファーレン長崎', short: '長崎', budget: 130.0, strength: 73 },
+  { id: 'mito', name: '水戸ホーリーホック', short: '水戸', budget: 100.0, strength: 71 }
+];
+
+const GAME_ECONOMY_MULTIPLIER = 10; // 初期資金と選手価値に共通適用する倍率
+const PLAYER_ROWS = [
+  // J1: 2026/27公式名鑑を中心にした登録選手データ。能力・推定市場価値はゲーム用。
+  ['レオ・セアラ','鹿島アントラーズ','J1','FW',31,82,82,4.8],['鈴木 優磨','鹿島アントラーズ','J1','FW',30,81,82,3.8],['早川 友基','鹿島アントラーズ','J1','GK',27,80,85,3.5],['松村 優太','鹿島アントラーズ','J1','MF',25,77,84,2.0],['安西 幸輝','鹿島アントラーズ','J1','DF',31,76,76,1.2],['元砂 晏翔仁ウデンバ','鹿島アントラーズ','J1','DF',17,69,91,1.8],
+  ['松崎 快','水戸ホーリーホック','J1','MF',29,73,74,0.8],['多田 圭佑','水戸ホーリーホック','J1','DF',25,70,76,0.5],['寺沼 星文','水戸ホーリーホック','J1','FW',24,72,80,0.8],
+  ['西川 周作','浦和レッズ','J1','GK',40,76,76,0.3],['金子 拓郎','浦和レッズ','J1','MF',29,78,80,2.0],['渡邊 凌磨','浦和レッズ','J1','MF',30,78,79,1.8],['松尾 佑介','浦和レッズ','J1','FW',29,77,79,1.8],
+  ['小島 亨介','柏レイソル','J1','GK',29,77,80,1.8],['細谷 真大','柏レイソル','J1','FW',25,79,86,4.0],['戸嶋 祥郎','柏レイソル','J1','MF',30,74,75,0.9],['猿田 遥己','柏レイソル','J1','GK',27,69,73,0.4],
+  ['長倉 幹樹','FC東京','J1','FW',27,78,83,2.5],['安斎 颯馬','FC東京','J1','MF',24,75,83,1.8],['仲川 輝人','FC東京','J1','FW',34,75,75,0.7],['高 宇洋','FC東京','J1','MF',28,76,78,1.4],['マルセロ・ヒアン','FC東京','J1','FW',24,77,83,2.2],
+  ['マテウス','東京ヴェルディ','J1','GK',33,77,77,1.0],['山見 大登','東京ヴェルディ','J1','FW',27,75,79,1.2],['木村 勇大','東京ヴェルディ','J1','FW',25,75,82,1.6],
+  ['谷 晃生','FC町田ゼルビア','J1','GK',25,80,86,3.8],['相馬 勇紀','FC町田ゼルビア','J1','MF',29,80,82,3.0],['昌子 源','FC町田ゼルビア','J1','DF',34,76,76,0.7],['西村 拓真','FC町田ゼルビア','J1','FW',30,78,80,1.8],
+  ['脇坂 泰斗','川崎フロンターレ','J1','MF',31,80,81,3.2],['マルシーニョ','川崎フロンターレ','J1','FW',31,79,79,2.4],['ブローダーセン','川崎フロンターレ','J1','GK',29,77,80,1.8],['佐々木 旭','川崎フロンターレ','J1','DF',26,77,82,2.2],['伊藤 達哉','川崎フロンターレ','J1','FW',29,77,79,1.8],
+  ['アンデルソン・ロペス','横浜F・マリノス','J1','FW',33,80,80,2.0],['ヤン・マテウス','横浜F・マリノス','J1','MF',28,79,82,2.8],['植中 朝日','横浜F・マリノス','J1','MF',24,75,83,1.5],['松原 健','横浜F・マリノス','J1','DF',33,74,74,0.7],
+  ['沖 悠哉','清水エスパルス','J1','GK',27,75,79,1.1],['梅田 透吾','清水エスパルス','J1','GK',26,73,79,0.8],['ジャーメイン 良','清水エスパルス','J1','FW',31,79,80,2.3],['乾 貴士','清水エスパルス','J1','MF',38,74,74,0.3],
+  ['シュミット・ダニエル','名古屋グランパス','J1','GK',34,78,78,1.0],['稲垣 祥','名古屋グランパス','J1','MF',35,77,77,0.8],['森島 司','名古屋グランパス','J1','MF',29,77,80,1.8],['山岸 祐也','名古屋グランパス','J1','FW',33,76,76,0.9],
+  ['ラファエル・エリアス','京都サンガF.C.','J1','FW',27,81,85,4.0],['原 大智','京都サンガF.C.','J1','FW',27,77,81,1.8],['川﨑 颯太','京都サンガF.C.','J1','MF',25,77,83,2.0],
+  ['宇佐美 貴史','ガンバ大阪','J1','FW',34,79,79,1.0],['安部 柊斗','ガンバ大阪','J1','MF',29,77,80,1.5],['半田 陸','ガンバ大阪','J1','DF',24,76,84,2.0],['デニス・ヒュメット','ガンバ大阪','J1','FW',30,77,79,1.4],
+  ['香川 真司','セレッソ大阪','J1','MF',37,74,74,0.3],['西尾 隆矢','セレッソ大阪','J1','DF',25,75,81,1.3],['北野 颯太','セレッソ大阪','J1','FW',22,76,87,2.8],
+  ['大迫 勇也','ヴィッセル神戸','J1','FW',36,79,79,0.8],['武藤 嘉紀','ヴィッセル神戸','J1','FW',34,79,79,1.0],['前川 黛也','ヴィッセル神戸','J1','GK',32,77,78,0.9],['権田 修一','ヴィッセル神戸','J1','GK',37,75,75,0.3],['井手口 陽介','ヴィッセル神戸','J1','MF',30,79,80,1.8],['宮代 大聖','ヴィッセル神戸','J1','FW',26,78,83,2.5],
+  ['レナート・モーザー','ファジアーノ岡山','J1','GK',27,75,80,1.2],['ケヴィン・シルバ','ファジアーノ岡山','J1','GK',31,71,72,0.4],['ルカオ','ファジアーノ岡山','J1','FW',31,74,75,0.8],
+  ['大迫 敬介','サンフレッチェ広島','J1','GK',27,81,86,4.0],['中島 洋太朗','サンフレッチェ広島','J1','MF',20,76,89,3.0],['満田 誠','サンフレッチェ広島','J1','MF',27,78,82,2.4],['塩谷 司','サンフレッチェ広島','J1','DF',38,74,74,0.3],
+  ['永石 拓海','アビスパ福岡','J1','GK',30,73,75,0.6],['小畑 裕馬','アビスパ福岡','J1','GK',25,73,80,0.9],['湯澤 聖人','アビスパ福岡','J1','DF',33,72,72,0.4],
+  ['マテウス・ジェズス','V・ファーレン長崎','J1','MF',29,78,80,2.0],['フアンマ・デルガド','V・ファーレン長崎','J1','FW',36,74,74,0.4],
+  // JEF United Chiba: current 2026 squad. Age/position/name based on J.League roster; game ratings estimated.
+  ['佐藤 柚太','ジェフユナイテッド市原・千葉','J1','DF',20,64,78,0.15],['齋藤 隼士','ジェフユナイテッド市原・千葉','J1','DF',18,61,82,0.15],['ダニエル・ホール','ジェフユナイテッド市原・千葉','J1','DF',27,73,77,0.55],['米倉 恒貴','ジェフユナイテッド市原・千葉','J1','MF',38,68,68,0.10],['伊藤 暖','ジェフユナイテッド市原・千葉','J1','MF',17,60,84,0.15],['喜田 陽','ジェフユナイテッド市原・千葉','J1','MF',26,71,76,0.40],['日高 大','ジェフユナイテッド市原・千葉','J1','MF',31,72,72,0.30],
+  ['ホセ・スアレス','ジェフユナイテッド市原・千葉','J1','GK',31,77,78,1.5],['薄井 覇斗','ジェフユナイテッド市原・千葉','J1','GK',27,70,78,0.6],['鈴木 椋大','ジェフユナイテッド市原・千葉','J1','GK',32,72,72,0.4],['岡本 享也','ジェフユナイテッド市原・千葉','J1','GK',31,68,70,0.2],['ンドカ・ボニフェイス','ジェフユナイテッド市原・千葉','J1','DF',30,76,77,1.3],['久保庭 良太','ジェフユナイテッド市原・千葉','J1','DF',25,73,82,1.0],['鈴木 大輔','ジェフユナイテッド市原・千葉','J1','DF',36,72,72,0.3],['前 貴之','ジェフユナイテッド市原・千葉','J1','DF',33,73,73,0.4],['飯田 貴敬','ジェフユナイテッド市原・千葉','J1','DF',32,72,73,0.4],['鳥海 晃司','ジェフユナイテッド市原・千葉','J1','DF',31,75,76,0.8],['河野 貴志','ジェフユナイテッド市原・千葉','J1','DF',30,72,75,0.5],['石尾 陸登','ジェフユナイテッド市原・千葉','J1','DF',25,72,80,0.9],['田口 泰士','ジェフユナイテッド市原・千葉','J1','MF',35,74,74,0.4],['小林 祐介','ジェフユナイテッド市原・千葉','J1','MF',32,72,72,0.4],['エドゥアルド','ジェフユナイテッド市原・千葉','J1','MF',29,74,78,0.9],['津久井 匠海','ジェフユナイテッド市原・千葉','J1','MF',24,73,82,1.0],['椿 直起','ジェフユナイテッド市原・千葉','J1','MF',26,75,80,1.2],['杉山 直宏','ジェフユナイテッド市原・千葉','J1','MF',28,74,77,0.9],['マテウス・インディオ','ジェフユナイテッド市原・千葉','J1','MF',27,76,80,1.5],['姫野 誠','ジェフユナイテッド市原・千葉','J1','MF',18,67,89,1.3],['天笠 泰輝','ジェフユナイテッド市原・千葉','J1','MF',26,72,77,0.7],['安井 拓也','ジェフユナイテッド市原・千葉','J1','MF',28,72,75,0.6],['イサカ・ゼイン','ジェフユナイテッド市原・千葉','J1','MF',29,74,77,0.9],['品田 愛斗','ジェフユナイテッド市原・千葉','J1','MF',27,74,80,1.0],['田中 和樹','ジェフユナイテッド市原・千葉','J1','FW',26,75,80,1.3],['呉屋 大翔','ジェフユナイテッド市原・千葉','J1','FW',32,73,73,0.5],['石川 大地','ジェフユナイテッド市原・千葉','J1','FW',30,74,75,0.7],['矢村 健','ジェフユナイテッド市原・千葉','J1','FW',29,74,77,0.9],['ホシャ','ジェフユナイテッド市原・千葉','J1','FW',29,75,78,1.0],['エリソン','ジェフユナイテッド市原・千葉','J1','FW',27,79,84,2.8],
+  // J2 / J3 representative players. League membership and player names are based on 2026/27 club rosters; ratings/values are estimates.
+  ['青木 亮太','北海道コンサドーレ札幌','J2','MF',30,74,75,0.8],['駒井 善成','北海道コンサドーレ札幌','J2','MF',34,73,73,0.4],['近藤 友喜','北海道コンサドーレ札幌','J2','MF',25,73,80,0.9],
+  ['原田 欽庸','栃木シティ','J2','GK',40,67,67,0.1],['マテイ・ヨニッチ','栃木シティ','J2','DF',35,73,73,0.3],['鈴木 武蔵','栃木シティ','J2','FW',32,73,74,0.5],
+  ['佐藤 碧','ヴァンラーレ八戸','J2','MF',28,66,69,0.2],['妹尾 直哉','ヴァンラーレ八戸','J2','MF',30,65,65,0.1],
+  ['郷家 友太','ベガルタ仙台','J2','MF',27,74,78,0.8],['中島 元彦','ベガルタ仙台','J2','FW',27,75,79,1.0],['相良 竜之介','ベガルタ仙台','J2','MF',25,72,79,0.7],
+  ['小松 蓮','ブラウブリッツ秋田','J2','FW',27,72,76,0.6],['諸岡 裕人','ブラウブリッツ秋田','J2','MF',28,69,72,0.3],
+  ['國分 伸太郎','モンテディオ山形','J2','MF',32,71,72,0.4],['坂本 亘基','モンテディオ山形','J2','MF',27,72,77,0.6],
+  ['谷村 海那','いわきFC','J2','FW',28,73,78,0.8],['山口 大輝','いわきFC','J2','MF',28,70,73,0.4],
+  ['杉本 健勇','RB大宮アルディージャ','J2','FW',34,73,73,0.5],['泉 柊椰','RB大宮アルディージャ','J2','MF',26,72,78,0.7],['茂木 力也','RB大宮アルディージャ','J2','DF',30,70,71,0.4],
+  ['山田 康太','横浜FC','J2','MF',27,74,79,0.9],['小川 慶治朗','横浜FC','J2','FW',34,70,70,0.3],
+  ['鈴木 章斗','湘南ベルマーレ','J2','FW',23,76,85,1.8],['池田 昌生','湘南ベルマーレ','J2','MF',27,72,77,0.6],
+  ['三平 和司','ヴァンフォーレ甲府','J2','FW',38,68,68,0.1],['鳥海 芳樹','ヴァンフォーレ甲府','J2','MF',27,72,77,0.6],
+  ['谷口 海斗','アルビレックス新潟','J2','FW',31,74,75,0.7],['小見 洋太','アルビレックス新潟','J2','MF',23,73,82,1.0],
+  ['碓井 聖生','カターレ富山','J2','FW',24,69,77,0.4],['松岡 大智','カターレ富山','J2','MF',27,68,72,0.3],
+  ['山田 大記','ジュビロ磐田','J2','MF',37,72,72,0.3],['古川 陽介','ジュビロ磐田','J2','MF',23,73,83,0.9],
+  ['梶川 諒太','藤枝MYFC','J2','MF',37,68,68,0.1],['矢島 慎也','藤枝MYFC','J2','MF',32,72,73,0.4],
+  ['渡 大生','徳島ヴォルティス','J2','FW',33,70,70,0.3],['児玉 駿斗','徳島ヴォルティス','J2','MF',27,71,76,0.5],
+  ['マルクス・ヴィニシウス','FC今治','J2','FW',28,74,77,0.8],['近藤 高虎','FC今治','J2','MF',28,69,72,0.3],
+  ['福田 晃斗','サガン鳥栖','J2','MF',34,71,71,0.3],['富樫 敬真','サガン鳥栖','J2','FW',33,70,70,0.3],
+  ['野村 直輝','大分トリニータ','J2','MF',35,71,71,0.3],['宇津元 伸弥','大分トリニータ','J2','FW',26,70,75,0.4],
+  ['橋本 啓吾','テゲバジャーロ宮崎','J2','FW',28,70,75,0.4],
+  ['伊東 倖希','レイラック滋賀FC','J3','GK',30,68,70,0.2],['櫛引 政敏','レイラック滋賀FC','J3','GK',33,68,68,0.1],['ロメロ・フランク','レイラック滋賀FC','J3','MF',39,68,68,0.1],['久保 瑛史','レイラック滋賀FC','J3','MF',19,66,82,0.3],
+  ['樋口 寛規','福島ユナイテッドFC','J3','FW',34,68,68,0.2],['森 晃太','福島ユナイテッドFC','J3','MF',28,67,70,0.2],
+  ['矢野 貴章','栃木SC','J3','FW',42,66,66,0.1],['佐藤 祥','栃木SC','J3','MF',33,67,68,0.2],
+  ['佐藤 亮','ザスパ群馬','J3','FW',28,69,73,0.3],['風間 宏希','ザスパ群馬','J3','MF',35,67,67,0.1],
+  ['瀬沼 優司','SC相模原','J3','FW',35,67,67,0.1],['田中 陸','SC相模原','J3','MF',27,66,70,0.2],
+  ['浅川 隼人','松本山雅FC','J3','FW',31,70,71,0.3],['菊井 悠介','松本山雅FC','J3','MF',26,70,76,0.4],
+  ['進 昂平','AC長野パルセイロ','J3','FW',31,68,69,0.2],['森川 裕基','AC長野パルセイロ','J3','MF',33,67,67,0.1],
+  ['大谷 駿斗','ツエーゲン金沢','J3','MF',28,69,72,0.3],['加藤 潤也','ツエーゲン金沢','J3','MF',31,68,69,0.2],
+  ['田口 裕也','FC岐阜','J3','FW',25,70,77,0.4],['北 龍磨','FC岐阜','J3','MF',27,67,71,0.2],
+  ['久保 吏久斗','FC大阪','J3','MF',28,68,72,0.2],['島田 拓海','FC大阪','J3','FW',28,68,71,0.2],
+  ['浅川 隼人','奈良クラブ','J3','FW',31,69,70,0.2],['嫁阪 翔太','奈良クラブ','J3','MF',29,67,70,0.2],
+  ['田村 亮介','ガイナーレ鳥取','J3','MF',30,66,68,0.1],['普光院 誠','ガイナーレ鳥取','J3','MF',33,66,66,0.1],
+  ['河野 孝汰','レノファ山口FC','J3','FW',22,72,82,0.7],['山本 駿亮','レノファ山口FC','J3','FW',25,68,73,0.2],
+  ['森 勇人','カマタマーレ讃岐','J3','MF',30,66,67,0.1],['川西 翔太','カマタマーレ讃岐','J3','FW',37,65,65,0.1],
+  ['松田 力','愛媛FC','J3','FW',34,68,68,0.2],['茂木 駿佑','愛媛FC','J3','MF',29,68,71,0.2],
+  ['新谷 聖基','高知ユナイテッドSC','J3','DF',27,65,68,0.1],['小林 心','高知ユナイテッドSC','J3','MF',24,66,73,0.2],
+  ['永井 龍','ギラヴァンツ北九州','J3','FW',35,68,68,0.2],['岡田 優希','ギラヴァンツ北九州','J3','MF',29,67,70,0.2],
+  ['大本 祐槻','ロアッソ熊本','J3','MF',32,68,69,0.2],['大西 遼太郎','ロアッソ熊本','J3','MF',28,68,72,0.2],
+  ['米澤 令衣','鹿児島ユナイテッドFC','J3','FW',30,69,70,0.2],['藤本 憲明','鹿児島ユナイテッドFC','J3','FW',37,68,68,0.2],
+  ['富所 悠','FC琉球','J3','MF',36,67,67,0.1],['阿部 拓馬','FC琉球','J3','FW',38,66,66,0.1],
+  // Overseas: official 2026/27 first-team/squad lists; age/value/rating are game estimates.
+  ['ブルーノ・フェルナンデス','Manchester United','Premier League','MF',32,88,88,55],['ベンヤミン・シェシュコ','Manchester United','Premier League','FW',23,86,92,65],['ブライアン・エンベウモ','Manchester United','Premier League','FW',27,85,86,48],['マタイス・デ・リフト','Manchester United','Premier League','DF',27,85,87,45],['アマド・ディアロ','Manchester United','Premier League','MF',24,84,90,42],['マーカス・ラッシュフォード','Manchester United','Premier League','FW',29,85,85,40],['メイソン・マウント','Manchester United','Premier League','MF',27,82,84,28],['コビー・メイヌー','Manchester United','Premier League','MF',21,82,91,38],
+  ['アーリング・ハーランド','Manchester City','Premier League','FW',26,93,95,180],['フィル・フォーデン','Manchester City','Premier League','MF',26,89,92,110],['ルベン・ディアス','Manchester City','Premier League','DF',29,88,88,65],['ジェレミー・ドク','Manchester City','Premier League','FW',24,86,90,65],['ジャンルイジ・ドンナルンマ','Manchester City','Premier League','GK',27,88,90,60],['ラヤン・シェルキ','Manchester City','Premier League','MF',23,86,91,65],['アントワーヌ・セメニョ','Manchester City','Premier League','FW',26,85,88,55],
+  ['フロリアン・ヴィルツ','Liverpool','Premier League','MF',23,91,95,140],['アレクサンデル・イサク','Liverpool','Premier League','FW',27,90,92,120],['モハメド・サラー','Liverpool','Premier League','FW',34,88,88,28],['アリソン','Liverpool','Premier League','GK',34,88,88,25],['フィルジル・ファン・ダイク','Liverpool','Premier League','DF',35,88,88,22],['ドミニク・ソボスライ','Liverpool','Premier League','MF',26,87,89,75],['コーディ・ガクポ','Liverpool','Premier League','FW',27,86,88,60],['遠藤 航','Liverpool','Premier League','MF',33,82,82,12],
+  ['コール・パーマー','Chelsea','Premier League','MF',24,90,94,130],['モイセス・カイセド','Chelsea','Premier League','MF',25,89,92,100],['リース・ジェームズ','Chelsea','Premier League','DF',27,86,89,55],['ペドロ・ネト','Chelsea','Premier League','FW',26,86,88,60],['エステヴァン','Chelsea','Premier League','FW',19,84,94,65],['ジョアン・ペドロ','Chelsea','Premier League','FW',25,86,89,60],['ウェズレイ・フォファナ','Chelsea','Premier League','DF',25,84,88,38],
+  ['ハリー・ケイン','Bayern München','Bundesliga','FW',33,91,91,35],['ジャマル・ムシアラ','Bayern München','Bundesliga','MF',23,91,96,140],['マイケル・オリーズ','Bayern München','Bundesliga','FW',24,89,94,110],['ルイス・ディアス','Bayern München','Bundesliga','FW',29,88,88,65],['ヨシュア・キミッヒ','Bayern München','Bundesliga','MF',31,88,88,40],['アルフォンソ・デイヴィス','Bayern München','Bundesliga','DF',26,87,91,65],['伊藤 洋輝','Bayern München','Bundesliga','DF',27,83,86,28],['キム・ミンジェ','Bayern München','Bundesliga','DF',30,85,86,32],['トム・ビショフ','Bayern München','Bundesliga','MF',21,82,91,35],
+  ['キリアン・エムバペ','Real Madrid','LaLiga','FW',28,93,95,180],['ヴィニシウス・ジュニオール','Real Madrid','LaLiga','FW',26,92,95,170],['ジュード・ベリンガム','Real Madrid','LaLiga','MF',23,92,96,160],['フェデリコ・バルベルデ','Real Madrid','LaLiga','MF',28,90,92,110],['エドゥアルド・カマヴィンガ','Real Madrid','LaLiga','MF',24,88,93,90],['アルダ・ギュレル','Real Madrid','LaLiga','MF',21,85,94,65],['ディーン・ハウセン','Real Madrid','LaLiga','DF',21,85,93,70],['トレント・アレクサンダー＝アーノルド','Real Madrid','LaLiga','DF',28,87,89,55],
+  ['ラミン・ヤマル','FC Barcelona','LaLiga','FW',19,92,98,200],['ペドリ','FC Barcelona','LaLiga','MF',24,91,95,150],['ラフィーニャ','FC Barcelona','LaLiga','FW',30,89,90,75],['ガビ','FC Barcelona','LaLiga','MF',22,87,93,85],['パウ・クバルシ','FC Barcelona','LaLiga','DF',19,87,95,90],['フレンキー・デ・ヨング','FC Barcelona','LaLiga','MF',29,88,89,55],['ロドリ','FC Barcelona','LaLiga','MF',30,90,91,90],['アレハンドロ・バルデ','FC Barcelona','LaLiga','DF',23,86,91,65],
+  ['ウスマン・デンベレ','Paris Saint-Germain','Ligue 1','FW',29,91,92,100],['フヴィチャ・クヴァラツヘリア','Paris Saint-Germain','Ligue 1','FW',25,91,94,120],['ヴィティーニャ','Paris Saint-Germain','Ligue 1','MF',26,90,93,110],['ジョアン・ネヴェス','Paris Saint-Germain','Ligue 1','MF',22,89,95,100],['アクラフ・ハキミ','Paris Saint-Germain','Ligue 1','DF',28,89,91,75],['ヌーノ・メンデス','Paris Saint-Germain','Ligue 1','DF',24,88,93,80],['デジレ・ドゥエ','Paris Saint-Germain','Ligue 1','FW',21,87,95,90],['ウォーレン・ザイール＝エメリ','Paris Saint-Germain','Ligue 1','MF',20,86,95,90],
+  ['ケナン・ユルディズ','Juventus','Serie A','FW',21,88,95,100],['テウン・コープマイネルス','Juventus','Serie A','MF',28,85,87,45],['ケフラン・テュラム','Juventus','Serie A','MF',25,86,90,60],['フランシスコ・コンセイソン','Juventus','Serie A','FW',23,85,91,55],['ピエール・カルル','Juventus','Serie A','DF',26,85,89,45],['ドウグラス・ルイス','Juventus','Serie A','MF',28,84,86,35],['ニコラス・ゴンサレス','Juventus','Serie A','FW',28,84,86,32],
+  ['ニコ・ウィリアムズ','Athletic Club','LaLiga','FW',24,88,93,95],['アントワーヌ・グリーズマン','Atlético Madrid','LaLiga','FW',35,86,86,18],['フリアン・アルバレス','Atlético Madrid','LaLiga','FW',26,90,94,110],['フェデリコ・キエーザ','Juventus','Serie A','FW',29,83,84,22],['パウロ・ディバラ','AS Roma','Serie A','FW',33,86,86,25],['ラウタロ・マルティネス','Inter','Serie A','FW',29,91,92,110],['ニコロ・バレッラ','Inter','Serie A','MF',29,89,91,85],['ヴィクター・オシムヘン','Napoli','Serie A','FW',28,90,92,100]
+];
+let REAL_MARKET_POOL = PLAYER_ROWS.map(([name,club,league,pos,age,ovr,pot,marketValueEur]) => ({
+  name, club, league, pos, age, ovr, pot, marketValueEur
+})).filter(p => ['J1','J2','J3','Premier League'].includes(p.league));
+const FALLBACK_MARKET_POOL = REAL_MARKET_POOL.slice();
+let externalJLeagueLoaded = false;
+let externalPremierLeagueLoaded = false;
+let marketDataLoading = true;
+let marketSortState = { key: null, direction: 0 };
+const MARKET_CACHE_KEY = 'club_sim_2026_roster_cache_v1';
+
+
+const LAST_NAMES = ['佐藤','鈴木','高橋','田中','伊藤','渡辺','山本','中村','小林','加藤','吉田','山田','佐々木','山口','松本','井上','木村','林','斎藤','清水'];
+const FIRST_NAMES = ['翔太','蓮','陽翔','悠斗','陸','湊','大和','蒼','樹','翼','悠真','結翔','颯太','朝陽','新','凛太郎','大翔','律'];
+const SAVE_KEY = 'club_sim_2026_v3';
+
+let state = null;
+
+function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function uid() { return Math.random().toString(36).slice(2, 9); }
+function calcValue(p) {
+  // 市場価値（ユーロM）をクラブ初期資金と同じ倍率でゲーム内資金へ換算。
+  let euroValue = Number(p.marketValueEur);
+  if (!Number.isFinite(euroValue) || euroValue <= 0) {
+    const rating = Math.max(60, Number(p.ovr) || 60);
+    euroValue = Math.exp((rating - 70) / 6) * 0.9;
+    const ageFactor = p.age <= 23 ? 1.25 : p.age >= 32 ? 0.62 : 1;
+    const potentialFactor = 1 + Math.max(0, (Number(p.pot || p.ovr) - Number(p.ovr || 60))) * 0.025;
+    euroValue *= ageFactor * potentialFactor;
+  }
+  const ageFactor = p.marketValueEur ? (p.age <= 20 ? 1.08 : p.age >= 34 ? 0.82 : 1) : 1;
+  return +(euroValue * ageFactor * GAME_ECONOMY_MULTIPLIER).toFixed(1);
+}
+function calcTransferFee(p) {
+  const base = calcValue(p);
+  const ageAdjustment = p.age >= 33 ? 0.92 : p.age <= 22 ? 1.12 : 1;
+  return +(base * 1.16 * ageAdjustment).toFixed(1);
+}
+
+// Commits/履歴ログはUIから廃止。過去セーブとの互換性のため関数だけ残す。
+function addCommit(_msg) { return; }
+
+function generateSquadForClub(club) {
+  const importedClubPlayers = externalJLeagueLoaded
+    ? REAL_MARKET_POOL.filter(p => p.league === 'J1' && normalizeClubName(p.club) === normalizeClubName(club.name))
+    : [];
+  const sourcePlayers = importedClubPlayers.length ? importedClubPlayers : (club.players || REAL_MARKET_POOL.filter(p => normalizeClubName(p.club) === normalizeClubName(club.name)));
+  const realPlayers = sourcePlayers.map(p => ({ ...p }));
+  const roster = realPlayers.map(p => ({
+    ...p, id: uid(), value: calcValue(p), listed: false, retireStatus: null, extended: false
+  }));
+  const positions = ['GK','GK','DF','DF','DF','DF','DF','DF','MF','MF','MF','MF','MF','MF','FW','FW','FW','FW'];
+  let fillerIndex = 0;
+  while (roster.length < 18) {
+    const pos = positions[roster.length] || positions[fillerIndex % positions.length];
+    const ovr = Math.max(60, Math.min(82, club.strength + rand(-7, 3)));
+    const age = rand(18, 32);
+    const player = {
+      id: uid(), name: `${LAST_NAMES[rand(0, LAST_NAMES.length - 1)]} ${FIRST_NAMES[rand(0, FIRST_NAMES.length - 1)]}`,
+      pos, age, ovr, pot: Math.min(94, ovr + (age <= 23 ? rand(4, 12) : rand(0, 2))),
+      listed: false, retireStatus: null, extended: false, generated: true
+    };
+    player.value = calcValue(player);
+    roster.push(player);
+    fillerIndex++;
+  }
+  return roster;
+}
+
+function generateAcademy() {
+  const list = [];
+  const positions = ['GK','DF','MF','FW'];
+  for (let i = 0; i < 2; i++) {
+    const pos = positions[rand(0, 3)];
+    const age = rand(15, 17);
+    const ovr = rand(78, 88);
+    const pot = rand(95, 99);
+    const p = {
+      id: uid(),
+      name: `${LAST_NAMES[rand(0, LAST_NAMES.length - 1)]} ${FIRST_NAMES[rand(0, FIRST_NAMES.length - 1)]}`,
+      pos, age, ovr, pot, outlier: true, listed: false, retireStatus: null, extended: false
+    };
+    p.value = calcValue(p);
+    list.push(p);
+  }
+  for (let i = 0; i < 4; i++) {
+    const pos = positions[rand(0, 3)];
+    const age = rand(16, 18);
+    const ovr = rand(60, 68);
+    const pot = rand(74, 84);
+    const p = {
+      id: uid(),
+      name: `${LAST_NAMES[rand(0, LAST_NAMES.length - 1)]} ${FIRST_NAMES[rand(0, FIRST_NAMES.length - 1)]}`,
+      pos, age, ovr, pot, outlier: false, listed: false, retireStatus: null, extended: false
+    };
+    p.value = calcValue(p);
+    list.push(p);
+  }
+  return list;
+}
+
+function buildSchedule(clubIds) {
+  const teams = [...clubIds];
+  const n = teams.length;
+  const half = [];
+  for (let r = 0; r < n - 1; r++) {
+    const round = [];
+    for (let i = 0; i < n / 2; i++) {
+      const h = teams[i];
+      const a = teams[n - 1 - i];
+      round.push(r % 2 === 0 ? [h, a] : [a, h]);
+    }
+    half.push(round);
+    teams.splice(1, 0, teams.pop());
+  }
+  const second = half.map(round => round.map(([h, a]) => [a, h]));
+  return [...half, ...second];
+}
+
+function checkRetirements() {
+  state.squad.forEach(p => {
+    if (p.age >= 30 && !p.retireStatus && !p.extended) {
+      const chance = p.age >= 35 ? 0.55 : p.age >= 33 ? 0.3 : 0.16;
+      if (Math.random() < chance) {
+        p.retireStatus = p.age >= 34 ? '今季限りで引退を検討中' : '30歳を過ぎ、将来の引退を視野に入れている';
+        addCommit(`[引退意向] ${p.name} (${p.age}歳) が「${p.retireStatus}」と伝達`);
+      }
+    }
+  });
+}
+
+function generateOffers() {
+  state.offers = [];
+  const candidates = state.squad.filter(p => p.ovr >= 72 || p.listed);
+  const count = Math.min(candidates.length, rand(1, 3));
+  const used = new Set();
+  for (let i = 0; i < count; i++) {
+    const p = candidates[rand(0, candidates.length - 1)];
+    if (used.has(p.id)) continue;
+    used.add(p.id);
+    const buyers = J1_CLUBS.filter(c => c.id !== state.clubId);
+    const buyer = buyers[rand(0, buyers.length - 1)].name;
+    const fee = +(p.value * (p.listed ? 1.0 : 1.08 + Math.random() * 0.18)).toFixed(1);
+    state.offers.push({ id: uid(), playerId: p.id, playerName: p.name, buyer, fee });
+  }
+}
+
+function startNewGame(clubId) {
+  const club = J1_CLUBS.find(c => c.id === clubId);
+  const standings = {};
+  J1_CLUBS.forEach(c => {
+    standings[c.id] = { id: c.id, name: c.name, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0, str: c.strength };
+  });
+
+  state = {
+    clubId: club.id,
+    clubName: club.name,
+    yearStart: 2026,
+    seasonLabel: '2026/27',
+    week: 1,
+    budget: club.budget,
+    squad: generateSquadForClub(club),
+    academy: generateAcademy(),
+    market: REAL_MARKET_POOL.filter(m => normalizeClubName(m.club) !== normalizeClubName(club.name)).map(m => ({ ...m, id: uid(), value: calcValue(m), fee: calcTransferFee(m) })),
+    offers: [],
+    standings,
+    schedule: buildSchedule(J1_CLUBS.map(c => c.id)),
+    recentResults: [],
+    commits: []
+  };
+
+  // 2026/27は第1節から開始。開始前の試合消化は行わない。
+  checkRetirements();
+  generateOffers();
+
+  saveState();
+  enterGameView();
+}
+
+function getTeamStrength(clubId) {
+  if (clubId === state.clubId) {
+    const top11 = [...state.squad].sort((a, b) => b.ovr - a.ovr).slice(0, 11);
+    if (!top11.length) return 65;
+    return top11.reduce((s, p) => s + p.ovr, 0) / top11.length;
+  }
+  return state.standings[clubId].str;
+}
+
+function simulateWeek(silent = false) {
+  if (state.week > state.schedule.length) {
+    nextSeason();
+    return;
+  }
+  const round = state.schedule[state.week - 1];
+  let userResult = null;
+  round.forEach(([h, a]) => {
+    const hs = getTeamStrength(h) + 1.5;
+    const as = getTeamStrength(a);
+    const diff = hs - as;
+    const hg = Math.max(0, Math.round(1.35 + diff * 0.08 + (Math.random() - 0.45) * 2.2));
+    const ag = Math.max(0, Math.round(1.15 - diff * 0.08 + (Math.random() - 0.45) * 2.2));
+    const H = state.standings[h], A = state.standings[a];
+    H.p++; A.p++; H.gf += hg; H.ga += ag; A.gf += ag; A.ga += hg;
+    if (hg > ag) { H.w++; H.pts += 3; A.l++; }
+    else if (hg < ag) { A.w++; A.pts += 3; H.l++; }
+    else { H.d++; A.d++; H.pts++; A.pts++; }
+
+    if (!silent && (h === state.clubId || a === state.clubId)) {
+      userResult = `第${state.week}節: ${H.name} ${hg} - ${ag} ${A.name}`;
+      state.recentResults.unshift(userResult);
+      if (state.recentResults.length > 10) state.recentResults.pop();
+    }
+  });
+
+  if (!silent && userResult) {
+    addCommit(userResult);
+    state.budget = +(state.budget + 2.5).toFixed(1);
+    if (Math.random() < 0.35) generateOffers();
+    if (state.week % 5 === 0) checkRetirements();
+  }
+  state.week++;
+  if (!silent) {
+    saveState();
+    renderAll();
+  }
+}
+
+function nextSeason() {
+  const rank = getSortedTable().findIndex(t => t.id === state.clubId) + 1;
+  const prize = Math.max(15, 60 - rank * 2);
+  state.budget = +(state.budget + prize).toFixed(1);
+
+  const retiring = state.squad.filter(p => p.retireStatus && !p.extended);
+  retiring.forEach(p => addCommit(`[現役引退] ${p.name} (${p.age}歳) が今季限りで引退`));
+  state.squad = state.squad.filter(p => !(p.retireStatus && !p.extended));
+
+  state.squad.forEach(p => {
+    p.age++;
+    p.extended = false;
+    if (p.age <= 22 && p.ovr < p.pot) p.ovr = Math.min(p.pot, p.ovr + rand(2, 5));
+    else if (p.age <= 26 && p.ovr < p.pot) p.ovr = Math.min(p.pot, p.ovr + rand(1, 3));
+    else if (p.age >= 31) p.ovr = Math.max(58, p.ovr - rand(1, 3));
+    p.value = calcValue(p);
+  });
+
+  state.yearStart++;
+  state.seasonLabel = `${state.yearStart}/${String(state.yearStart + 1).slice(-2)}`;
+  state.week = 1;
+  state.academy = generateAcademy();
+  Object.values(state.standings).forEach(t => { t.p = 0; t.w = 0; t.d = 0; t.l = 0; t.gf = 0; t.ga = 0; t.pts = 0; });
+  state.schedule = buildSchedule(J1_CLUBS.map(c => c.id));
+  checkRetirements();
+  generateOffers();
+  addCommit(`新シーズン開幕: ${state.seasonLabel}（前季${rank}位・賞金€${prize}M・★異常値2名加入）`);
+  saveState();
+  renderAll();
+}
+
+function getSortedTable() {
+  return Object.values(state.standings).sort((a, b) => {
+    if (b.pts !== a.pts) return b.pts - a.pts;
+    return (b.gf - b.ga) - (a.gf - a.ga);
+  });
+}
+
+function saveState() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) {
+      state = JSON.parse(raw);
+      // 旧版の新規開始時に20節を裏で進めてしまった初期セーブだけを第1節へ巻き戻す。
+      if (state && state.week === 21 && (!state.recentResults || state.recentResults.length === 0) &&
+          (!state.commits || state.commits.length <= 1)) {
+        state.week = 1;
+        state.recentResults = [];
+        state.commits = [];
+        if (state.standings) Object.values(state.standings).forEach(t => {
+          t.p=0; t.w=0; t.d=0; t.l=0; t.gf=0; t.ga=0; t.pts=0;
+        });
+        state.offers = [];
+        state.schedule = buildSchedule(J1_CLUBS.map(c => c.id));
+        saveState();
+      }
+      // 旧セーブの市場を新しい選手データで更新し、追加選手も補完する。
+      const oldMarket = Array.isArray(state.market) ? state.market : [];
+      const marketByKey = new Map();
+      oldMarket.forEach(m => {
+        if (!['J1','J2','J3','Premier League'].includes(m.league || 'J1')) return;
+        const fresh = REAL_MARKET_POOL.find(p => p.name === m.name && p.club === m.club);
+        const merged = fresh ? { ...m, ...fresh, id: m.id || uid() } : { ...m, league: m.league || 'J1' };
+        merged.value = calcValue(merged);
+        merged.fee = calcTransferFee(merged);
+        marketByKey.set(`${merged.name}|${merged.club}`, merged);
+      });
+      const ownedKeys = new Set((state.squad || []).map(p => `${normalizeClubName(p.club || state.clubName)}|${p.name}`));
+      REAL_MARKET_POOL.forEach(m => {
+        const key = `${m.name}|${m.club}`;
+        if (normalizeClubName(m.club) !== normalizeClubName(state.clubName) && !ownedKeys.has(`${normalizeClubName(m.club)}|${m.name}`) && !marketByKey.has(key)) {
+          marketByKey.set(key, { ...m, id: uid(), value: calcValue(m), fee: calcTransferFee(m) });
+        }
+      });
+      state.market = [...marketByKey.values()].filter(m => normalizeClubName(m.club) !== normalizeClubName(state.clubName) && !ownedKeys.has(`${normalizeClubName(m.club)}|${m.name}`));
+      state.commits = [];
+      return !!state.clubId;
+    }
+  } catch (e) {}
+  return false;
+}
+
+function enterGameView() {
+  document.getElementById('setupView').classList.add('hidden');
+  document.getElementById('gameView').classList.remove('hidden');
+  document.getElementById('mainTabs').classList.remove('hidden');
+  document.getElementById('headerStats').style.display = 'flex';
+  if (state.clubId === 'jef') document.body.classList.add('theme-jef');
+  else document.body.classList.remove('theme-jef');
+  renderAll();
+}
+
+function renderAll() {
+  const rank = getSortedTable().findIndex(t => t.id === state.clubId) + 1;
+  document.getElementById('headerClubName').textContent = state.clubName;
+  document.getElementById('headerSeason').textContent = `${state.seasonLabel} シーズン`;
+  document.getElementById('statWeek').textContent = state.week <= 38 ? `第${state.week}節 / 38` : 'シーズン終了';
+  document.getElementById('statBudget').textContent = `資金: €${state.budget.toFixed(1)}M`;
+  document.getElementById('statPos').textContent = `順位: ${rank}位`;
+  document.getElementById('marketBudgetLabel').textContent = `予算: €${state.budget.toFixed(1)}M`;
+
+  const retiring = state.squad.filter(p => p.retireStatus && !p.extended);
+  const alertBox = document.getElementById('retirementAlert');
+  if (retiring.length) {
+    alertBox.classList.remove('hidden');
+    alertBox.innerHTML = `<strong>引退を検討している選手が ${retiring.length} 名います：</strong> ` +
+      retiring.map(p => `${p.name}(${p.age}歳)`).join('、') +
+      ` — 「スカッド / 引退意向」タブから慰留・移籍リスト登録を判断してください。`;
+  } else {
+    alertBox.classList.add('hidden');
+  }
+
+  const nextBox = document.getElementById('nextMatchBox');
+  if (state.week <= 38) {
+    const match = state.schedule[state.week - 1].find(([h, a]) => h === state.clubId || a === state.clubId);
+    const hName = state.standings[match[0]].name;
+    const aName = state.standings[match[1]].name;
+    nextBox.innerHTML = `<div style="font-size:16px; font-weight:700; margin-bottom:6px;">${hName} vs ${aName}</div>
+      <div style="color:var(--text-muted);">第${state.week}節 / 2026/27 明治安田J1リーグ</div>`;
+  } else {
+    nextBox.innerHTML = `<div style="margin-bottom:10px;"><strong>${state.seasonLabel} シーズン全日程終了（最終順位: ${rank}位）</strong></div>
+      <button class="btn btn-primary" onclick="nextSeason()">次のシーズンへ（無制限）</button>`;
+  }
+
+  document.getElementById('clubSummaryBox').innerHTML = `
+    <div>所属選手数: <strong>${state.squad.length}名</strong></div>
+    <div>平均OVR: <strong>${(state.squad.reduce((s, p) => s + p.ovr, 0) / Math.max(1, state.squad.length)).toFixed(1)}</strong></div>
+    <div>アカデミー逸材候補: <strong>${state.academy.filter(a => a.outlier).length}名 (★異常値)</strong></div>
+  `;
+
+  document.getElementById('recentResultsBox').innerHTML = state.recentResults.length
+    ? state.recentResults.map(r => `<div style="padding:4px 0; border-bottom:1px solid var(--border-muted);">${r}</div>`).join('')
+    : 'まだ試合がありません。';
+
+  document.getElementById('squadBody').innerHTML = [...state.squad]
+    .sort((a, b) => b.ovr - a.ovr)
+    .map(p => {
+      let statusHtml = '<span class="badge badge-success">現役</span>';
+      if (p.extended) statusHtml = '<span class="badge badge-accent">慰留済み(+1年)</span>';
+      else if (p.retireStatus) statusHtml = `<span class="badge badge-warning">${p.retireStatus}</span>`;
+      if (p.listed) statusHtml += ' <span class="badge badge-danger">移籍リスト</span>';
+
+      return `<tr>
+        <td><strong>${p.name}</strong>${p.generated ? ' <span class="badge">ゲーム生成</span>' : ''}${p.outlier ? ' <span class="badge badge-star">★異常値</span>' : ''}</td>
+        <td>${p.pos}</td>
+        <td class="num">${p.age}</td>
+        <td class="num"><strong>${p.ovr}</strong></td>
+        <td class="num">${p.pot}</td>
+        <td class="num">€${p.value.toFixed(1)}M</td>
+        <td>${statusHtml}</td>
+        <td class="row-actions">
+          ${p.retireStatus && !p.extended ? `<button class="btn btn-sm btn-primary" onclick="extendPlayer('${p.id}')">慰留する</button>` : ''}
+          <button class="btn btn-sm" onclick="toggleList('${p.id}')">${p.listed ? 'リスト解除' : '移籍リスト'}</button>
+        </td>
+      </tr>`;
+    }).join('');
+
+  document.getElementById('offersBox').innerHTML = state.offers.length
+    ? state.offers.map(o => `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border-muted); flex-wrap:wrap; gap:8px;">
+        <div><strong>${o.buyer}</strong> から <strong>${o.playerName}</strong> へのオファー：<strong>€${o.fee}M</strong></div>
+        <div class="row-actions">
+          <button class="btn btn-sm btn-primary" onclick="acceptOffer('${o.id}')">承認して売却</button>
+          <button class="btn btn-sm btn-danger" onclick="rejectOffer('${o.id}')">拒否</button>
+        </div>
+      </div>`).join('')
+    : '<span style="color:var(--text-muted);">現在届いているオファーはありません。</span>';
+
+  const searchText = (document.getElementById('marketSearch')?.value || '').trim().toLocaleLowerCase();
+  const leagueFilter = document.getElementById('marketLeague')?.value || 'all';
+  let filteredMarket = state.market.filter(m => {
+    const matchesText = !searchText || `${m.name} ${m.club} ${m.league} ${m.pos}`.toLocaleLowerCase().includes(searchText);
+    const matchesLeague = leagueFilter === 'all' || m.league === leagueFilter;
+    return matchesText && matchesLeague;
+  });
+  if (marketSortState.key && marketSortState.direction) {
+    const key = marketSortState.key;
+    const direction = marketSortState.direction;
+    filteredMarket = filteredMarket.map((item, index) => ({ item, index })).sort((a, b) => {
+      const av = a.item[key], bv = b.item[key];
+      let cmp;
+      if (typeof av === 'number' && typeof bv === 'number') cmp = av - bv;
+      else cmp = String(av ?? '').localeCompare(String(bv ?? ''), 'ja', { numeric: true, sensitivity: 'base' });
+      return cmp === 0 ? a.index - b.index : cmp * direction;
+    }).map(entry => entry.item);
+  }
+  updateMarketSortHeaders();
+  document.getElementById('marketCountLabel').textContent = `${filteredMarket.length}名 / 全${state.market.length}名`;
+  document.getElementById('marketBody').innerHTML = filteredMarket.map(m => `
+    <tr>
+      <td><strong>${m.name}</strong></td>
+      <td>${m.club}</td>
+      <td><span class="badge">${m.league || 'J1'}</span></td>
+      <td>${m.pos}</td>
+      <td class="num">${m.age}</td>
+      <td class="num"><strong>${m.ovr}</strong></td>
+      <td class="num">${m.pot}</td>
+      <td class="num">€${m.fee.toFixed(1)}M</td>
+      <td><button class="btn btn-sm btn-primary" onclick="buyPlayer('${m.id}')">獲得</button></td>
+    </tr>`).join('') || '<tr><td colspan="9" style="text-align:center;color:var(--text-muted);padding:20px;">該当する選手はいません。</td></tr>';
+
+  document.getElementById('academyBody').innerHTML = state.academy.map(a => `
+    <tr>
+      <td><strong>${a.name}</strong></td>
+      <td>${a.pos}</td>
+      <td class="num">${a.age}</td>
+      <td class="num"><strong>${a.ovr}</strong></td>
+      <td class="num">${a.pot}</td>
+      <td>${a.outlier ? '<span class="badge badge-star">★異常値（世代に1人の逸材）</span>' : '<span class="badge">標準ユース</span>'}</td>
+      <td><button class="btn btn-sm btn-primary" onclick="promotePlayer('${a.id}')">トップ昇格</button></td>
+    </tr>`).join('');
+
+  document.getElementById('tableBody').innerHTML = getSortedTable().map((t, i) => `
+    <tr style="${t.id === state.clubId ? 'background:var(--accent-bg); font-weight:700;' : ''}">
+      <td class="num">${i + 1}</td>
+      <td>${t.name}</td>
+      <td class="num">${t.p}</td>
+      <td class="num">${t.w}</td>
+      <td class="num">${t.d}</td>
+      <td class="num">${t.l}</td>
+      <td class="num">${t.gf - t.ga > 0 ? '+' : ''}${t.gf - t.ga}</td>
+      <td class="num"><strong>${t.pts}</strong></td>
+    </tr>`).join('');
+
+
+}
+
+window.extendPlayer = function(id) {
+  const p = state.squad.find(x => x.id === id);
+  if (!p) return;
+  p.extended = true;
+  addCommit(`[慰留成功] ${p.name} が現役続行（+1年）に合意`);
+  saveState(); renderAll();
+};
+window.toggleList = function(id) {
+  const p = state.squad.find(x => x.id === id);
+  if (!p) return;
+  p.listed = !p.listed;
+  addCommit(`[移籍リスト] ${p.name} を${p.listed ? '掲載' : '解除'}`);
+  saveState(); renderAll();
+};
+window.acceptOffer = function(offerId) {
+  const o = state.offers.find(x => x.id === offerId);
+  if (!o) return;
+  state.budget = +(state.budget + o.fee).toFixed(1);
+  state.squad = state.squad.filter(p => p.id !== o.playerId);
+  state.offers = state.offers.filter(x => x.id !== offerId);
+  addCommit(`[売却成立] ${o.playerName} → ${o.buyer} (€${o.fee}M)`);
+  saveState(); renderAll();
+};
+window.rejectOffer = function(offerId) {
+  const o = state.offers.find(x => x.id === offerId);
+  if (!o) return;
+  state.offers = state.offers.filter(x => x.id !== offerId);
+  addCommit(`[オファー拒否] ${o.buyer} からの ${o.playerName} 獲得オファーを却下`);
+  saveState(); renderAll();
+};
+window.buyPlayer = function(marketId) {
+  const m = state.market.find(x => x.id === marketId);
+  if (!m) return;
+  if (state.budget < m.fee) { alert('資金が不足しています。'); return; }
+  state.budget = +(state.budget - m.fee).toFixed(1);
+  state.squad.push({ ...m, id: uid(), value: calcValue(m), listed: false, retireStatus: null, extended: false });
+  state.market = state.market.filter(x => x.id !== marketId);
+  addCommit(`[獲得成立] ${m.name} (${m.club} → ${state.clubName}, €${m.fee}M)`);
+  saveState(); renderAll();
+};
+window.promotePlayer = function(acId) {
+  const a = state.academy.find(x => x.id === acId);
+  if (!a) return;
+  state.squad.push({ ...a, value: calcValue(a) });
+  state.academy = state.academy.filter(x => x.id !== acId);
+  addCommit(`[トップ昇格] ${a.name} (${a.pos}, OVR ${a.ovr} / POT ${a.pot}${a.outlier ? ' ★異常値' : ''})`);
+  saveState(); renderAll();
+};
+
+document.querySelectorAll('nav.tabs button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('nav.tabs button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+    document.getElementById('tab-' + btn.dataset.tab).classList.remove('hidden');
+  });
+});
+
+document.getElementById('btnPlayMatch').addEventListener('click', () => simulateWeek(false));
+document.getElementById('btnSim5').addEventListener('click', () => {
+  for (let i = 0; i < 5; i++) { if (state.week <= 38) simulateWeek(false); }
+});
+document.getElementById('btnSimEnd').addEventListener('click', () => {
+  while (state.week <= 38) simulateWeek(false);
+});
+document.getElementById('btnGenOffer').addEventListener('click', () => { generateOffers(); saveState(); renderAll(); });
+document.getElementById('marketSearch').addEventListener('input', () => state && renderAll());
+document.getElementById('marketLeague').addEventListener('change', () => state && renderAll());
+document.querySelectorAll('th[data-market-sort]').forEach(th => {
+  th.title = 'クリック：昇順 → 降順 → 指定なし';
+  th.addEventListener('click', () => {
+    const key = th.dataset.marketSort;
+    if (marketSortState.key !== key) marketSortState = { key, direction: 1 };
+    else if (marketSortState.direction === 1) marketSortState = { key, direction: -1 };
+    else marketSortState = { key: null, direction: 0 };
+    if (state) renderAll(); else updateMarketSortHeaders();
+  });
+});
+
+document.getElementById('btnExport').addEventListener('click', () => {
+  document.getElementById('saveTextarea').value = JSON.stringify(state);
+});
+document.getElementById('btnImport').addEventListener('click', () => {
+  try {
+    const parsed = JSON.parse(document.getElementById('saveTextarea').value);
+    if (parsed && parsed.clubId) {
+      state = parsed;
+      const oldMarket = Array.isArray(state.market) ? state.market : [];
+      const importedByKey = new Map();
+      oldMarket.forEach(m => {
+        if (!['J1','J2','J3','Premier League'].includes(m.league || 'J1')) return;
+        const fresh = REAL_MARKET_POOL.find(p => p.name === m.name && p.club === m.club);
+        const merged = fresh ? { ...m, ...fresh, id: m.id || uid() } : { ...m, league: m.league || 'J1' };
+        merged.value = calcValue(merged); merged.fee = calcTransferFee(merged);
+        importedByKey.set(`${merged.name}|${merged.club}`, merged);
+      });
+      const ownedKeys = new Set((state.squad || []).map(p => `${normalizeClubName(p.club || state.clubName)}|${p.name}`));
+      REAL_MARKET_POOL.forEach(m => {
+        const key = `${m.name}|${m.club}`;
+        if (normalizeClubName(m.club) !== normalizeClubName(state.clubName) && !ownedKeys.has(`${normalizeClubName(m.club)}|${m.name}`) && !importedByKey.has(key)) importedByKey.set(key, {...m,id:uid(),value:calcValue(m),fee:calcTransferFee(m)});
+      });
+      state.market = [...importedByKey.values()].filter(m => normalizeClubName(m.club) !== normalizeClubName(state.clubName) && !ownedKeys.has(`${normalizeClubName(m.club)}|${m.name}`));
+      state.commits = []; saveState(); enterGameView(); alert('復元しました。');
+    }
+  } catch (e) { alert('JSONの形式が正しくありません。'); }
+});
+document.getElementById('btnReset').addEventListener('click', () => {
+  if (confirm('セーブデータを消去して最初からやり直しますか？')) {
+    localStorage.removeItem(SAVE_KEY);
+    location.reload();
+  }
+});
+
+const grid = document.getElementById('clubGrid');
+J1_CLUBS.forEach(c => {
+  const div = document.createElement('div');
+  div.className = 'club-card' + (c.recommended ? ' recommended' : '');
+  div.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+      <strong>${c.name}</strong>
+      ${c.recommended ? '<span class="badge badge-success">おすすめ</span>' : ''}
+    </div>
+    <div style="color:var(--text-muted); font-size:12px;">初期資金: <strong>€${c.budget.toFixed(1)}M</strong> （ゲーム内資金）</div>
+    <div style="color:var(--text-muted); font-size:12px;">戦力値: ${c.strength}</div>
+  `;
+  div.addEventListener('click', () => { if (marketDataLoading) { alert('選手データを読み込んでいます。読み込み完了後にもう一度選択してください。'); return; } startNewGame(c.id); });
+  grid.appendChild(div);
+});
+
+function normalizeClubName(value) {
+  return String(value || '').replace(/[\s　]/g, '').replace(/ジェフユナイテッド千葉|ジェフ千葉/g, 'ジェフユナイテッド市原・千葉');
+}
+function clampNumber(value, min, max) { return Math.max(min, Math.min(max, value)); }
+function stableHash(text) {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+async function fetchMarketText(url, timeoutMs = 20000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try { return await fetch(url, { cache: 'no-store', signal: controller.signal }); }
+  finally { clearTimeout(timer); }
+}
+function parseCsvLine(line) {
+  const cells = [];
+  let value = '', quoted = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (quoted && line[i + 1] === '"') { value += '"'; i++; }
+      else quoted = !quoted;
+    } else if (ch === ',' && !quoted) { cells.push(value); value = ''; }
+    else value += ch;
+  }
+  cells.push(value);
+  return cells;
+}
+function calcAgeFromBirthDate(value, fallback) {
+  const match = String(value || '').match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/);
+  if (match) {
+    const birth = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+    const now = new Date(2026, 11, 29);
+    let age = now.getFullYear() - birth.getFullYear();
+    if (now.getMonth() < birth.getMonth() || (now.getMonth() === birth.getMonth() && now.getDate() < birth.getDate())) age--;
+    return age;
+  }
+  if (fallback !== '' && fallback != null && Number.isFinite(Number(fallback)) && Number(fallback) >= 14) return Number(fallback);
+  return 24;
+}
+function rateJapanesePlayer(row) {
+  const league = row.division;
+  const age = calcAgeFromBirthDate(row.birth_date, row.age);
+  const apps = Number(row.apps_total) || 0;
+  const hash = stableHash(`${row.name_ja}|${row.team_ja}|${row.shirt_number}`);
+  const base = league === 'J1' ? 68 : league === 'J2' ? 64 : 60;
+  const experience = Math.min(7, Math.floor(apps / 45));
+  const agePenalty = age >= 33 ? 3 : age >= 30 ? 1 : 0;
+  const ovr = clampNumber(base + (hash % 11) - 3 + experience - agePenalty, 55, 85);
+  const growth = age <= 20 ? 12 : age <= 23 ? 9 : age <= 26 ? 5 : age <= 29 ? 2 : 0;
+  const pot = clampNumber(ovr + Math.max(0, growth - (hash % 4)), ovr, 93);
+  const ageFactor = age <= 20 ? 1.45 : age <= 23 ? 1.25 : age >= 33 ? 0.48 : age >= 30 ? 0.72 : 1;
+  const leagueFactor = league === 'J1' ? 1.0 : league === 'J2' ? 0.62 : 0.38;
+  const marketValueEur = Math.max(0.03, +(Math.exp((ovr - 68) / 7) * 0.42 * ageFactor * leagueFactor).toFixed(2));
+  return { name: row.name_ja || row.name_en, club: row.team_ja, league, pos: row.position || 'MF', age, ovr, pot, marketValueEur, shirtNumber: row.shirt_number || '', source: 'J.League Data Site（2026/08/14時点）' };
+}
+async function loadJapaneseLeaguePlayers() {
+  const url = 'https://raw.githubusercontent.com/iku198/lab-soccer-db/main/data/csv/players.csv';
+  const response = await fetchMarketText(url, 25000);
+  if (!response.ok) throw new Error(`Jリーグ選手CSV取得失敗 (${response.status})`);
+  const csv = await response.text();
+  const lines = csv.replace(/^\uFEFF/, '').split(/\r?\n/).filter(Boolean);
+  if (lines.length < 1000) throw new Error('JリーグCSVのデータ件数が不足しています');
+  const headers = parseCsvLine(lines[0]);
+  const index = Object.fromEntries(headers.map((name, i) => [name, i]));
+  const rows = [];
+  for (let i = 1; i < lines.length; i++) {
+    const cells = parseCsvLine(lines[i]);
+    const division = cells[index.division];
+    if (!['J1', 'J2', 'J3'].includes(division)) continue;
+    const name = cells[index.name_ja] || cells[index.name_en];
+    const club = cells[index.team_ja];
+    if (!name || !club) continue;
+    rows.push(rateJapanesePlayer({
+      division, name_ja: cells[index.name_ja], name_en: cells[index.name_en], team_ja: club,
+      shirt_number: cells[index.shirt_number], position: cells[index.position], birth_date: cells[index.birth_date],
+      age: cells[index.age], apps_total: cells[index.apps_total]
+    }));
+  }
+  const deduped = new Map();
+  rows.forEach(player => deduped.set(`${player.league}|${normalizeClubName(player.club)}|${player.name}`, player));
+  if (deduped.size < 1800) throw new Error(`Jリーグ選手データ件数が想定より少ないです (${deduped.size})`);
+  return [...deduped.values()];
+}
+function ratingForPremierPlayer(name, club, age, pos) {
+  const hash = stableHash(`${name}|${club}`);
+  const base = age <= 19 ? 64 : age <= 22 ? 68 : age <= 26 ? 73 : age <= 30 ? 74 : 70;
+  const posBonus = pos === 'GK' ? 0 : pos === 'FW' ? 1 : 0;
+  const ovr = clampNumber(base + (hash % 15) + posBonus - (age >= 34 ? 3 : 0), 58, 92);
+  const pot = clampNumber(ovr + (age <= 20 ? 12 : age <= 23 ? 8 : age <= 26 ? 4 : 1), ovr, 96);
+  const ageFactor = age <= 20 ? 1.55 : age <= 23 ? 1.35 : age >= 32 ? 0.55 : 1;
+  const marketValueEur = Math.max(0.05, +(Math.exp((ovr - 70) / 5.2) * 1.2 * ageFactor).toFixed(2));
+  return { name, club, league: 'Premier League', pos, age, ovr, pot, marketValueEur, source: 'FootballMatter 2026/27' };
+}
+function parsePremierLeagueText(text) {
+  const teamNames = new Set(['Arsenal','Manchester City','Brighton','Liverpool','Aston Villa','Leeds','Brentford','Chelsea','Hull City','Newcastle','Tottenham','Bournemouth','Nottingham Forest','Everton','Sunderland','Coventry','Manchester United','Fulham','Crystal Palace','Ipswich']);
+  const lines = String(text || '').replace(/\r/g, '').split('\n').map(line => line.trim()).filter(Boolean);
+  const players = [];
+  let currentClub = '';
+  for (let i = 0; i < lines.length; i++) {
+    let clean = lines[i].replace(/^\*+\s*/, '').replace(/^[-•]\s*/, '').replace(/^#+\s*/, '').trim();
+    const headingLink = clean.match(/^\[([^\]]+)\]\([^)]*\)$/);
+    if (headingLink) clean = headingLink[1].trim();
+    if (teamNames.has(clean)) { currentClub = clean === 'Newcastle' ? 'Newcastle United' : clean === 'Tottenham' ? 'Tottenham Hotspur' : clean === 'Coventry' ? 'Coventry City' : clean === 'Ipswich' ? 'Ipswich Town' : clean; continue; }
+    if (/^##?\s*/.test(lines[i])) {
+      let h = lines[i].replace(/^#+\s*/, '').trim();
+      const linkedHeading = h.match(/^\[([^\]]+)\]\([^)]*\)$/);
+      if (linkedHeading) h = linkedHeading[1].trim();
+      h = h.replace(/^[【\[]\d*†?/, '').replace(/[】\]]$/, '').replace(/^\d+†?/, '').trim();
+      const matchTeam = [...teamNames].find(team => h === team || h.includes(team));
+      if (matchTeam) currentClub = matchTeam === 'Newcastle' ? 'Newcastle United' : matchTeam === 'Tottenham' ? 'Tottenham Hotspur' : matchTeam === 'Coventry' ? 'Coventry City' : matchTeam === 'Ipswich' ? 'Ipswich Town' : matchTeam;
+    }
+    const meta = clean.match(/^(Goalkeeper|Defender|Midfielder|Attacker|Forward)\s*[·•|]\s*(\d{1,2})\s*yrs?/i);
+    if (!meta || !currentClub) continue;
+    let nameLine = '';
+    for (let j = i - 1; j >= 0; j--) {
+      const candidate = lines[j].replace(/^\*+\s*/, '').replace(/^[-•]\s*/, '').trim();
+      if (candidate && !/^(Goalkeeper|Defender|Midfielder|Attacker|Forward)\b/i.test(candidate)) { nameLine = candidate; break; }
+    }
+    let name = nameLine.replace(/^\[[^\]]+\]\(([^)]+)\)$/,'$1');
+    const linked = nameLine.match(/^\[([^\]]+)\]\(/);
+    if (linked) name = linked[1];
+    name = name.replace(/^\*+\s*/, '').replace(/\*+$/, '').replace(/\s*\([^)]*\)\s*$/, '').replace(/&amp;/g, '&').replace(/&apos;/g, "'").replace(/&quot;/g, '"').trim();
+    if (!name || teamNames.has(name)) continue;
+    const position = meta[1].toLowerCase();
+    const pos = position === 'goalkeeper' ? 'GK' : position === 'defender' ? 'DF' : position === 'forward' || position === 'attacker' ? 'FW' : 'MF';
+    players.push(ratingForPremierPlayer(name, currentClub, Number(meta[2]), pos));
+  }
+  const deduped = new Map();
+  players.forEach(player => deduped.set(`${player.club}|${player.name}`, player));
+  return [...deduped.values()];
+}
+async function loadPremierLeaguePlayers() {
+  const urls = [
+    'https://r.jina.ai/http://footballmatter.com/premier-league/players',
+    'https://r.jina.ai/https://footballmatter.com/premier-league/players',
+    'https://footballmatter.com/premier-league/players'
+  ];
+  let lastError;
+  for (const url of urls) {
+    try {
+      const response = await fetchMarketText(url, 12000);
+      if (!response.ok) throw new Error(`プレミアリーグ選手データ取得失敗 (${response.status})`);
+      const rawText = await response.text();
+      const text = /<html|<body|<main/i.test(rawText) ? new DOMParser().parseFromString(rawText, 'text/html').body.innerText : rawText;
+      const players = parsePremierLeagueText(text);
+      if (players.length < 400) throw new Error(`プレミアリーグ選手データ件数が不足しています (${players.length})`);
+      return players;
+    } catch (error) { lastError = error; }
+  }
+  throw lastError || new Error('プレミアリーグ選手データを取得できませんでした');
+}
+function updateMarketSortHeaders() {
+  document.querySelectorAll('th[data-market-sort]').forEach(th => {
+    const key = th.dataset.marketSort;
+    const label = th.dataset.label || th.textContent.replace(/[↕↑↓]/g, '').trim();
+    const direction = marketSortState.key === key ? marketSortState.direction : 0;
+    th.textContent = `${label}${direction === 1 ? ' ↑' : direction === -1 ? ' ↓' : ' ↕'}`;
+    th.setAttribute('aria-sort', direction === 1 ? 'ascending' : direction === -1 ? 'descending' : 'none');
+  });
+}
+function installMarketPool(jleaguePlayers, premierPlayers) {
+  const pool = [];
+  if (Array.isArray(jleaguePlayers) && jleaguePlayers.length) pool.push(...jleaguePlayers);
+  if (Array.isArray(premierPlayers) && premierPlayers.length) pool.push(...premierPlayers);
+  const fallback = FALLBACK_MARKET_POOL.filter(p => {
+    const league = p.league;
+    if (!['J1','J2','J3','Premier League'].includes(league)) return false;
+    return !((externalJLeagueLoaded && ['J1','J2','J3'].includes(league)) || (externalPremierLeagueLoaded && league === 'Premier League'));
+  });
+  pool.push(...fallback);
+  const byKey = new Map();
+  pool.forEach(player => {
+    const key = `${player.league}|${normalizeClubName(player.club)}|${player.name}`;
+    if (!byKey.has(key)) byKey.set(key, player);
+  });
+  REAL_MARKET_POOL = [...byKey.values()];
+  if (state) {
+    const owned = new Set((state.squad || []).map(p => `${normalizeClubName(p.club || state.clubName)}|${p.name}`));
+    const prev = new Map((state.market || []).map(m => [`${normalizeClubName(m.club)}|${m.name}`, m]));
+    state.market = REAL_MARKET_POOL.filter(p => {
+      if (normalizeClubName(p.club) === normalizeClubName(state.clubName)) return false;
+      return !owned.has(`${normalizeClubName(p.club)}|${p.name}`);
+    }).map(p => {
+      const old = prev.get(`${normalizeClubName(p.club)}|${p.name}`);
+      const merged = { ...p, league: p.league, club: p.club };
+      merged.value = calcValue(merged);
+      merged.fee = calcTransferFee(merged);
+      return { ...merged, id: old?.id || uid() };
+    });
+    saveState();
+    renderAll();
+  }
+  const jCount = REAL_MARKET_POOL.filter(p => ['J1','J2','J3'].includes(p.league)).length;
+  const plCount = REAL_MARKET_POOL.filter(p => p.league === 'Premier League').length;
+  const status = document.getElementById('marketDataStatus');
+  if (status) {
+    const jText = externalJLeagueLoaded ? `Jリーグ ${jCount.toLocaleString()}人（J1/J2/J3・2026/08/14更新）` : `Jリーグ ${jCount.toLocaleString()}人（内蔵データ）`;
+    const pText = externalPremierLeagueLoaded ? `プレミアリーグ ${plCount.toLocaleString()}人（2026/27）` : `プレミアリーグ ${plCount.toLocaleString()}人（内蔵データ）`;
+    status.textContent = `${jText} ／ ${pText}。能力値・市場価値はゲーム用推定値。`;
+  }
+}
+async function loadExternalMarketData() {
+  let cachedJ = null, cachedP = null;
+  try {
+    const cache = JSON.parse(localStorage.getItem(MARKET_CACHE_KEY) || 'null');
+    if (cache && Array.isArray(cache.jleague) && Array.isArray(cache.premier)) {
+      cachedJ = cache.jleague; cachedP = cache.premier;
+      externalJLeagueLoaded = cachedJ.length > 1800;
+      externalPremierLeagueLoaded = cachedP.length > 400;
+      installMarketPool(cachedJ, cachedP);
+      marketDataLoading = false;
+    }
+  } catch (_) {}
+  try {
+    const [jResult, pResult] = await Promise.allSettled([loadJapaneseLeaguePlayers(), loadPremierLeaguePlayers()]);
+    const jPlayers = jResult.status === 'fulfilled' ? jResult.value : cachedJ;
+    const pPlayers = pResult.status === 'fulfilled' ? pResult.value : cachedP;
+    if (jResult.status === 'fulfilled') externalJLeagueLoaded = true;
+    if (pResult.status === 'fulfilled') externalPremierLeagueLoaded = true;
+    if (jPlayers || pPlayers) {
+      installMarketPool(jPlayers || [], pPlayers || []);
+      try { localStorage.setItem(MARKET_CACHE_KEY, JSON.stringify({ jleague: jPlayers || [], premier: pPlayers || [], savedAt: Date.now() })); } catch (_) {}
+    }
+    const status = document.getElementById('marketDataStatus');
+    if (status) {
+      const warnings = [];
+      if (jResult.status !== 'fulfilled' && !cachedJ) warnings.push('Jリーグ最新名鑑データを取得できず、内蔵データを表示中');
+      if (pResult.status !== 'fulfilled' && !cachedP) warnings.push('プレミアリーグ最新データを取得できず、内蔵データを表示中');
+      if (warnings.length) status.textContent = `${warnings.join('／')}。内蔵データでプレイできます。`;
+    }
+  } catch (error) {
+    console.warn('[market-data]', error);
+    const status = document.getElementById('marketDataStatus');
+    if (status) status.textContent = '外部選手データの取得に失敗しました。通信環境を確認して再読み込みしてください。内蔵データでプレイは可能です。';
+  } finally {
+    marketDataLoading = false;
+  }
+}
+
+if (loadState()) enterGameView();
+updateMarketSortHeaders();
+loadExternalMarketData();
+</script>
+</body>
+</html>
