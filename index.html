@@ -985,6 +985,39 @@ if (!window.__lineupActionDelegationInstalled) {
   }, true);
 }
 
+function lineupPrimaryRole(player) {
+  const value = player && (player.mainPosition || player.primaryPosition || player.detailedPosition || player.role);
+  return String(value || "").toUpperCase();
+}
+function lineupPositionPenalty(player, slotRole) {
+  const primary = lineupPrimaryRole(player);
+  if (!primary) return 0; // 詳細適正データ未登録の選手は、データ整備後に判定する。
+  if (primary === slotRole) return 0;
+  const groups = {
+    GK:["GK"],
+    DEF:["CB","RB","LB"],
+    WIDE:["RMF","LMF","RW","LW"],
+    MID:["DM","CM","AM"],
+    ATT:["CF","ST"]
+  };
+  const groupOf = role => Object.keys(groups).find(key => groups[key].includes(role)) || "";
+  const a = groupOf(primary), b = groupOf(slotRole);
+  if (a === b && a === "DEF") return 7;
+  if (a === b && a === "MID") return 6;
+  if (a === b && a === "WIDE") return 8;
+  if (a === b && a === "ATT") return 5;
+  if ((a === "MID" && b === "WIDE") || (a === "WIDE" && b === "MID")) return 12;
+  if ((a === "MID" && b === "ATT") || (a === "ATT" && b === "MID")) return 18;
+  if ((a === "DEF" && b === "MID") || (a === "MID" && b === "DEF")) return 22;
+  if ((a === "DEF" && b === "WIDE") || (a === "WIDE" && b === "DEF")) return 25;
+  if ((a === "ATT" && b === "WIDE") || (a === "WIDE" && b === "ATT")) return 25;
+  if ((a === "DEF" && b === "ATT") || (a === "ATT" && b === "DEF")) return 35;
+  return 40;
+}
+function lineupEffectiveOvr(player, slotRole) {
+  return Math.max(1, (Number(player && player.ovr) || 0) - lineupPositionPenalty(player, slotRole));
+}
+
 function renderLineup(targetId) {
   const host = document.getElementById(targetId);
   if (!host || !state) return;
@@ -1000,8 +1033,11 @@ function renderLineup(targetId) {
       const usedElsewhere = selected.some((id,i) => i !== slotIndex && id === String(p.id));
       const disabled = usedElsewhere ? ' disabled' : '';
       const selectedAttr = String(p.id) === current ? ' selected' : '';
+      const penalty = lineupPositionPenalty(p, positions[slotIndex]);
+      const effective = lineupEffectiveOvr(p, positions[slotIndex]);
+      const suitability = penalty ? ' / 適正外 -' + penalty + ' → 実効OVR ' + effective : ' / 実効OVR ' + effective;
       return '<option value="' + String(p.id) + '"' + selectedAttr + disabled + '>' +
-        p.name + ' (' + p.pos + ' / OVR ' + p.ovr + ')' + '</option>';
+        p.name + ' (' + (lineupPrimaryRole(p) || p.pos) + ' / OVR ' + p.ovr + suitability + ')' + '</option>';
     }).join('');
   };
   host.innerHTML = `
@@ -1070,19 +1106,12 @@ window.autoPickLineup = function() {
       if (["DM","CM","RM","LM","AM"].includes(role)) return "MF";
       return "FW"; // RW / LW / CF
     };
-    const scoreFor = (player, group) => {
-      const pos = String(player.pos || "").toUpperCase();
-      const ovr = Number(player.ovr) || 0;
-      const exact = pos === group;
-      const compatible = {
-        GK: ["GK"],
-        DF: ["DF","MF"],
-        MF: ["MF","DF","FW"],
-        FW: ["FW","MF"]
-      }[group] || [];
-      if (!compatible.includes(pos)) return -10000;
-      const penalty = exact ? 0 : (pos === "DF" ? 8 : 14);
-      return ovr - penalty;
+    const scoreFor = (player, role) => {
+      const broadPos = String(player.pos || "").toUpperCase();
+      const broadGroup = role === "GK" ? "GK" : (["CB","RB","LB"].includes(role) ? "DF" : (["DM","CM","RMF","LMF","AM"].includes(role) ? "MF" : "FW"));
+      const compatible = {GK:["GK"],DF:["DF","MF"],MF:["MF","DF","FW"],FW:["FW","MF"]}[broadGroup] || [];
+      if (!compatible.includes(broadPos)) return -10000;
+      return lineupEffectiveOvr(player, role);
     };
     const remaining = [...squad];
     const picked = [];
