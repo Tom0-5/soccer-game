@@ -6,7 +6,7 @@ on:
       - tmp/11footy-export-2026-12-30
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -22,6 +22,28 @@ jobs:
           done
       - name: Build index.html
         run: python3 scripts/build_european_market.py
+      - name: Prepare release branch with only index.html
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: release-target
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Commit generated single-file game to release branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          branch="release/european-player-market-2026-27"
+          git -C release-target checkout -B "$branch" origin/main
+          cp index.html release-target/index.html
+          git -C release-target config user.name "github-actions[bot]"
+          git -C release-target config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C release-target add index.html
+          if git -C release-target diff --cached --quiet; then
+            echo "No index.html changes to publish"
+            exit 0
+          fi
+          git -C release-target commit -m "Add 2026/27 European five-league player market"
+          git -C release-target push --force-with-lease origin "$branch"
       - name: Upload single-file game
         uses: actions/upload-artifact@v4
         with:
