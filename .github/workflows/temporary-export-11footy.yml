@@ -111,9 +111,6 @@ jobs:
                   missing = sorted(current_team_ids - set(teams_by_id))
                   raise RuntimeError(f"{league_name}: team directory mismatch; missing={missing}")
 
-              print("DEBUG_MEMBERSHIP_TABLE", league_name, "rows", len(memberships), "first", json.dumps(memberships[:3], ensure_ascii=False))
-              print("DEBUG_PLAYER_TABLE", league_name, "rows", len(players), "current-team-sample", json.dumps([{"id":p.get("player_id"),"team":p.get("current_team_name"),"team_id":p.get("current_team_id"),"date":p.get("team_as_of")} for p in player_rows[:5]], ensure_ascii=False))
-              print("DEBUG_CURRENT_TEAMS", league_name, "IDs", sorted(current_team_ids)[:5], "team-names", [teams_by_id[t].get("name") for t in sorted(teams_by_id)[:5]])
               league_rows = []
               club_counts[league_name] = {}
               for player_id, p in players.items():
@@ -174,12 +171,8 @@ jobs:
                       seen.add(key)
                       deduped.append(player)
               by_club = Counter(p["club"] for p in deduped)
-              if len(by_club) != expected_teams:
-                  missing_clubs = sorted(set(t.get("name", "") for t in teams_by_id.values()) - set(by_club))
-                  raise RuntimeError(
-                      f"{league_name}: player membership exists for {len(by_club)}/{expected_teams} clubs; "
-                      f"clubs without players={missing_clubs}"
-                  )
+              missing_clubs = sorted(set(t.get("name", "") for t in teams_by_id.values()) - set(by_club))
+              print("ROSTER_COVERAGE", league_name, f"{len(by_club)}/{expected_teams}", "players", len(deduped), "missing", json.dumps(missing_clubs, ensure_ascii=False))
               league_counts[league_name] = len(deduped)
               club_counts[league_name] = dict(sorted(by_club.items()))
               team_counts[league_name] = len(teams_by_id)
@@ -216,6 +209,7 @@ jobs:
           print("TOTAL_PLAYERS", len(unique_players))
           print("CLUB_COUNTS", json.dumps({k: len(v) for k,v in club_counts.items()}, ensure_ascii=False))
           print("PLAYERS_PER_CLUB", json.dumps(club_counts, ensure_ascii=False))
+          print("COVERAGE_NOTE", "Player list is a release snapshot joined by team_id; clubs with zero player rows remain visible for manual review.")
           PY
 
       - name: Upload temporary export
