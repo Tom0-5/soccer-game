@@ -300,7 +300,7 @@
     <button data-tab="squad">スカッド / 引退意向</button>
     <button data-tab="lineup">スタメン作成</button>
     <button data-tab="transfers">移籍市場 / オファー</button>
-    <button data-tab="academy">アカデミー (★異常値)</button>
+    <button data-tab="academy">アカデミー</button>
     <button data-tab="table">順位表</button>
     <button data-tab="save">セーブ / JSON</button>
   </nav>
@@ -464,7 +464,7 @@
     <div id="tab-academy" class="tab-panel hidden">
       <div class="card">
         <div class="card-header">
-          <span>ユース・アカデミー（毎シーズン★異常値2名排出）</span>
+          <span>ユース・アカデミー（毎シーズン、有望な若手2名を追加）</span>
           <span class="badge badge-star">ワンクリック昇格</span>
         </div>
         <div style="overflow-x:auto;">
@@ -1583,7 +1583,7 @@ function nextSeason() {
   state.schedule = buildSchedule(J1_CLUBS.map(c => c.id));
   checkRetirements();
   generateOffers();
-  addCommit(`新シーズン開幕: ${state.seasonLabel}（前季${rank}位・基本報酬€${seasonBasePrize}M＋順位報酬€${rankBonus}M＝合計€${prize}M・★異常値2名加入）`);
+  addCommit(`新シーズン開幕: ${state.seasonLabel}（前季${rank}位・基本報酬€${seasonBasePrize}M＋順位報酬€${rankBonus}M＝合計€${prize}M・有望な若手2名加入）`);
   saveState();
   renderAll();
   showSeasonRewardModal(seasonBasePrize, rankBonus);
@@ -2017,7 +2017,7 @@ function renderAll() {
   document.getElementById('clubSummaryBox').innerHTML = `
     <div>所属選手数: <strong>${state.squad.length}名</strong></div>
     <div>平均OVR: <strong>${(state.squad.reduce((s, p) => s + p.ovr, 0) / Math.max(1, state.squad.length)).toFixed(1)}</strong></div>
-    <div>アカデミー逸材候補: <strong>${state.academy.filter(a => a.outlier).length}名 (★異常値)</strong></div>
+    <div>アカデミー有望株: <strong>${state.academy.filter(a => a.outlier).length}名</strong></div>
   `;
 
   document.getElementById('recentResultsBox').innerHTML = state.recentResults.length
@@ -2033,7 +2033,7 @@ function renderAll() {
       if (p.listed) statusHtml += ' <span class="badge badge-danger">移籍リスト</span>';
 
       return `<tr>
-        <td><strong>${p.name}</strong>${p.generated ? ' <span class="badge">ゲーム生成</span>' : ''}${p.outlier ? ' <span class="badge badge-star">★異常値</span>' : ''}</td>
+        <td><strong>${p.name}</strong>${p.generated ? ' <span class="badge">ゲーム生成</span>' : ''}${p.outlier ? ' <span class="badge badge-star">アカデミー有望株</span>' : ''}</td>
         <td><strong>${marketPositionLabel(p)}</strong>${marketPositionLabel(p) === 'GK' ? '' : (lineupPrimaryRole(p) ? '<div class="muted" style="font-size:10px;">主適正 / 副適正</div>' : (p.positionRegistrationStatus === 'registered-category-fallback' ? '<div class="muted" style="font-size:10px;">※直近のシーズンで出場なしのため適正ポジション不明</div>' : '<div class="muted" style="font-size:10px;">詳細適正未登録</div>'))}</td>
         <td class="num">${p.age}</td>
         <td class="num"><strong>${p.ovr}</strong></td>
@@ -2131,7 +2131,7 @@ function renderAll() {
       <td class="num">${a.age}</td>
       <td class="num"><strong>${a.ovr}</strong></td>
       <td class="num">${a.pot}</td>
-      <td>${a.outlier ? '<span class="badge badge-star">★異常値（世代に1人の逸材）</span>' : '<span class="badge">標準ユース</span>'}</td>
+      <td>${a.outlier ? '<span class="badge badge-star">将来有望</span>' : '<span class="badge">標準ユース</span>'}</td>
       <td><button class="btn btn-sm btn-primary" onclick="promotePlayer('${a.id}')">トップ昇格</button></td>
     </tr>`).join('');
 
@@ -2203,7 +2203,7 @@ window.promotePlayer = function(acId) {
   if (!a) return;
   state.squad.push({ ...a, value: calcValue(a) });
   state.academy = state.academy.filter(x => x.id !== acId);
-  addCommit(`[トップ昇格] ${a.name} (${a.pos}, OVR ${a.ovr} / POT ${a.pot}${a.outlier ? ' ★異常値' : ''})`);
+  addCommit(`[トップ昇格] ${a.name} (${a.pos}, OVR ${a.ovr} / POT ${a.pot}${a.outlier ? '（有望株）' : ''})`);
   saveState(); renderAll();
 };
 
