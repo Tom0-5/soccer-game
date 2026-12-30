@@ -1527,7 +1527,7 @@ const J_LEAGUE_MARKET_AWARDS = Object.create(null);
   const key = league + "|" + String(name).replace(/\s/g,"");
   const awards = [...new Set([
     ...(J_LEAGUE_MARKET_AWARDS[key] || []),
-    ...(J_LEAGUE_MARKET_AWARDS_BY_NAME[String(p.name || "").replace(/\\s/g, "")] || [])
+    ...(J_LEAGUE_MARKET_AWARDS_BY_NAME[String(p.name || "").replace(/\s/g, "")] || [])
   ])];
   if (!awards.includes(award)) awards.push(award);
   J_LEAGUE_MARKET_AWARDS[key] = awards;
@@ -1556,7 +1556,7 @@ const J_LEAGUE_MARKET_AWARDS_BY_NAME = Object.create(null);
   ["西谷 和希","best11"],["奥村 晃司","best11"],["澤上 竜二","best11"],
   ["田中 パウロ淳一","best11"]
 ].forEach(([name, award]) => {
-  const key = String(name).replace(/\\s/g, "");
+  const key = String(name).replace(/\s/g, "");
   const awards = J_LEAGUE_MARKET_AWARDS_BY_NAME[key] || [];
   if (!awards.includes(award)) awards.push(award);
   J_LEAGUE_MARKET_AWARDS_BY_NAME[key] = awards;
@@ -1567,7 +1567,7 @@ function jLeagueAwardFactor(p) {
   const key = p.league + "|" + String(p.name || "").replace(/\s/g,"");
   const awards = [...new Set([
     ...(J_LEAGUE_MARKET_AWARDS[key] || []),
-    ...(J_LEAGUE_MARKET_AWARDS_BY_NAME[String(p.name || "").replace(/\\s/g, "")] || [])
+    ...(J_LEAGUE_MARKET_AWARDS_BY_NAME[String(p.name || "").replace(/\s/g, "")] || [])
   ])];
   // 同じシーズンの賞を過剰に積み上げず、最も強い受賞歴を採用する。
   if (awards.includes("mvp")) return 2.5;
