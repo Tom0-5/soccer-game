@@ -997,21 +997,65 @@ window.autoPickLineup = function() {
       return false;
     }
     ensureLineupState();
-    const best = [...state.squad]
-      .filter(p => p && p.id !== undefined && p.id !== null)
-      .sort((a,b) => (Number(b.ovr)||0) - (Number(a.ovr)||0))
-      .slice(0,11);
-    if (best.length < 11) {
-      alert("先発11人を選ぶには選手が11人必要です。現在 " + best.length + " 人です。");
+    const squad = [...state.squad].filter(p => p && p.id !== undefined && p.id !== null);
+    if (squad.length < 11) {
+      alert("先発11人を選ぶには選手が11人必要です。現在 " + squad.length + " 人です。");
       return false;
     }
-    state.lineup.players = best.map(p => String(p.id));
+    const slots = LINEUP_FORMATIONS[state.lineup.formation] || LINEUP_FORMATIONS["4-3-3"];
+    // 現在の選手DBの基本ポジション（GK/DF/MF/FW）を、
+    // フォーメーションの役割に対応させて選出する。
+    const groupForSlot = role => {
+      if (role === "GK") return "GK";
+      if (["RB","LB","CB","RWB","LWB"].includes(role)) return "DF";
+      if (["DM","CM","RM","LM","AM"].includes(role)) return "MF";
+      return "FW"; // RW / LW / CF
+    };
+    const scoreFor = (player, group) => {
+      const pos = String(player.pos || "").toUpperCase();
+      const ovr = Number(player.ovr) || 0;
+      const exact = pos === group;
+      const compatible = {
+        GK: ["GK"],
+        DF: ["DF","MF"],
+        MF: ["MF","DF","FW"],
+        FW: ["FW","MF"]
+      }[group] || [];
+      if (!compatible.includes(pos)) return -10000;
+      const penalty = exact ? 0 : (pos === "DF" ? 8 : 14);
+      return ovr - penalty;
+    };
+    const remaining = [...squad];
+    const picked = [];
+    // GK・DF・MF・FWの各役割に必要な人数を満たすように、
+    // まず適正ポジション、次に近いポジションからOVR順に割り当てる。
+    slots.forEach(role => {
+      const group = groupForSlot(role);
+      const ranked = remaining
+        .map(player => ({player, score: scoreFor(player, group)}))
+        .filter(item => item.score > -10000)
+        .sort((a,b) => b.score - a.score);
+      let chosen = ranked[0] && ranked[0].player;
+      if (!chosen) {
+        // どうしても該当ポジションが足りない場合のみ、未選出選手からOVR順で補充。
+        chosen = [...remaining].sort((a,b) => (Number(b.ovr)||0) - (Number(a.ovr)||0))[0];
+      }
+      if (chosen) {
+        picked.push(chosen);
+        remaining.splice(remaining.findIndex(p => String(p.id) === String(chosen.id)), 1);
+      }
+    });
+    if (picked.length !== 11) {
+      alert("ポジションを考慮した先発11人を選出できませんでした。スカッドを確認してください。");
+      return false;
+    }
+    state.lineup.players = picked.map(p => String(p.id));
     try { saveState(); } catch (saveError) { console.error("スタメン保存エラー", saveError); }
     // 画面全体の再描画に依存せず、スタメン欄だけを即時更新する。
     renderLineup("lineupOverview");
     renderLineup("lineupTab");
     const summary = document.querySelector("#lineupOverview .lineup-summary, #lineupTab .lineup-summary");
-    if (summary) summary.textContent = "自動選出完了：OVR上位 " + best.length + " 人を登録しました。";
+    if (summary) summary.textContent = "自動選出完了：適正ポジションを優先して " + picked.length + " 人を登録しました。";
     return true;
   } catch (error) {
     console.error("スタメン自動選出エラー", error);
