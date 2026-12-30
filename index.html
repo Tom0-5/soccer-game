@@ -1565,7 +1565,10 @@ const J_LEAGUE_MARKET_AWARDS_BY_NAME = Object.create(null);
 function jLeagueAwardFactor(p) {
   if (!/^J[123]$/.test(p.league || "")) return 1;
   const key = p.league + "|" + String(p.name || "").replace(/\s/g,"");
-  const awards = J_LEAGUE_MARKET_AWARDS[key] || [];
+  const awards = [...new Set([
+    ...(J_LEAGUE_MARKET_AWARDS[key] || []),
+    ...(J_LEAGUE_MARKET_AWARDS_BY_NAME[String(p.name || "").replace(/\\s/g, "")] || [])
+  ])];
   // 同じシーズンの賞を過剰に積み上げず、最も強い受賞歴を採用する。
   if (awards.includes("mvp")) return 2.5;
   if (awards.includes("goldenBoot")) return 1.9;
@@ -1912,13 +1915,13 @@ function loadState() {
         }
       });
       // Jリーグ市場価値の改定を既存セーブの保有選手にも一度だけ適用する。
-      if ((state.marketValueRevision || 0) < 4) {
+      if ((state.marketValueRevision || 0) < 5) {
         (state.squad || []).forEach(p => {
           if (/^J[123]$/.test(p.league || "")) {
             p.value = calcValue(p);
           }
         });
-        state.marketValueRevision = 4;
+        state.marketValueRevision = 5;
       }
       // Jリーグ詳細適正ポジションを既存セーブの保有選手にも同期する（公式根拠がある選手のみ）。
       const jLeaguePositionByKey = new Map(REAL_MARKET_POOL.filter(p => p.league && /^J[123]$/.test(p.league) && p.mainPosition).map(p => [`${normalizeClubName(p.club)}|${p.name}`, p]));
