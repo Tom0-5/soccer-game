@@ -378,7 +378,7 @@
           <table>
             <thead>
               <tr>
-                <th>名前</th><th>POS</th><th class="num">年齢</th><th class="num">OVR</th><th class="num">POT</th><th class="num">市場価値</th><th>状態 / 引退意向</th><th>監督アクション</th>
+                <th>名前</th><th>POS</th><th class="num">年齢</th><th class="num">OVR</th><th class="num">POT</th><th>来季能力予測</th><th class="num">市場価値</th><th>状態 / 引退意向</th><th>監督アクション</th>
               </tr>
             </thead>
             <tbody id="squadBody"></tbody>
@@ -1151,6 +1151,15 @@ function renderAll() {
         <td class="num">${p.age}</td>
         <td class="num"><strong>${p.ovr}</strong></td>
         <td class="num">${p.pot}</td>
+        <td>${(() => {
+          const nextAge = Number(p.age || 0) + 1;
+          const ovr = Number(p.ovr) || 0;
+          const pot = Number(p.pot) || ovr;
+          if (nextAge <= 22 && ovr < pot) return '<span class="badge badge-success">⬆️ 上昇傾向 (+2〜5)</span>';
+          if (nextAge <= 26 && ovr < pot) return '<span class="badge badge-success">⬆️ 上昇傾向 (+1〜3)</span>';
+          if (nextAge >= 31 && ovr > 58) return '<span class="badge badge-danger">⬇️ 下降傾向 (-1〜3)</span>';
+          return '<span class="badge">➡️ 維持傾向</span>';
+        })()}</td>
         <td class="num">€${p.value.toFixed(1)}M</td>
         <td>${statusHtml}</td>
         <td class="row-actions">
