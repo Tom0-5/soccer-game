@@ -183,8 +183,9 @@ html_path = ROOT / "index.html"
 html = html_path.read_text(encoding="utf-8")
 marker = "const EMBEDDED_MARKET_DATA = "
 start = html.index(marker) + len(marker)
-data_end = html.find(";\\nlet REAL_MARKET_POOL", start)
-if data_end < 0:
+pool_decl = html.find("let REAL_MARKET_POOL", start)
+data_end = html.rfind(";", start, pool_decl)
+if pool_decl < 0 or data_end < 0:
     raise RuntimeError("Could not find the end of EMBEDDED_MARKET_DATA")
 suffix = html[data_end:]
 original = json.loads(html[start:data_end])
