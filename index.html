@@ -1660,10 +1660,36 @@ function enterGameView() {
 
 const LINEUP_FORMATIONS = {
   "4-3-3": ["GK","RB","CB","CB","LB","DM","CM","CM","RW","CF","LW"],
+  "4-1-2-3": ["GK","RB","CB","CB","LB","DM","CM","CM","RW","CF","LW"],
   "4-2-3-1": ["GK","RB","CB","CB","LB","DM","DM","RW","AM","LW","CF"],
   "4-4-2": ["GK","RB","CB","CB","LB","RM","CM","CM","LM","CF","CF"],
   "3-5-2": ["GK","CB","CB","CB","RMF","DM","CM","CM","LMF","CF","CF"],
   "3-4-2-1": ["GK","CB","CB","CB","RMF","CM","CM","LMF","AM","AM","CF"]
+};
+
+// スポーツナビの2026/27 J1試合別フォーメーションをもとにしたクラブ別初期値。
+// ユーザーがゲーム内で変更したフォーメーションは保存値を優先する。
+const CLUB_DEFAULT_FORMATIONS = {
+  jef: "4-4-2",
+  kashima: "4-4-2",
+  kobe: "4-4-2",
+  urawa: "3-4-2-1",
+  kawasaki: "4-2-3-1",
+  hiroshima: "3-4-2-1",
+  machida: "3-4-2-1",
+  gamba: "4-2-3-1",
+  fctokyo: "4-4-2",
+  ymf: "3-4-2-1",
+  kashiwa: "3-4-2-1",
+  cerezo: "3-4-2-1",
+  kyoto: "3-4-2-1",
+  nagoya: "3-4-2-1",
+  shimizu: "3-4-2-1",
+  verdy: "4-4-2",
+  fukuoka: "3-4-2-1",
+  okayama: "3-4-2-1",
+  nagasaki: "3-4-2-1",
+  mito: "4-4-2"
 };
 
 function ensureLineupState() {
@@ -1671,9 +1697,9 @@ function ensureLineupState() {
   // Keep an existing saved lineup instead of resetting it on every render.
   if (!state || typeof state !== "object") return;
   if (!state.lineup || typeof state.lineup !== "object" || Array.isArray(state.lineup)) {
-    state.lineup = { formation: "4-3-3", players: Array(11).fill("") };
+    state.lineup = { formation: CLUB_DEFAULT_FORMATIONS[state.clubId] || "4-3-3", players: Array(11).fill("") };
   }
-  if (!LINEUP_FORMATIONS[state.lineup.formation]) state.lineup.formation = "4-3-3";
+  if (!LINEUP_FORMATIONS[state.lineup.formation]) state.lineup.formation = CLUB_DEFAULT_FORMATIONS[state.clubId] || "4-3-3";
   if (!Array.isArray(state.lineup.players)) state.lineup.players = Array(11).fill("");
   state.lineup.players = Array.from({length:11}, (_,i) => {
     const id = state.lineup.players[i];
