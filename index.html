@@ -804,15 +804,17 @@ function simulateWeek(silent = false) {
 
 function nextSeason() {
   const rank = getSortedTable().findIndex(t => t.id === state.clubId) + 1;
-  // J1リーグ最終順位に応じたシーズン分配金（ゲーム内設定・€M）。
-  // 上位ほど大きく、下位は少額になるよう段階的に設定。
-  const seasonPrizeByRank = [
+  // シーズン基本報酬＋最終順位ボーナス（ゲーム内設定・€M）。
+  // 全クラブに基本報酬を支給し、リーグ順位に応じて追加報酬を加算する。
+  const seasonBasePrize = 30;
+  const seasonRankBonusByRank = [
     100, 85, 75, 65, 58,
     52, 48, 44, 40, 36,
     33, 30, 27, 24, 21,
     18, 15, 12, 10, 8
   ];
-  const prize = seasonPrizeByRank[Math.max(0, Math.min(seasonPrizeByRank.length - 1, rank - 1))] ?? 8;
+  const rankBonus = seasonRankBonusByRank[Math.max(0, Math.min(seasonRankBonusByRank.length - 1, rank - 1))] ?? 8;
+  const prize = seasonBasePrize + rankBonus;
   state.budget = +(state.budget + prize).toFixed(1);
 
   const retiring = state.squad.filter(p => p.retireStatus && !p.extended);
@@ -836,7 +838,7 @@ function nextSeason() {
   state.schedule = buildSchedule(J1_CLUBS.map(c => c.id));
   checkRetirements();
   generateOffers();
-  addCommit(`新シーズン開幕: ${state.seasonLabel}（前季${rank}位・賞金€${prize}M・★異常値2名加入）`);
+  addCommit(`新シーズン開幕: ${state.seasonLabel}（前季${rank}位・基本報酬€${seasonBasePrize}M＋順位報酬€${rankBonus}M＝合計€${prize}M・★異常値2名加入）`);
   saveState();
   renderAll();
 }
