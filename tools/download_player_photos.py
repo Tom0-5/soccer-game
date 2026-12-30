@@ -20,6 +20,15 @@ def norm(value):
     value = unicodedata.normalize("NFKD", value or "").casefold()
     return "".join(ch for ch in value if ch.isalnum())
 
+def stable_player_id(player):
+    # Jリーグの埋め込みデータにはplayerId/nameOriginalがないため、
+    # リーグ・クラブ・選手名から再現可能なIDを作る。
+    identity = "|".join(norm(player.get(key, "")) for key in ("league", "club", "name"))
+    if not identity.strip("|"):
+        return ""
+    import hashlib
+    return "local-" + hashlib.sha1(identity.encode("utf-8")).hexdigest()[:16]
+
 def api(params):
     url = API + "?" + urlencode({"format": "json", "formatversion": 2, **params})
     req = Request(url, headers={"User-Agent": USER_AGENT})
@@ -91,7 +100,7 @@ def main():
     manifest=json.loads(MANIFEST.read_text(encoding="utf-8")) if MANIFEST.exists() else {}
     found=skipped=failed=0
     for index,player in enumerate(players,1):
-        pid=str(player.get("playerId") or "")
+        pid=str(player.get("playerId") or stable_player_id(player))
         if not pid:
             skipped+=1
             continue
