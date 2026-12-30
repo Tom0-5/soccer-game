@@ -807,10 +807,10 @@ function nextSeason() {
   // シーズン終了時の基本報酬€120Mに、最終順位に応じたボーナスを加算。
   const seasonBasePrize = 120;
   const seasonRankBonusByRank = [
-    100, 85, 75, 65, 58,
-    52, 48, 44, 40, 36,
-    33, 30, 27, 24, 21,
-    18, 15, 12, 10, 8
+    50, 42, 36, 31, 27,
+    24, 21, 19, 17, 15,
+    13, 12, 11, 10, 9,
+    8, 7, 6, 5, 4
   ];
   const rankBonus = seasonRankBonusByRank[Math.max(0, Math.min(seasonRankBonusByRank.length - 1, rank - 1))] ?? 8;
   const prize = seasonBasePrize + rankBonus;
