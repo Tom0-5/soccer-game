@@ -12,9 +12,9 @@ OUT = ROOT / "assets" / "player-photos"
 MANIFEST = OUT / "photo-manifest.json"
 API = "https://commons.wikimedia.org/w/api.php"
 USER_AGENT = "ClubManagerSimPlayerPhotoCollector/1.0 (personal game project)"
-ALLOWED = {"cc0", "cc-by-1.0", "cc-by-2.0", "cc-by-2.5", "cc-by-3.0", "cc-by-4.0",
-           "cc-by-sa-1.0", "cc-by-sa-2.0", "cc-by-sa-2.5", "cc-by-sa-3.0", "cc-by-sa-4.0",
-           "public domain", "pd", "pd-old", "pd-us", "pd-art"}
+ALLOWED = {"cc0", "cc-by-1-0", "cc-by-2-0", "cc-by-2-5", "cc-by-3-0", "cc-by-4-0",
+           "cc-by-sa-1-0", "cc-by-sa-2-0", "cc-by-sa-2-5", "cc-by-sa-3-0", "cc-by-sa-4-0",
+           "public-domain", "pd", "pd-old", "pd-us", "pd-art"}
 
 def norm(value):
     value = unicodedata.normalize("NFKD", value or "").casefold()
