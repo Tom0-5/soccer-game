@@ -1268,49 +1268,6 @@ REAL_MARKET_POOL.forEach(player=>{
 });
 
 
-// J1 Sportsnavi試合配置の照合結果（2026/27・ジェフ千葉の複数節）。
-// スポーツナビ第19節の試合詳細を主軸に、JEF公式レビュー第3/7/10/11/12/14/15/16/17/18/20節で
-// 同一選手の先発配置を照合。途中出場のみ・配置根拠が曖昧な選手は追加しない。
-const J1_SPORTSNAVI_ROLE_OVERRIDES_2026 = [
-  ["ホセ スアレス","GK",[],"スポーツナビ第19節GK先発＋複数節のGK先発","https://soccer.yahoo.co.jp/jleague/category/j1/game/2026121303/summary"],
-  ["前 貴之","RSB",[],"複数節レビューで4バック右SBの先発配置","https://jefunited.co.jp/matches/contents/1510"],
-  ["鈴木 大輔","CB",[],"複数節レビューで4バック中央CBの先発配置","https://jefunited.co.jp/matches/contents/1510"],
-  ["ンドカ ボニフェイス","CB",[],"複数節レビューで4バック中央CBの先発配置","https://jefunited.co.jp/matches/contents/1510"],
-  ["日高 大","LSB",[],"複数節レビューで4バック左SBの先発配置","https://jefunited.co.jp/matches/contents/1510"],
-  ["石尾 陸登","RSB",[],"第3/7/10節レビューで右SB先発配置","https://jefunited.co.jp/matches/contents/1494"],
-  ["ダニエル ホール","CB",[],"第3/7節レビューで中央CB先発配置","https://jefunited.co.jp/matches/contents/1494"],
-  ["河野 貴志","CB",[],"第3節レビューで中央CB先発配置","https://jefunited.co.jp/matches/contents/1494"],
-  ["鳥海 晃司","CB",[],"第7/12/17節レビューで中央CB先発配置","https://jefunited.co.jp/matches/contents/1498"],
-  ["飯田 貴敬","RSB",[],"第17節レビューで右SB先発配置","https://jefunited.co.jp/matches/contents/1508"],
-  ["エドゥアルド","CMF",[],"複数節レビューで中盤底の先発配置","https://jefunited.co.jp/matches/contents/1510"],
-  ["安井 拓也","CMF",[],"複数節レビューで中盤底の先発配置","https://jefunited.co.jp/matches/contents/1510"],
-  ["小林 祐介","CMF",[],"第7節レビューで中盤底の先発配置","https://jefunited.co.jp/matches/contents/1498"],
-  ["マテウス インディオ","CMF",[],"第3節レビューで中盤底の先発配置","https://jefunited.co.jp/matches/contents/1494"],
-  ["津久井 匠海","LMF",["RMF"],"複数節で左サイドハーフ先発、別節で右サイドハーフ起用","https://jefunited.co.jp/matches/contents/1510"],
-  ["姫野 誠","RMF",["LMF"],"複数節で右サイドハーフ先発、別節で左サイドハーフ起用","https://jefunited.co.jp/matches/contents/1510"],
-  ["杉山 直宏","RMF",[],"第7節などで右サイドハーフ先発配置","https://jefunited.co.jp/matches/contents/1498"],
-  ["田中 和樹","RMF",[],"第3/11節レビューで右サイドハーフ先発配置","https://jefunited.co.jp/matches/contents/1494"],
-  ["矢村 健","CF",[],"複数節レビューで2トップの一角として先発","https://jefunited.co.jp/matches/contents/1510"],
-  ["エリソン","CF",[],"複数節レビューで2トップの一角として先発","https://jefunited.co.jp/matches/contents/1510"],
-  ["石川 大地","CF",[],"第17節レビューで2トップの一角として先発","https://jefunited.co.jp/matches/contents/1508"],
-  ["呉屋 大翔","CF",[],"第12節レビューで2トップの一角として先発","https://jefunited.co.jp/matches/contents/1503"]
-];
-for (const [playerName, mainPosition, subPositions, evidence, evidenceUrl] of J1_SPORTSNAVI_ROLE_OVERRIDES_2026) {
-  const club = "ジェフユナイテッド千葉";
-  const record = {
-    mainPosition,
-    subPositions: [...subPositions],
-    positionStartCounts: [],
-    positionDataSource: "Sportsnavi J1試合詳細＋JEF公式複数節レビュー（先発配置照合・2026/27）",
-    positionDataUrl: evidenceUrl,
-    positionDataSeason: "2026/27",
-    positionEvidence: evidence
-  };
-  J_LEAGUE_POSITION_ROLE_MAP_2026.set(club + "|" + jLeaguePositionNormalize(playerName), record);
-  const player = REAL_MARKET_POOL.find(p => p.league === "J1" && p.club === club && jLeaguePositionNormalize(p.name) === jLeaguePositionNormalize(playerName));
-  if (player) Object.assign(player, record);
-}
-
 let marketDataLoading = false; // 全選手データはHTML内蔵。外部通信なし。
 let marketSortState = { key: null, direction: 0 };
 
