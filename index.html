@@ -898,10 +898,18 @@ const LINEUP_FORMATIONS = {
 };
 
 function ensureLineupState() {
-  if (!Array.isArray(state.lineup)) state.lineup = { formation: "4-3-3", players: Array(11).fill("") };
+  // lineup is an object containing formation and players (not an array).
+  // Keep an existing saved lineup instead of resetting it on every render.
+  if (!state || typeof state !== "object") return;
+  if (!state.lineup || typeof state.lineup !== "object" || Array.isArray(state.lineup)) {
+    state.lineup = { formation: "4-3-3", players: Array(11).fill("") };
+  }
   if (!LINEUP_FORMATIONS[state.lineup.formation]) state.lineup.formation = "4-3-3";
   if (!Array.isArray(state.lineup.players)) state.lineup.players = Array(11).fill("");
-  state.lineup.players = Array.from({length:11}, (_,i) => state.lineup.players[i] || "");
+  state.lineup.players = Array.from({length:11}, (_,i) => {
+    const id = state.lineup.players[i];
+    return id === undefined || id === null ? "" : String(id);
+  });
 }
 
 function renderLineup(targetId) {
@@ -981,11 +989,11 @@ window.autoPickLineup = function() {
     .filter(p => p && p.id !== undefined && p.id !== null)
     .sort((a,b) => (Number(b.ovr)||0) - (Number(a.ovr)||0))
     .slice(0,11);
-  if (!best.length) {
-    alert("自動選出できる選手がいません。先にスカッドを確認してください。");
+  if (best.length < 11) {
+    alert("先発11人を選ぶには、ID付きの選手が11人必要です。現在 " + best.length + " 人です。");
     return;
   }
-  state.lineup.players = Array.from({length:11},(_,i) => best[i] ? String(best[i].id) : "");
+  state.lineup.players = best.map(p => String(p.id));
   saveState();
   renderAll();
 };
