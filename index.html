@@ -952,8 +952,8 @@ const LINEUP_FORMATIONS = {
   "4-3-3": ["GK","RB","CB","CB","LB","DM","CM","CM","RW","CF","LW"],
   "4-2-3-1": ["GK","RB","CB","CB","LB","DM","DM","RW","AM","LW","CF"],
   "4-4-2": ["GK","RB","CB","CB","LB","RM","CM","CM","LM","CF","CF"],
-  "3-5-2": ["GK","CB","CB","CB","RWB","DM","CM","CM","LWB","CF","CF"],
-  "3-4-2-1": ["GK","CB","CB","CB","RWB","CM","CM","LWB","AM","AM","CF"]
+  "3-5-2": ["GK","CB","CB","CB","RMF","DM","CM","CM","LMF","CF","CF"],
+  "3-4-2-1": ["GK","CB","CB","CB","RMF","CM","CM","LMF","AM","AM","CF"]
 };
 
 function ensureLineupState() {
@@ -1066,7 +1066,7 @@ window.autoPickLineup = function() {
     // フォーメーションの役割に対応させて選出する。
     const groupForSlot = role => {
       if (role === "GK") return "GK";
-      if (["RB","LB","CB","RWB","LWB"].includes(role)) return "DF";
+      if (["RB","LB","CB","RMF","LMF"].includes(role)) return "DF";
       if (["DM","CM","RM","LM","AM"].includes(role)) return "MF";
       return "FW"; // RW / LW / CF
     };
