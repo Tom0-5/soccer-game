@@ -1323,12 +1323,27 @@ document.getElementById('btnSimEnd').addEventListener('click', () => {
   while (state.week <= 38) simulateWeek(false);
 });
 document.getElementById('btnGenOffer').addEventListener('click', () => { generateOffers(); saveState(); renderAll(); });
-document.getElementById('marketSearch').addEventListener('input', () => state && renderAll());
+// 入力中に巨大な選手一覧を毎キー再描画しない。最後の入力から180ms後に一度だけ反映する。
+let marketFilterDebounceTimer = null;
+function scheduleMarketFilterRender() {
+  if (marketFilterDebounceTimer !== null) clearTimeout(marketFilterDebounceTimer);
+  marketFilterDebounceTimer = setTimeout(() => {
+    marketFilterDebounceTimer = null;
+    if (state) renderAll();
+  }, 180);
+}
+document.getElementById('marketSearch').addEventListener('input', scheduleMarketFilterRender);
 document.getElementById('marketLeague').addEventListener('change', () => state && renderAll());
-['marketPositionFilter','marketFeeMin','marketFeeMax','marketAgeMin','marketAgeMax','marketOvrMin','marketOvrMax','marketAffordableOnly'].forEach(id => {
+['marketPositionFilter','marketFeeMin','marketFeeMax','marketAgeMin','marketAgeMax','marketOvrMin','marketOvrMax'].forEach(id => {
   const el=document.getElementById(id); if(!el) return;
-  el.addEventListener(el.type==='checkbox'||el.tagName==='SELECT'?'change':'input',()=>state&&renderAll());
+  el.addEventListener('input', scheduleMarketFilterRender);
+  el.addEventListener('change', () => {
+    if (marketFilterDebounceTimer !== null) clearTimeout(marketFilterDebounceTimer);
+    marketFilterDebounceTimer = null;
+    if (state) renderAll();
+  });
 });
+document.getElementById('marketAffordableOnly').addEventListener('change', () => state && renderAll());
 document.getElementById('marketFilterReset').addEventListener('click',()=>{
   document.getElementById('marketPositionFilter').value='all';
   ['marketFeeMin','marketFeeMax','marketAgeMin','marketAgeMax','marketOvrMin','marketOvrMax'].forEach(id=>document.getElementById(id).value='');
