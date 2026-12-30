@@ -1033,6 +1033,7 @@ function lineupPositionPenalty(player, slotRole) {
   if (player && !primary) {
     const broad = String(player.pos || "").toUpperCase();
     const broadGroup = broad === "GK" ? "GK" : broad === "DF" ? "DEF" : broad === "MF" ? "MID" : broad === "FW" ? "ATT" : "";
+    if (broadGroup === "GK" && targetGroup === "GK") return 0;
     if (broadGroup === targetGroup || (broadGroup === "MID" && targetGroup === "WIDE") || (broadGroup === "FW" && targetGroup === "WIDE")) return 15;
   }
   if ((primaryGroup === "MID" && targetGroup === "WIDE") || (primaryGroup === "WIDE" && targetGroup === "MID")) return 17;
