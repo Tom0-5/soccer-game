@@ -1,0 +1,43 @@
+name: Collect reusable player photos
+
+on:
+  workflow_dispatch:
+    inputs:
+      league:
+        description: "League (all, J1, J2, J3, Premier League, La Liga, Bundesliga, Serie A, Ligue 1)"
+        required: true
+        default: "all"
+      limit:
+        description: "Optional test limit (0 = all players in selected league)"
+        required: false
+        default: "0"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: player-photo-collection
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download individually reusable photos from Wikimedia Commons
+        run: python tools/download_player_photos.py --league "${{ inputs.league }}" --limit "${{ inputs.limit }}"
+      - name: Commit photo assets and attribution manifest
+        run: |
+          if [ -n "$(git status --porcelain assets/player-photos)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add assets/player-photos
+            git commit -m "Add reusable player photo assets"
+            git push
+          else
+            echo "No new licensed photos found."
+          fi
