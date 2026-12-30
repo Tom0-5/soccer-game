@@ -212,6 +212,31 @@
     gap: 16px;
   }
 
+  .overview-dashboard {
+    display: grid;
+    grid-template-columns: minmax(220px, .82fr) minmax(330px, 1.12fr) minmax(280px, 1fr);
+    gap: 14px;
+    align-items: start;
+  }
+  .overview-dashboard > .card { min-width: 0; margin-bottom: 0; }
+  .overview-center .grid-2 { grid-template-columns: 1fr; gap: 0; }
+  .overview-center .grid-2 > .card { margin-bottom: 12px; }
+  .compact-table { width: 100%; font-size: 12px; }
+  .compact-table th, .compact-table td { padding: 6px 5px; }
+  .lineup-formation { width: 100%; padding: 7px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); }
+  .lineup-slot { display: grid; grid-template-columns: 42px minmax(0,1fr); gap: 7px; align-items: center; margin: 7px 0; }
+  .lineup-slot label { font-size: 12px; color: var(--text-muted); font-weight: 700; }
+  .lineup-slot select { min-width: 0; width: 100%; padding: 6px; border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; }
+  .lineup-summary { font-size: 12px; color: var(--text-muted); margin: 8px 0; }
+  @media (max-width: 1050px) {
+    .overview-dashboard { grid-template-columns: minmax(210px,.8fr) minmax(300px,1.2fr); }
+    .overview-lineup-card { grid-column: 1 / -1; }
+  }
+  @media (max-width: 700px) {
+    .overview-dashboard { grid-template-columns: 1fr; }
+    .overview-lineup-card { grid-column: auto; }
+  }
+
   .commit-item {
     display: flex;
     justify-content: space-between;
@@ -273,6 +298,7 @@
   <nav class="tabs hidden" id="mainTabs">
     <button data-tab="overview" class="active">概要 / 試合</button>
     <button data-tab="squad">スカッド / 引退意向</button>
+    <button data-tab="lineup">スタメン作成</button>
     <button data-tab="transfers">移籍市場 / オファー</button>
     <button data-tab="academy">アカデミー (★異常値)</button>
     <button data-tab="table">順位表</button>
@@ -299,6 +325,18 @@
   <section id="gameView" class="hidden">
     <div id="tab-overview" class="tab-panel">
       <div id="retirementAlert" class="alert-box hidden"></div>
+      <div class="overview-dashboard">
+        <div class="card overview-standings-card">
+          <div class="card-header">J1順位表</div>
+          <div class="card-body" style="padding:8px;overflow-x:auto;">
+            <table class="compact-table">
+              <thead><tr><th>#</th><th>クラブ</th><th class="num">試</th><th class="num">点</th></tr></thead>
+              <tbody id="overviewTableBody"></tbody>
+            </table>
+            <button class="btn btn-sm" style="margin-top:8px;" onclick="openGameTab('table')">順位表を詳しく見る</button>
+          </div>
+        </div>
+        <div class="overview-center">
       <div class="grid-2">
         <div class="card">
           <div class="card-header">
@@ -322,6 +360,12 @@
         <div class="card-header">直近の試合結果</div>
         <div class="card-body" id="recentResultsBox" style="color:var(--text-muted);">まだ試合がありません。</div>
       </div>
+        </div>
+        <div class="card overview-lineup-card">
+          <div class="card-header">スタメン作成</div>
+          <div class="card-body" id="lineupOverview"></div>
+        </div>
+      </div>
     </div>
 
     <div id="tab-squad" class="tab-panel hidden">
@@ -340,6 +384,16 @@
             <tbody id="squadBody"></tbody>
           </table>
         </div>
+      </div>
+    </div>
+
+    <div id="tab-lineup" class="tab-panel hidden">
+      <div class="card">
+        <div class="card-header">
+          <span>スタメン作成・フォーメーション</span>
+          <span class="badge">先発11人を選択して自動保存</span>
+        </div>
+        <div class="card-body" id="lineupTab"></div>
       </div>
     </div>
 
@@ -835,6 +889,97 @@ function enterGameView() {
   renderAll();
 }
 
+const LINEUP_FORMATIONS = {
+  "4-3-3": ["GK","RB","CB","CB","LB","DM","CM","CM","RW","CF","LW"],
+  "4-2-3-1": ["GK","RB","CB","CB","LB","DM","DM","RW","AM","LW","CF"],
+  "4-4-2": ["GK","RB","CB","CB","LB","RM","CM","CM","LM","CF","CF"],
+  "3-5-2": ["GK","CB","CB","CB","RWB","DM","CM","CM","LWB","CF","CF"],
+  "3-4-2-1": ["GK","CB","CB","CB","RWB","CM","CM","LWB","AM","AM","CF"]
+};
+
+function ensureLineupState() {
+  if (!Array.isArray(state.lineup)) state.lineup = { formation: "4-3-3", players: Array(11).fill("") };
+  if (!LINEUP_FORMATIONS[state.lineup.formation]) state.lineup.formation = "4-3-3";
+  if (!Array.isArray(state.lineup.players)) state.lineup.players = Array(11).fill("");
+  state.lineup.players = Array.from({length:11}, (_,i) => state.lineup.players[i] || "");
+}
+
+function renderLineup(targetId) {
+  const host = document.getElementById(targetId);
+  if (!host || !state) return;
+  ensureLineupState();
+  const formation = state.lineup.formation;
+  const positions = LINEUP_FORMATIONS[formation];
+  const selected = state.lineup.players;
+  const available = [...state.squad].sort((a,b) => b.ovr-a.ovr);
+  const chosen = selected.filter(Boolean).length;
+  const options = (slotIndex) => {
+    const current = selected[slotIndex];
+    return '<option value="">未選択</option>' + available.map(p => {
+      const usedElsewhere = selected.some((id,i) => i !== slotIndex && id === String(p.id));
+      const disabled = usedElsewhere ? ' disabled' : '';
+      const selectedAttr = String(p.id) === current ? ' selected' : '';
+      return '<option value="' + String(p.id) + '"' + selectedAttr + disabled + '>' +
+        p.name + ' (' + p.pos + ' / OVR ' + p.ovr + ')' + '</option>';
+    }).join('');
+  };
+  host.innerHTML = `
+    <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;">フォーメーション</label>
+    <select class="lineup-formation" onchange="changeLineupFormation(this.value)">
+      ${Object.keys(LINEUP_FORMATIONS).map(f => '<option value="' + f + '"' + (f===formation?' selected':'') + '>' + f + '</option>').join('')}
+    </select>
+    <div class="lineup-summary">先発 ${chosen}/11人選択済み · 選手を重複して登録することはできません。</div>
+    <div>${positions.map((pos,i) => `
+      <div class="lineup-slot">
+        <label>${i+1}. ${pos}</label>
+        <select aria-label="${i+1}人目 ${pos}" onchange="setLineupPlayer(${i},this.value)">
+          ${options(i)}
+        </select>
+      </div>
+    `).join('')}</div>
+    <div class="row-actions" style="margin-top:10px;">
+      <button class="btn btn-sm" onclick="autoPickLineup()">OVR上位から自動選出</button>
+      <button class="btn btn-sm" onclick="clearLineup()">全員解除</button>
+    </div>
+  `;
+}
+
+window.changeLineupFormation = function(formation) {
+  if (!LINEUP_FORMATIONS[formation]) return;
+  ensureLineupState();
+  state.lineup.formation = formation;
+  saveState();
+  renderAll();
+};
+window.setLineupPlayer = function(index, playerId) {
+  ensureLineupState();
+  if (playerId && state.lineup.players.some((id,i) => i !== index && id === playerId)) {
+    alert("同じ選手を複数のポジションに登録することはできません。");
+    renderAll();
+    return;
+  }
+  state.lineup.players[index] = playerId;
+  saveState();
+  renderAll();
+};
+window.autoPickLineup = function() {
+  ensureLineupState();
+  const best = [...state.squad].sort((a,b) => b.ovr-a.ovr).slice(0,11);
+  state.lineup.players = Array.from({length:11},(_,i) => best[i] ? String(best[i].id) : "");
+  saveState();
+  renderAll();
+};
+window.clearLineup = function() {
+  ensureLineupState();
+  state.lineup.players = Array(11).fill("");
+  saveState();
+  renderAll();
+};
+window.openGameTab = function(tab) {
+  const button = document.querySelector('nav.tabs button[data-tab="' + tab + '"]');
+  if (button) button.click();
+};
+
 function renderAll() {
   const rank = getSortedTable().findIndex(t => t.id === state.clubId) + 1;
   document.getElementById('headerClubName').textContent = state.clubName;
@@ -962,6 +1107,14 @@ function renderAll() {
       <td>${a.outlier ? '<span class="badge badge-star">★異常値（世代に1人の逸材）</span>' : '<span class="badge">標準ユース</span>'}</td>
       <td><button class="btn btn-sm btn-primary" onclick="promotePlayer('${a.id}')">トップ昇格</button></td>
     </tr>`).join('');
+
+  document.getElementById('overviewTableBody').innerHTML = getSortedTable().map((t,i) => `
+    <tr style="${t.id === state.clubId ? 'background:var(--accent-bg);font-weight:700;' : ''}">
+      <td class="num">${i+1}</td><td>${t.name}</td><td class="num">${t.p}</td><td class="num"><strong>${t.pts}</strong></td>
+    </tr>`).join('');
+
+  renderLineup('lineupOverview');
+  renderLineup('lineupTab');
 
   document.getElementById('tableBody').innerHTML = getSortedTable().map((t, i) => `
     <tr style="${t.id === state.clubId ? 'background:var(--accent-bg); font-weight:700;' : ''}">
