@@ -311,7 +311,7 @@ status_replacement = """  const counts = EMBEDDED_MARKET_DATA.counts;
       `プレミア ${counts.PremierLeague.toLocaleString()}人 / ラ・リーガ ${counts.LaLiga.toLocaleString()}人 / ` +
       `ブンデス ${counts.Bundesliga.toLocaleString()}人 / セリエA ${counts.SerieA.toLocaleString()}人 / ` +
       `リーグ・アン ${counts.Ligue1.toLocaleString()}人。合計 ${REAL_MARKET_POOL.length.toLocaleString()}人。` +
-      ` 出典: <a href="https://github.com/fm-devlab/11footy-dataset/releases/tag/11footy-2026-11-10" target="_blank" rel="noopener noreferrer">11footy</a>（CC BY-NC 4.0・非営利利用のみ。欧州選手のOVR/POT・市場価値はゲーム用推定値）。`;
+      ` 出典: <a href="https://github.com/fm-devlab/11footy-dataset/releases/tag/11footy-2026-11-10" target="_blank" rel="noopener noreferrer">11footy</a>（<a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer">CC BY-NC 4.0</a>・非営利利用のみ。欧州選手のOVR/POT・市場価値はゲーム用推定値。所属スナップショットは2026-11-10）。`;
   }
 }"""
 html, n = status_pattern.subn(status_replacement, html, count=1)
