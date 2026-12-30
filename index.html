@@ -1817,9 +1817,11 @@ function lineupPositionPenalty(player, slotRole) {
   const primaryGroup = lineupRoleGroup(primary);
   const broad = lineupBroadGroup(player);
 
-  // DMF・CMFは中央MF枠として扱い、GK以外はポジション適性による能力減点をしない。
+  // DMF・CMFはMF登録選手なら相互に対応可能。DF/FW/GKまで無条件に通さない。
   if (["DMF","CMF"].includes(target)) {
-    if (broad !== "GK" && primary !== "GK") return 0;
+    if (["CENTRAL_MID","OMF","WIDE"].includes(primaryGroup)) return 0;
+    if (roles.includes(target)) return 0;
+    if (!primary && broad === "MID") return 0;
   }
   // OMFは独立枠。OMF登録選手を最優先し、DMF/CMFや一般MFを無条件でOMF扱いしない。
   if (target === "OMF") {
