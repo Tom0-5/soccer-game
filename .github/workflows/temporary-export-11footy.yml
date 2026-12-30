@@ -65,7 +65,6 @@ jobs:
               seasons = table(zf, "seasons")
               matches = table(zf, "matches")
               teams = table(zf, "teams")
-              memberships = table(zf, "squad_memberships")
 
               competition_ids = {
                   str(comp["competition_id"]) for comp in competitions
@@ -115,42 +114,16 @@ jobs:
               print("DEBUG_MEMBERSHIP_TABLE", league_name, "rows", len(memberships), "first", json.dumps(memberships[:3], ensure_ascii=False))
               print("DEBUG_PLAYER_TABLE", league_name, "rows", len(players), "current-team-sample", json.dumps([{"id":p.get("player_id"),"team":p.get("current_team_name"),"team_id":p.get("current_team_id"),"date":p.get("team_as_of")} for p in player_rows[:5]], ensure_ascii=False))
               print("DEBUG_CURRENT_TEAMS", league_name, "IDs", sorted(current_team_ids)[:5], "team-names", [teams_by_id[t].get("name") for t in sorted(teams_by_id)[:5]])
-              memberships_by_player = defaultdict(list)
-              for membership in memberships:
-                  team_id = str(membership.get("team_id") or "")
-                  if team_id not in current_team_ids:
-                      continue
-                  start = (membership.get("from_date") or "").strip()
-                  end = (membership.get("to_date") or "").strip()
-                  if start and start > SNAPSHOT.isoformat():
-                      continue
-                  if end and end < SNAPSHOT.isoformat():
-                      continue
-                  player_id = str(membership.get("player_id") or "").strip()
-                  if player_id:
-                      memberships_by_player[player_id].append(membership)
-
               league_rows = []
               club_counts[league_name] = {}
-              print("DEBUG_INTERSECT", league_name, "active-memberships", len(memberships_by_player), "teams-hit", len({str(v.get("team_id")) for rows in memberships_by_player.values() for v in rows}), "player-IDs-found", sum(1 for pid in memberships_by_player if pid in players))
-              for player_id, rows in memberships_by_player.items():
-                  p = players.get(player_id)
-                  if not p:
+              for player_id, p in players.items():
+                  # 11footy defines current_team_id as the latest club appearance or squad
+                  # membership within 12 months of the release. IDs are stable across all split files.
+                  team_id = str(p.get("current_team_id") or "").strip()
+                  if team_id not in current_team_ids:
                       continue
-                  # A player may have overlapping loan/owner rows. Prefer the row matching
-                  # the current_team_id snapshot, then the latest membership start date.
-                  current_id = str(p.get("current_team_id") or "")
-                  rows.sort(
-                      key=lambda row: (
-                          str(row.get("team_id") or "") == current_id,
-                          str(row.get("from_date") or ""),
-                      ),
-                      reverse=True
-                  )
-                  membership = rows[0]
-                  team_id = str(membership.get("team_id") or "")
                   team = teams_by_id[team_id]
-                  name = (p.get("name") or "").strip()
+                  name = (p.get("name") or p.get("short_name") or "").strip()
                   if not name:
                       continue
                   birth = (p.get("birth_date") or "").strip()
@@ -187,7 +160,7 @@ jobs:
                       "ovr": ovr,
                       "pot": pot,
                       "marketValueEur": value,
-                      "shirtNumber": (membership.get("shirt_number") or "").strip(),
+                      "shirtNumber": "",
                       "playerId": player_id,
                       "sourceTeamAsOf": (p.get("team_as_of") or "").strip(),
                       "source": "11footy release 11footy-2026-11-10; OVR/POT/value estimated for game",
@@ -229,7 +202,7 @@ jobs:
               "sourceLicense": "CC BY-NC 4.0; credit 11footy; non-commercial use only",
               "snapshotDate": SNAPSHOT.isoformat(),
               "generatedDate": TODAY.isoformat(),
-              "method": "2026/27 competition team IDs joined to active squad_memberships and players; player ages computed as of generatedDate; game ratings/values are estimates",
+              "method": "2026/27 competition team IDs joined directly to players.current_team_id from the same release; player ages computed as of generatedDate; game ratings/values are estimates",
               "teamCounts": team_counts,
               "clubCounts": club_counts,
               "counts": league_counts,
