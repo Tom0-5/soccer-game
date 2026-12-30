@@ -1760,10 +1760,13 @@ function lineupRoleAliases(role) {
   return aliases[value] || value;
 }
 function lineupPrimaryRole(player) {
-  const value = player && (player.mainPosition || player.primaryPosition || player.detailedPosition);
-  const normalized = lineupRoleAliases(value);
-  // pos/roleに入るGK・DF・MF・FWは詳細ポジションではなく大分類として扱う。
-  return ["GK","DF","MF","FW"].includes(normalized) ? "" : normalized;
+  // mainPosition等に大分類(MF/DF/FW)が入っていても、後続の詳細適性を優先して取得する。
+  const values = player ? [player.mainPosition, player.primaryPosition, player.detailedPosition] : [];
+  for (const value of values) {
+    const normalized = lineupRoleAliases(value);
+    if (normalized && !["DF","MF","FW"].includes(normalized)) return normalized;
+  }
+  return "";
 }
 function lineupAllRoles(player) {
   if (!player) return [];
@@ -1814,12 +1817,9 @@ function lineupPositionPenalty(player, slotRole) {
   const primaryGroup = lineupRoleGroup(primary);
   const broad = lineupBroadGroup(player);
 
-  // DMFとCMFは中央MFとして相互に同等。詳細適性が未登録のMFも両方に対応可能。
+  // DMF・CMFは中央MF枠として扱い、GK以外はポジション適性による能力減点をしない。
   if (["DMF","CMF"].includes(target)) {
-    if (["DMF","CMF"].includes(primary)) return 0;
-    if (roles.includes(target)) return 0;
-    if (primaryGroup === "CENTRAL_MID" || primaryGroup === "OMF") return 0;
-    if (broad === "MID") return 0;
+    if (broad !== "GK" && primary !== "GK") return 0;
   }
   // OMFは独立枠。OMF登録選手を最優先し、DMF/CMFや一般MFを無条件でOMF扱いしない。
   if (target === "OMF") {
