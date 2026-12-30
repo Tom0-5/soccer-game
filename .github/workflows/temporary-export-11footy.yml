@@ -1,0 +1,180 @@
+name: Temporary export of 11footy 2026-27 player pool
+
+on:
+  push:
+    branches:
+      - tmp/11footy-export-2026-12-30
+
+permissions:
+  contents: read
+
+jobs:
+  export-player-pool:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download public source datasets
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -L --fail --retry 3 -o players.csv.zip "https://github.com/fm-devlab/11footy-dataset/releases/download/11footy-2026-11-10/players.csv.zip"
+          curl -L --fail --retry 3 -o league-membership-2026-27.csv "https://raw.githubusercontent.com/Matchekk/FIFA-Manager-27-Fan-Made-/main/data/current/league-membership-2026-27.csv"
+      - name: Build compact roster snapshot
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import csv, datetime, difflib, json, re, unicodedata, zipfile
+          from collections import Counter
+
+          LEAGUES = {
+              "ENG1": "Premier League",
+              "ESP1": "La Liga",
+              "GER1": "Bundesliga",
+              "ITA1": "Serie A",
+              "FRA1": "Ligue 1",
+          }
+
+          def norm(value):
+              value = unicodedata.normalize("NFKD", str(value or "")).encode("ascii", "ignore").decode("ascii").lower()
+              value = value.replace("&", " and ")
+              value = re.sub(r"\\b(?:football club|soccer club|club|f\\.?c\\.?|a\\.?c\\.?|c\\.?f\\.?|s\\.?c\\.?|s\\.?s\\.?c\\.?|u\\.?s\\.?|r\\.?c\\.?|afc|cf|fc|sc|ssc|as)\\b", " ", value)
+              value = re.sub(r"[^a-z0-9]", "", value)
+              value = value.replace("munchen", "munich").replace("muenchen", "munich")
+              value = value.replace("koln", "cologne")
+              aliases = {
+                  "afcbournemouth": "bournemouth",
+                  "brightonandhovealbion": "brighton",
+                  "wolverhamptonwanderers": "wolverhampton",
+                  "wolves": "wolverhampton",
+                  "manutd": "manchesterunited",
+                  "mancity": "manchestercity",
+                  "westham": "westhamunited",
+                  "tottenham": "tottenhamhotspur",
+                  "atleticomadrid": "atleticodemadrid",
+                  "psg": "parissaintgermain",
+                  "acmilan": "milan",
+                  "milan": "milan",
+                  "inter": "internazionale",
+                  "realmadridcf": "realmadrid",
+                  "realbetisbalompie": "realbetis",
+                  "betis": "realbetis",
+                  "fcbayern": "bayernmunich",
+                  "bayernmunich": "bayernmunich",
+                  "borussiamonchengladbach": "monchengladbach",
+                  "monchengladbach": "monchengladbach",
+                  "rcdeportivodelacoruna": "deportivolacoruna",
+                  "deportivolacoruna": "deportivolacoruna",
+                  "racingdesantander": "racingsantander",
+                  "racingsantander": "racingsantander",
+                  "athleticclub": "athleticclub",
+                  "athleticbilbao": "athleticclub",
+              }
+              return aliases.get(value, value)
+
+          club_map = {}
+          team_counts = Counter()
+          with open("league-membership-2026-27.csv", encoding="utf-8-sig", newline="") as f:
+              for row in csv.DictReader(f):
+                  code = row.get("league_code", "")
+                  if code not in LEAGUES:
+                      continue
+                  key = norm(row.get("club_name"))
+                  club_map[key] = (code, row.get("club_name", "").strip())
+                  team_counts[code] += 1
+
+          raw = []
+          with zipfile.ZipFile("players.csv.zip") as z:
+              player_file = next(n for n in z.namelist() if n.lower().endswith("/players.csv") or n.lower() == "players.csv")
+              with z.open(player_file) as f:
+                  for row in csv.DictReader((line.decode("utf-8") for line in f)):
+                      raw.append(row)
+
+          today = datetime.date(2026, 12, 30)
+          mapped = []
+          unmatched = Counter()
+          for row in raw:
+              source_club = (row.get("current_team_name") or "").strip()
+              if not source_club or source_club.lower() in {"n/a", "na", "none", "unknown"}:
+                  continue
+              key = norm(source_club)
+              match = club_map.get(key)
+              if not match:
+                  candidates = difflib.get_close_matches(key, list(club_map.keys()), n=1, cutoff=0.91)
+                  if candidates:
+                      match = club_map[candidates[0]]
+              if not match:
+                  unmatched[source_club] += 1
+                  continue
+              code, canonical_club = match
+              birth = (row.get("birth_date") or "").strip()
+              age = 24
+              try:
+                  dob = datetime.date.fromisoformat(birth)
+                  age = today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))
+              except Exception:
+                  pass
+              group = (row.get("usual_position_group") or "").strip().lower()
+              if "goal" in group or group in {"gk", "keeper"}:
+                  pos = "GK"
+              elif "def" in group or "back" in group:
+                  pos = "DF"
+              elif "mid" in group:
+                  pos = "MF"
+              elif "forw" in group or "attack" in group or "strik" in group:
+                  pos = "FW"
+              else:
+                  pos = "MF"
+              name = (row.get("short_name") or row.get("name") or "").strip()
+              if not name:
+                  continue
+              mapped.append({
+                  "name": name,
+                  "club": canonical_club,
+                  "league": LEAGUES[code],
+                  "leagueCode": code,
+                  "pos": pos,
+                  "age": age,
+                  "shirtNumber": "",
+                  "sourceClub": source_club,
+                  "teamAsOf": row.get("team_as_of") or "",
+                  "playerId": row.get("player_id") or "",
+                  "source": "11footy 2026-11-10",
+              })
+
+          seen = set()
+          unique = []
+          for player in mapped:
+              key = (player["league"], norm(player["club"]), player["name"].casefold())
+              if key not in seen:
+                  seen.add(key)
+                  unique.append(player)
+
+          counts = Counter(p["league"] for p in unique)
+          club_counts = {name: len({p["club"] for p in unique if p["league"] == name}) for name in LEAGUES.values()}
+          output = {
+              "schemaVersion": 1,
+              "season": "2026/27",
+              "release": "11footy-2026-11-10",
+              "source": "https://github.com/fm-devlab/11footy-dataset",
+              "sourceLicense": "CC BY-NC 4.0; credit 11footy",
+              "clubDirectory": "https://github.com/Matchekk/FIFA-Manager-27-Fan-Made-/blob/main/data/current/league-membership-2026-27.csv",
+              "snapshotDate": "2026-11-10",
+              "generatedForDate": "2026-12-30",
+              "teamCounts": {LEAGUES[k]: team_counts[k] for k in LEAGUES},
+              "clubCountsWithPlayers": club_counts,
+              "counts": {LEAGUES[k]: counts[LEAGUES[k]] for k in LEAGUES},
+              "unmatchedSourceClubNames": dict(unmatched),
+              "players": unique,
+          }
+          with open("11footy-player-pool-2026-27.json", "w", encoding="utf-8") as f:
+              json.dump(output, f, ensure_ascii=False, separators=(",", ":"))
+          print("teams:", output["teamCounts"])
+          print("clubs with players:", output["clubCountsWithPlayers"])
+          print("players:", output["counts"])
+          print("unmatched team names:", len(unmatched))
+          PY
+      - name: Upload temporary export
+        uses: actions/upload-artifact@v4
+        with:
+          name: 11footy-player-pool-2026-27
+          path: 11footy-player-pool-2026-27.json
+          retention-days: 1
