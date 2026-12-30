@@ -1777,7 +1777,9 @@ function lineupRoleGroup(role) {
   const r = lineupRoleAliases(role);
   if (r === "GK") return "GK";
   if (["CB","RSB","LSB"].includes(r)) return "DEF";
-  if (["DMF","CMF","OMF"].includes(r)) return "MID";
+  // DMFとCMFは同じ中央MF適性として扱う。OMFだけは独立した役割。
+  if (["DMF","CMF"].includes(r)) return "CENTRAL_MID";
+  if (r === "OMF") return "OMF";
   if (["RMF","LMF","RWG","LWG"].includes(r)) return "WIDE";
   if (["CF","ST"].includes(r)) return "ATT";
   return "";
@@ -1808,24 +1810,37 @@ function lineupPositionPenalty(player, slotRole) {
   const target = lineupRoleAliases(slotRole);
   const roles = lineupAllRoles(player);
   const primary = lineupPrimaryRole(player);
-  if (roles.includes(target)) return target === primary ? 0 : 3;
   const targetGroup = lineupRoleGroup(target);
   const primaryGroup = lineupRoleGroup(primary);
+  const broad = lineupBroadGroup(player);
+
+  // DMFとCMFは中央MFとして相互に同等。詳細適性が未登録のMFも両方に対応可能。
+  if (["DMF","CMF"].includes(target)) {
+    if (["DMF","CMF"].includes(primary)) return 0;
+    if (roles.includes(target)) return 0;
+    if (primaryGroup === "CENTRAL_MID" || primaryGroup === "OMF") return 0;
+    if (broad === "MID") return 0;
+  }
+  // OMFは独立枠。OMF登録選手を最優先し、DMF/CMFや一般MFを無条件でOMF扱いしない。
+  if (target === "OMF") {
+    if (roles.includes("OMF")) return primary === "OMF" ? 0 : 3;
+    if (["DMF","CMF"].includes(primary)) return 12;
+    if (primaryGroup === "WIDE" || broad === "MID") return 20;
+  }
+  if (roles.includes(target)) return target === primary ? 0 : 3;
   if (primary && primaryGroup === targetGroup && targetGroup) return 8;
 
   // 詳細ポジション未登録選手も、大分類から適性範囲を限定する。
-  const broad = lineupBroadGroup(player);
   if (!primary && broad) {
-    // 詳細適性が確認できたGKを、GKという大分類しかない選手より優先する。
     if (targetGroup === "GK") return broad === "GK" ? 12 : 999;
     if (broad === "GK") return 999;
     if (broad === "DEF") return targetGroup === "DEF" ? 14 : 55;
-    if (broad === "MID") return ["MID","WIDE"].includes(targetGroup) ? 14 : 48;
+    if (broad === "MID") return ["CENTRAL_MID","WIDE"].includes(targetGroup) ? 14 : 48;
     if (broad === "ATT") return ["ATT","WIDE"].includes(targetGroup) ? 14 : 48;
   }
-  if ((primaryGroup === "MID" && targetGroup === "WIDE") || (primaryGroup === "WIDE" && targetGroup === "MID")) return 17;
-  if ((primaryGroup === "MID" && targetGroup === "ATT") || (primaryGroup === "ATT" && targetGroup === "MID")) return 23;
-  if ((primaryGroup === "DEF" && targetGroup === "MID") || (primaryGroup === "MID" && targetGroup === "DEF")) return 28;
+  if ((primaryGroup === "CENTRAL_MID" && targetGroup === "WIDE") || (primaryGroup === "WIDE" && targetGroup === "CENTRAL_MID")) return 17;
+  if ((primaryGroup === "CENTRAL_MID" && targetGroup === "ATT") || (primaryGroup === "ATT" && targetGroup === "CENTRAL_MID")) return 23;
+  if ((primaryGroup === "DEF" && targetGroup === "CENTRAL_MID") || (primaryGroup === "CENTRAL_MID" && targetGroup === "DEF")) return 28;
   if ((primaryGroup === "DEF" && targetGroup === "WIDE") || (primaryGroup === "WIDE" && targetGroup === "DEF")) return 32;
   if ((primaryGroup === "ATT" && targetGroup === "WIDE") || (primaryGroup === "WIDE" && targetGroup === "ATT")) return 30;
   if ((primaryGroup === "DEF" && targetGroup === "ATT") || (primaryGroup === "ATT" && targetGroup === "DEF")) return 45;
