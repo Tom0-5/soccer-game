@@ -925,23 +925,32 @@ function renderLineup(targetId) {
   };
   host.innerHTML = `
     <label style="display:block;font-size:12px;font-weight:700;margin-bottom:5px;">フォーメーション</label>
-    <select class="lineup-formation" onchange="changeLineupFormation(this.value)">
+    <select class="lineup-formation">
       ${Object.keys(LINEUP_FORMATIONS).map(f => '<option value="' + f + '"' + (f===formation?' selected':'') + '>' + f + '</option>').join('')}
     </select>
     <div class="lineup-summary">先発 ${chosen}/11人選択済み · 選手を重複して登録することはできません。</div>
     <div>${positions.map((pos,i) => `
       <div class="lineup-slot">
         <label>${i+1}. ${pos}</label>
-        <select aria-label="${i+1}人目 ${pos}" onchange="setLineupPlayer(${i},this.value)">
+        <select aria-label="${i+1}人目 ${pos}">
           ${options(i)}
         </select>
       </div>
     `).join('')}</div>
     <div class="row-actions" style="margin-top:10px;">
-      <button class="btn btn-sm" onclick="autoPickLineup()">OVR上位から自動選出</button>
-      <button class="btn btn-sm" onclick="clearLineup()">全員解除</button>
+      <button type="button" class="btn btn-sm" data-lineup-action="auto">OVR上位から自動選出</button>
+      <button type="button" class="btn btn-sm" data-lineup-action="clear">全員解除</button>
     </div>
   `;
+  const autoButton = host.querySelector('[data-lineup-action="auto"]');
+  const clearButton = host.querySelector('[data-lineup-action="clear"]');
+  if (autoButton) autoButton.addEventListener('click', () => window.autoPickLineup());
+  if (clearButton) clearButton.addEventListener('click', () => window.clearLineup());
+  host.querySelectorAll('.lineup-slot select').forEach((select, index) => {
+    select.addEventListener('change', () => window.setLineupPlayer(index, select.value));
+  });
+  const formationSelect = host.querySelector('.lineup-formation');
+  if (formationSelect) formationSelect.addEventListener('change', () => window.changeLineupFormation(formationSelect.value));
 }
 
 window.changeLineupFormation = function(formation) {
@@ -963,8 +972,19 @@ window.setLineupPlayer = function(index, playerId) {
   renderAll();
 };
 window.autoPickLineup = function() {
+  if (!state || !Array.isArray(state.squad)) {
+    alert("クラブのスカッドデータを読み込めません。ゲームを再読み込みしてください。");
+    return;
+  }
   ensureLineupState();
-  const best = [...state.squad].sort((a,b) => b.ovr-a.ovr).slice(0,11);
+  const best = [...state.squad]
+    .filter(p => p && p.id !== undefined && p.id !== null)
+    .sort((a,b) => (Number(b.ovr)||0) - (Number(a.ovr)||0))
+    .slice(0,11);
+  if (!best.length) {
+    alert("自動選出できる選手がいません。先にスカッドを確認してください。");
+    return;
+  }
   state.lineup.players = Array.from({length:11},(_,i) => best[i] ? String(best[i].id) : "");
   saveState();
   renderAll();
