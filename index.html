@@ -1521,6 +1521,43 @@ const J_LEAGUE_MARKET_PERFORMANCE = Object.create(null);
   };
 });
 
+// 2025年Jリーグ公式個人賞。受賞歴は市場価値に直接反映する。
+// MVP・得点王は単独で強い評価、ベストイレブンは補助評価として扱う。
+const J_LEAGUE_MARKET_AWARDS = Object.create(null);
+[
+  ["J1","早川 友基","mvp"],
+  ["J1","早川 友基","best11"],
+  ["J1","レオ セアラ","goldenBoot"],
+  ["J1","レオ セアラ","best11"],
+  ["J1","植田 直通","best11"],
+  ["J1","古賀 太陽","best11"],
+  ["J1","荒木 隼人","best11"],
+  ["J1","小泉 佳穂","best11"],
+  ["J1","稲垣 祥","best11"],
+  ["J1","田中 聡","best11"],
+  ["J1","相馬 勇紀","best11"],
+  ["J1","伊藤 達哉","best11"],
+  ["J1","ラファエル エリアス","best11"],
+  ["J1","佐藤 龍之介","youngPlayer"]
+].forEach(([league,name,award]) => {
+  const key = league + "|" + String(name).replace(/\s/g,"");
+  const awards = J_LEAGUE_MARKET_AWARDS[key] || [];
+  if (!awards.includes(award)) awards.push(award);
+  J_LEAGUE_MARKET_AWARDS[key] = awards;
+});
+
+function jLeagueAwardFactor(p) {
+  if (!/^J[123]$/.test(p.league || "")) return 1;
+  const key = p.league + "|" + String(p.name || "").replace(/\s/g,"");
+  const awards = J_LEAGUE_MARKET_AWARDS[key] || [];
+  // 同じシーズンの賞を過剰に積み上げず、最も強い受賞歴を採用する。
+  if (awards.includes("mvp")) return 2.5;
+  if (awards.includes("goldenBoot")) return 1.9;
+  if (awards.includes("best11")) return 1.2;
+  if (awards.includes("youngPlayer")) return 1.12;
+  return 1;
+}
+
 function jLeaguePerformanceFactor(p) {
   if (!/^J[123]$/.test(p.league || "")) return 1;
   const key = p.league + "|" + String(p.name || "").replace(/\s/g, "");
@@ -1551,7 +1588,8 @@ function calcValue(p) {
   }
   const ageFactor = p.marketValueEur ? (p.age <= 20 ? 1.08 : p.age >= 34 ? 0.82 : 1) : 1;
   const performanceFactor = jLeaguePerformanceFactor(p);
-  return +(euroValue * ageFactor * performanceFactor * GAME_ECONOMY_MULTIPLIER).toFixed(1);
+  const awardFactor = jLeagueAwardFactor(p);
+  return +(euroValue * ageFactor * performanceFactor * awardFactor * GAME_ECONOMY_MULTIPLIER).toFixed(1);
 }
 function calcTransferFee(p) {
   const base = calcValue(p);
@@ -1858,13 +1896,13 @@ function loadState() {
         }
       });
       // Jリーグ市場価値の改定を既存セーブの保有選手にも一度だけ適用する。
-      if ((state.marketValueRevision || 0) < 2) {
+      if ((state.marketValueRevision || 0) < 3) {
         (state.squad || []).forEach(p => {
           if (/^J[123]$/.test(p.league || "")) {
             p.value = calcValue(p);
           }
         });
-        state.marketValueRevision = 2;
+        state.marketValueRevision = 3;
       }
       // Jリーグ詳細適正ポジションを既存セーブの保有選手にも同期する（公式根拠がある選手のみ）。
       const jLeaguePositionByKey = new Map(REAL_MARKET_POOL.filter(p => p.league && /^J[123]$/.test(p.league) && p.mainPosition).map(p => [`${normalizeClubName(p.club)}|${p.name}`, p]));
