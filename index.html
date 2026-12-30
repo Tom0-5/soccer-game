@@ -432,7 +432,7 @@
           <table>
             <thead>
               <tr>
-                <th data-market-sort="name" data-label="名前" class="market-sortable">名前 ↕</th><th>国籍</th><th data-market-sort="club" data-label="現所属" class="market-sortable">現所属 ↕</th><th data-market-sort="league" data-label="リーグ" class="market-sortable">リーグ ↕</th><th data-market-sort="pos" data-label="POS" class="market-sortable">POS ↕</th><th class="num market-sortable" data-market-sort="age" data-label="年齢">年齢 ↕</th><th class="num market-sortable" data-market-sort="ovr" data-label="OVR">OVR ↕</th><th class="num market-sortable" data-market-sort="pot" data-label="POT">POT ↕</th><th class="num market-sortable" data-market-sort="fee" data-label="移籍金">移籍金 ↕</th><th>操作</th>
+                <th data-market-sort="name" data-label="名前" class="market-sortable">名前 ↕</th><th>国籍</th><th data-market-sort="club" data-label="現所属" class="market-sortable">現所属 ↕</th><th data-market-sort="league" data-label="リーグ" class="market-sortable">リーグ ↕</th><th data-market-sort="pos" data-label="適正ポジション" class="market-sortable">適正ポジション ↕</th><th class="num market-sortable" data-market-sort="age" data-label="年齢">年齢 ↕</th><th class="num market-sortable" data-market-sort="ovr" data-label="OVR">OVR ↕</th><th class="num market-sortable" data-market-sort="pot" data-label="POT">POT ↕</th><th class="num market-sortable" data-market-sort="fee" data-label="移籍金">移籍金 ↕</th><th>操作</th>
               </tr>
             </thead>
             <tbody id="marketBody"></tbody>
@@ -1025,6 +1025,15 @@ function lineupRoleGroup(role) {
   if (["CF","ST"].includes(r)) return "ATT";
   return "";
 }
+function marketPositionLabel(player) {
+  const primary = lineupPrimaryRole(player);
+  const secondary = [...new Set((Array.isArray(player && player.subPositions) ? player.subPositions : [])
+    .map(lineupRoleAliases).filter(role => role && role !== primary))];
+  if (primary) return primary + (secondary.length ? " / " + secondary.join("・") : "");
+  const broad = String(player && player.pos || "").toUpperCase();
+  const broadLabel = ({GK:"GK",DF:"DF",MF:"MF",FW:"FW"})[broad] || "不明";
+  return "詳細未設定（" + broadLabel + "）";
+}
 function lineupBroadGroup(player) {
   const raw = String(player && (player.pos || player.role) || "").toUpperCase();
   if (raw === "GK") return "GK";
@@ -1284,7 +1293,7 @@ function renderAll() {
   const ovrMin=readRange('marketOvrMin'), ovrMax=readRange('marketOvrMax');
   const affordableOnly=!!document.getElementById('marketAffordableOnly')?.checked;
   let filteredMarket = state.market.filter(m => {
-    const matchesText = !searchText || [m.name,m.club,m.league,m.pos].join(' ').toLocaleLowerCase().includes(searchText);
+    const matchesText = !searchText || [m.name,m.club,m.league,m.pos,marketPositionLabel(m)].join(' ').toLocaleLowerCase().includes(searchText);
     const matchesLeague = leagueFilter === 'all' || m.league === leagueFilter;
     const detailedRoles = lineupAllRoles(m);
     const broadPos = String(m.pos || '').toUpperCase();
@@ -1302,7 +1311,7 @@ function renderAll() {
     const key = marketSortState.key;
     const direction = marketSortState.direction;
     filteredMarket = filteredMarket.map((item, index) => ({ item, index })).sort((a, b) => {
-      const av = a.item[key], bv = b.item[key];
+      const av = key === 'pos' ? marketPositionLabel(a.item) : a.item[key], bv = key === 'pos' ? marketPositionLabel(b.item) : b.item[key];
       let cmp;
       if (typeof av === 'number' && typeof bv === 'number') cmp = av - bv;
       else cmp = String(av ?? '').localeCompare(String(bv ?? ''), 'ja', { numeric: true, sensitivity: 'base' });
@@ -1320,7 +1329,7 @@ function renderAll() {
       <td>${m.nationality || "未確認"}</td>
       <td>${m.club}</td>
       <td><span class="badge">${m.league || 'J1'}</span></td>
-      <td>${lineupPrimaryRole(m) || m.pos}${Array.isArray(m.subPositions) && m.subPositions.length ? ' <span class="muted">('+m.subPositions.map(lineupRoleAliases).join('/')+')</span>' : ''}</td>
+      <td><strong>${marketPositionLabel(m)}</strong>${lineupPrimaryRole(m) ? '<div class="muted" style="font-size:10px;">主適正 / 副適正</div>' : '<div class="muted" style="font-size:10px;">詳細ポジション調査・登録待ち</div>'}</td>
       <td class="num">${m.age}</td>
       <td class="num"><strong>${m.ovr}</strong></td>
       <td class="num">${m.pot}</td>
