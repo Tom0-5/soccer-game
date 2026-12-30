@@ -1525,9 +1525,41 @@ const J_LEAGUE_MARKET_AWARDS = Object.create(null);
   ["J1","佐藤 龍之介","youngPlayer"]
 ].forEach(([league,name,award]) => {
   const key = league + "|" + String(name).replace(/\s/g,"");
-  const awards = J_LEAGUE_MARKET_AWARDS[key] || [];
+  const awards = [...new Set([
+    ...(J_LEAGUE_MARKET_AWARDS[key] || []),
+    ...(J_LEAGUE_MARKET_AWARDS_BY_NAME[String(p.name || "").replace(/\\s/g, "")] || [])
+  ])];
   if (!awards.includes(award)) awards.push(award);
   J_LEAGUE_MARKET_AWARDS[key] = awards;
+});
+
+// 2025年J1/J2/J3の公式年間表彰。現在の所属リーグが変わっても受賞歴を維持するため選手名で照合する。
+const J_LEAGUE_MARKET_AWARDS_BY_NAME = Object.create(null);
+[
+  // J1 2025
+  ["早川 友基","mvp"],["早川 友基","best11"],
+  ["植田 直通","best11"],["古賀 太陽","best11"],["荒木 隼人","best11"],
+  ["小泉 佳穂","best11"],["稲垣 祥","best11"],["田中 聡","best11"],
+  ["レオ セアラ","goldenBoot"],["レオ セアラ","best11"],
+  ["相馬 勇紀","best11"],["伊藤 達哉","best11"],["ラファエル エリアス","best11"],
+  ["佐藤 龍之介","youngPlayer"],
+  // J2 2025
+  ["マテウス ジェズス","mvp"],["マテウス ジェズス","goldenBoot"],["マテウス ジェズス","best11"],
+  ["田中 颯","best11"],["飯田 貴敬","best11"],["大森 渚生","best11"],
+  ["市原 吏音","best11"],["山田 奈央","best11"],["高嶺 朋樹","best11"],
+  ["齋藤 俊輔","best11"],["山口 蛍","best11"],["渡邉 新太","best11"],
+  ["マルクス ヴィニシウス","best11"],
+  // J3 2025
+  ["橋本 啓吾","mvp"],["橋本 啓吾","goldenBoot"],["橋本 啓吾","best11"],
+  ["大西 勝俉","best11"],["蓑田 広大","best11"],["マテイ ヨニッチ","best11"],
+  ["辻岡 佑真","best11"],["城定 幹大","best11"],["岡庭 裕貴","best11"],
+  ["西谷 和希","best11"],["奥村 晃司","best11"],["澤上 竜二","best11"],
+  ["田中 パウロ淳一","best11"]
+].forEach(([name, award]) => {
+  const key = String(name).replace(/\\s/g, "");
+  const awards = J_LEAGUE_MARKET_AWARDS_BY_NAME[key] || [];
+  if (!awards.includes(award)) awards.push(award);
+  J_LEAGUE_MARKET_AWARDS_BY_NAME[key] = awards;
 });
 
 function jLeagueAwardFactor(p) {
