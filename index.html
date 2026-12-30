@@ -442,7 +442,7 @@
           <div class="card-header">絞り込み条件</div>
           <div class="card-body" style="display:grid;gap:9px;">
             <label style="font-size:12px;font-weight:700;">ポジション
-              <select id="marketPositionFilter" style="display:block;width:100%;margin-top:4px;padding:7px;"><option value="all">すべて</option><option value="GK">GK</option><option value="DF">DF</option><option value="MF">MF</option><option value="FW">FW</option></select>
+              <select id="marketPositionFilter" style="display:block;width:100%;margin-top:4px;padding:7px;"><option value="all">すべて</option><optgroup label="詳細ポジション"><option value="GK">GK</option><option value="CB">CB</option><option value="RSB">RSB</option><option value="LSB">LSB</option><option value="DMF">DMF</option><option value="CMF">CMF</option><option value="RMF">RMF</option><option value="LMF">LMF</option><option value="OMF">OMF</option><option value="RWG">RWG</option><option value="LWG">LWG</option><option value="CF">CF</option></optgroup><optgroup label="大分類"><option value="DF">DF（詳細未登録含む）</option><option value="MF">MF（詳細未登録含む）</option><option value="FW">FW（詳細未登録含む）</option></optgroup></select>
             </label>
             <label style="font-size:12px;font-weight:700;">獲得可能移籍金 (€M)
               <div style="display:flex;gap:5px;margin-top:4px;"><input id="marketFeeMin" type="number" min="0" step="0.1" placeholder="下限" style="width:50%;min-width:0;padding:7px;"><input id="marketFeeMax" type="number" min="0" step="0.1" placeholder="上限" style="width:50%;min-width:0;padding:7px;"></div>
@@ -997,34 +997,51 @@ if (!window.__lineupActionDelegationInstalled) {
   }, true);
 }
 
+function lineupRoleAliases(role) {
+  const aliases = { RB:"RSB", LB:"LSB", DM:"DMF", CM:"CMF", AM:"OMF", RW:"RWG", LW:"LWG", RM:"RMF", LM:"LMF" };
+  const value = String(role || "").toUpperCase();
+  return aliases[value] || value;
+}
 function lineupPrimaryRole(player) {
   const value = player && (player.mainPosition || player.primaryPosition || player.detailedPosition || player.role);
-  return String(value || "").toUpperCase();
+  return lineupRoleAliases(value);
+}
+function lineupAllRoles(player) {
+  if (!player) return [];
+  const values = [player.mainPosition, player.primaryPosition, player.detailedPosition, player.role,
+    ...(Array.isArray(player.subPositions) ? player.subPositions : [])]
+    .filter(Boolean).map(lineupRoleAliases);
+  return [...new Set(values)];
+}
+function lineupRoleGroup(role) {
+  const r = lineupRoleAliases(role);
+  if (r === "GK") return "GK";
+  if (["CB","RSB","LSB"].includes(r)) return "DEF";
+  if (["DMF","CMF","OMF"].includes(r)) return "MID";
+  if (["RMF","LMF","RWG","LWG"].includes(r)) return "WIDE";
+  if (["CF","ST"].includes(r)) return "ATT";
+  return "";
 }
 function lineupPositionPenalty(player, slotRole) {
+  const target = lineupRoleAliases(slotRole);
+  const roles = lineupAllRoles(player);
+  if (roles.includes(target)) return target === lineupPrimaryRole(player) ? 0 : 3;
   const primary = lineupPrimaryRole(player);
-  if (!primary) return 0; // 詳細適正データ未登録の選手は、データ整備後に判定する。
-  if (primary === slotRole) return 0;
-  const groups = {
-    GK:["GK"],
-    DEF:["CB","RB","LB"],
-    WIDE:["RMF","LMF","RW","LW"],
-    MID:["DM","CM","AM"],
-    ATT:["CF","ST"]
-  };
-  const groupOf = role => Object.keys(groups).find(key => groups[key].includes(role)) || "";
-  const a = groupOf(primary), b = groupOf(slotRole);
-  if (a === b && a === "DEF") return 7;
-  if (a === b && a === "MID") return 6;
-  if (a === b && a === "WIDE") return 8;
-  if (a === b && a === "ATT") return 5;
-  if ((a === "MID" && b === "WIDE") || (a === "WIDE" && b === "MID")) return 12;
-  if ((a === "MID" && b === "ATT") || (a === "ATT" && b === "MID")) return 18;
-  if ((a === "DEF" && b === "MID") || (a === "MID" && b === "DEF")) return 22;
-  if ((a === "DEF" && b === "WIDE") || (a === "WIDE" && b === "DEF")) return 25;
-  if ((a === "ATT" && b === "WIDE") || (a === "WIDE" && b === "ATT")) return 25;
-  if ((a === "DEF" && b === "ATT") || (a === "ATT" && b === "DEF")) return 35;
-  return 40;
+  const targetGroup = lineupRoleGroup(target);
+  const primaryGroup = lineupRoleGroup(primary);
+  if (primary && targetGroup && primaryGroup === targetGroup) return 8;
+  if (player && !primary) {
+    const broad = String(player.pos || "").toUpperCase();
+    const broadGroup = broad === "GK" ? "GK" : broad === "DF" ? "DEF" : broad === "MF" ? "MID" : broad === "FW" ? "ATT" : "";
+    if (broadGroup === targetGroup || (broadGroup === "MID" && targetGroup === "WIDE") || (broadGroup === "FW" && targetGroup === "WIDE")) return 15;
+  }
+  if ((primaryGroup === "MID" && targetGroup === "WIDE") || (primaryGroup === "WIDE" && targetGroup === "MID")) return 17;
+  if ((primaryGroup === "MID" && targetGroup === "ATT") || (primaryGroup === "ATT" && targetGroup === "MID")) return 23;
+  if ((primaryGroup === "DEF" && targetGroup === "MID") || (primaryGroup === "MID" && targetGroup === "DEF")) return 28;
+  if ((primaryGroup === "DEF" && targetGroup === "WIDE") || (primaryGroup === "WIDE" && targetGroup === "DEF")) return 32;
+  if ((primaryGroup === "ATT" && targetGroup === "WIDE") || (primaryGroup === "WIDE" && targetGroup === "ATT")) return 30;
+  if ((primaryGroup === "DEF" && targetGroup === "ATT") || (primaryGroup === "ATT" && targetGroup === "DEF")) return 45;
+  return 60;
 }
 function lineupEffectiveOvr(player, slotRole) {
   return Math.max(1, (Number(player && player.ovr) || 0) - lineupPositionPenalty(player, slotRole));
@@ -1110,36 +1127,16 @@ window.autoPickLineup = function() {
       return false;
     }
     const slots = LINEUP_FORMATIONS[state.lineup.formation] || LINEUP_FORMATIONS["4-3-3"];
-    // 現在の選手DBの基本ポジション（GK/DF/MF/FW）を、
-    // フォーメーションの役割に対応させて選出する。
-    const groupForSlot = role => {
-      if (role === "GK") return "GK";
-      if (["RB","LB","CB","RMF","LMF"].includes(role)) return "DF";
-      if (["DM","CM","RM","LM","AM"].includes(role)) return "MF";
-      return "FW"; // RW / LW / CF
-    };
-    const scoreFor = (player, role) => {
-      const broadPos = String(player.pos || "").toUpperCase();
-      const broadGroup = role === "GK" ? "GK" : (["CB","RB","LB"].includes(role) ? "DF" : (["DM","CM","RMF","LMF","AM"].includes(role) ? "MF" : "FW"));
-      const compatible = {GK:["GK"],DF:["DF","MF"],MF:["MF","DF","FW"],FW:["FW","MF"]}[broadGroup] || [];
-      if (!compatible.includes(broadPos)) return -10000;
-      return lineupEffectiveOvr(player, role);
-    };
     const remaining = [...squad];
     const picked = [];
-    // GK・DF・MF・FWの各役割に必要な人数を満たすように、
-    // まず適正ポジション、次に近いポジションからOVR順に割り当てる。
+    // 各枠に対して詳細な主適正・副適正を優先し、未登録選手は大分類で補完する。
     slots.forEach(role => {
-      const group = groupForSlot(role);
-      const ranked = remaining
-        .map(player => ({player, score: scoreFor(player, group)}))
-        .filter(item => item.score > -10000)
-        .sort((a,b) => b.score - a.score);
-      let chosen = ranked[0] && ranked[0].player;
-      if (!chosen) {
-        // どうしても該当ポジションが足りない場合のみ、未選出選手からOVR順で補充。
-        chosen = [...remaining].sort((a,b) => (Number(b.ovr)||0) - (Number(a.ovr)||0))[0];
-      }
+      const ranked = remaining.map(player => ({
+        player,
+        penalty: lineupPositionPenalty(player, role),
+        score: lineupEffectiveOvr(player, role)
+      })).sort((a,b) => a.penalty - b.penalty || b.score - a.score || (Number(b.player.ovr)||0) - (Number(a.player.ovr)||0));
+      const chosen = ranked[0] && ranked[0].player;
       if (chosen) {
         picked.push(chosen);
         remaining.splice(remaining.findIndex(p => String(p.id) === String(chosen.id)), 1);
@@ -1151,11 +1148,10 @@ window.autoPickLineup = function() {
     }
     state.lineup.players = picked.map(p => String(p.id));
     try { saveState(); } catch (saveError) { console.error("スタメン保存エラー", saveError); }
-    // 画面全体の再描画に依存せず、スタメン欄だけを即時更新する。
     renderLineup("lineupOverview");
     renderLineup("lineupTab");
     const summary = document.querySelector("#lineupOverview .lineup-summary, #lineupTab .lineup-summary");
-    if (summary) summary.textContent = "自動選出完了：適正ポジションを優先して " + picked.length + " 人を登録しました。";
+    if (summary) summary.textContent = "自動選出完了：主適正・副適正を優先して " + picked.length + " 人を登録しました。";
     return true;
   } catch (error) {
     console.error("スタメン自動選出エラー", error);
@@ -1270,7 +1266,12 @@ function renderAll() {
   let filteredMarket = state.market.filter(m => {
     const matchesText = !searchText || [m.name,m.club,m.league,m.pos].join(' ').toLocaleLowerCase().includes(searchText);
     const matchesLeague = leagueFilter === 'all' || m.league === leagueFilter;
-    const matchesPosition = positionFilter === 'all' || String(m.pos || '').toUpperCase() === positionFilter;
+    const detailedRoles = lineupAllRoles(m);
+    const broadPos = String(m.pos || '').toUpperCase();
+    const matchesPosition = positionFilter === 'all' ||
+      (['DF','MF','FW'].includes(positionFilter)
+        ? broadPos === positionFilter || (!detailedRoles.length && ((positionFilter === 'DF' && broadPos === 'DF') || (positionFilter === 'MF' && broadPos === 'MF') || (positionFilter === 'FW' && broadPos === 'FW')))
+        : detailedRoles.includes(lineupRoleAliases(positionFilter)) || (!detailedRoles.length && broadPos === (positionFilter === 'GK' ? 'GK' : '')));
     const matchesFee = (feeMin === null || Number(m.fee) >= feeMin) && (feeMax === null || Number(m.fee) <= feeMax);
     const matchesAge = (ageMin === null || Number(m.age) >= ageMin) && (ageMax === null || Number(m.age) <= ageMax);
     const matchesOvr = (ovrMin === null || Number(m.ovr) >= ovrMin) && (ovrMax === null || Number(m.ovr) <= ovrMax);
@@ -1299,7 +1300,7 @@ function renderAll() {
       <td>${m.nationality || "未確認"}</td>
       <td>${m.club}</td>
       <td><span class="badge">${m.league || 'J1'}</span></td>
-      <td>${m.pos}</td>
+      <td>${lineupPrimaryRole(m) || m.pos}${Array.isArray(m.subPositions) && m.subPositions.length ? ' <span class="muted">('+m.subPositions.map(lineupRoleAliases).join('/')+')</span>' : ''}</td>
       <td class="num">${m.age}</td>
       <td class="num"><strong>${m.ovr}</strong></td>
       <td class="num">${m.pot}</td>
