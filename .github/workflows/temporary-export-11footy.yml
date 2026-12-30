@@ -36,7 +36,7 @@ jobs:
           def norm(value):
               value = unicodedata.normalize("NFKD", str(value or "")).encode("ascii", "ignore").decode("ascii").lower()
               value = value.replace("&", " and ")
-              value = re.sub(r"\\b(?:football club|soccer club|club|f\\.?c\\.?|a\\.?c\\.?|c\\.?f\\.?|s\\.?c\\.?|s\\.?s\\.?c\\.?|u\\.?s\\.?|r\\.?c\\.?|afc|cf|fc|sc|ssc|as)\\b", " ", value)
+              value = re.sub(r"\b(?:football club|soccer club|club|f\.?c\.?|a\.?c\.?|c\.?f\.?|s\.?c\.?|s\.?s\.?c\.?|u\.?s\.?|r\.?c\.?|afc|cf|fc|sc|ssc|as)\b", " ", value)
               value = re.sub(r"[^a-z0-9]", "", value)
               value = value.replace("munchen", "munich").replace("muenchen", "munich")
               value = value.replace("koln", "cologne")
@@ -126,6 +126,14 @@ jobs:
               name = (row.get("short_name") or row.get("name") or "").strip()
               if not name:
                   continue
+              # Game-only estimates are deterministic and separate from source facts.
+              base_by_league = {"ENG1": 73, "ESP1": 72, "GER1": 71, "ITA1": 70, "FRA1": 69}
+              player_key = str(row.get("player_id") or name)
+              seed = sum((i + 1) * ord(ch) for i, ch in enumerate(player_key))
+              ovr = max(61, min(89, base_by_league[code] + (seed % 13) - 6))
+              potential_bonus = 9 if age <= 20 else 7 if age <= 22 else 5 if age <= 24 else 3 if age <= 27 else 1 if age <= 29 else 0
+              pot = min(94, ovr + potential_bonus)
+              market_value = round((__import__("math").exp((ovr - 70) / 6) * 0.9) * (1.25 if age <= 23 else 0.9 if age >= 32 else 1.0), 2)
               mapped.append({
                   "name": name,
                   "club": canonical_club,
@@ -133,11 +141,14 @@ jobs:
                   "leagueCode": code,
                   "pos": pos,
                   "age": age,
+                  "ovr": ovr,
+                  "pot": pot,
+                  "marketValueEur": market_value,
                   "shirtNumber": "",
                   "sourceClub": source_club,
                   "teamAsOf": row.get("team_as_of") or "",
                   "playerId": row.get("player_id") or "",
-                  "source": "11footy 2026-11-10",
+                  "source": "11footy 2026-11-10; ratings/value estimated for game",
               })
 
           seen = set()
