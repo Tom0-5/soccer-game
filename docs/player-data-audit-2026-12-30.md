@@ -1,0 +1,45 @@
+# Player database audit — 2026-12-30
+
+Scope: embedded `EMBEDDED_MARKET_DATA.players` in `index.html`. This is a structural and distribution audit, not a claim that player ratings have been independently verified against match footage or statistics.
+
+## Confirmed counts
+
+| League | Players |
+|---|---:|
+| J1 | 778 |
+| J2 | 700 |
+| J3 | 655 |
+| Premier League | 699 |
+| La Liga | 725 |
+| Bundesliga | 599 |
+| Serie A | 782 |
+| Ligue 1 | 645 |
+| **Total** | **5,583** |
+
+## Confirmed data-quality issues
+
+1. **Detailed position coverage is incomplete.** J2 (700/700) and J3 (655/655) have only broad position labels. The European top-five league records likewise lack `mainPosition` and `subPositions` for all players. J1 has a mixture of Football LAB depth-chart-derived roles and broad registration-category fallbacks. Do not infer detailed roles from GK/DF/MF/FW alone.
+2. **European market values and OVR are inconsistent.** Correlation between OVR and market value is 0.864 in the Premier League, 0.366 in La Liga, 0.528 in Bundesliga, 0.640 in Serie A, and 0.349 in Ligue 1. These are diagnostic correlations, not proof of an individual player's correct value.
+3. **Extreme OVR concentration exists outside the Premier League.** Counts at OVR 99 or higher: La Liga 50/725, Bundesliga 40/599, Serie A 47/782, Ligue 1 39/645, Premier League 0/699.
+4. **Potential values above 100 are widespread in those same leagues.** La Liga 147, Bundesliga 115, Serie A 155, Ligue 1 130. The current scale therefore does not distinguish exceptional potential cleanly.
+5. **Market-value source coverage differs sharply.** All 699 Premier League records have a manual-review source label; La Liga has 716, Bundesliga 593, Serie A 777, Ligue 1 639 with 11footy-estimate labels. All 2,133 J-League records lack a `marketValueSource` field.
+6. **Nationality is unverified for 3,409/3,450 European players.** This is a major metadata gap and should not be silently guessed from names.
+7. **Age anomalies exist in the embedded pool.** The J2 data includes 山本 英臣 at 46 and J3 includes 三浦 知良 at 59. These may be legitimate veteran records, so they must not be automatically discarded.
+8. **Individual attribute vectors are not present as a consistent player-level dataset.** The records primarily expose OVR/POT and position labels; do not manufacture pace/shooting/passing/etc. as if they were sourced facts.
+
+## Valuation formula currently in the application
+
+`calcValue` starts from `marketValueEur`, applies age/performance/award factors, and multiplies by `GAME_ECONOMY_MULTIPLIER = 10`. If the base value is absent, it estimates from OVR and potential. Transfer fee is then `calcValue(p) * 1.16` with an age adjustment. This means the displayed game value is not the raw source-market value.
+
+## Required next work
+
+- Build a traceable player-level rating source table before changing OVR/POT in bulk.
+- Re-rate each league on one shared scale, with explicit top-tier anchors and league-relative competition strength; avoid assigning OVR 99 to ordinary first-team players.
+- Reconcile market values against age, contract/role, recent performance, and comparable players; preserve raw source value separately from in-game adjusted value.
+- Add detailed positions only from verified match/depth-chart evidence; retain broad registration labels where evidence is missing.
+- Validate roster/club/identity duplicates and keep veteran age records unless source evidence shows an error.
+- Test market affordability against starting budgets, season rewards, and match income after recalibrating values. Keep the original base season reward intact; only tune the rank bonus if required.
+
+## Tooling
+
+`scripts/audit-player-data.mjs` produces a fresh structural report from the embedded dataset. Run it with Node.js; it does not alter game data.
