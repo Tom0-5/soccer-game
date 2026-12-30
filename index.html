@@ -804,7 +804,15 @@ function simulateWeek(silent = false) {
 
 function nextSeason() {
   const rank = getSortedTable().findIndex(t => t.id === state.clubId) + 1;
-  const prize = Math.max(15, 60 - rank * 2);
+  // J1リーグ最終順位に応じたシーズン分配金（ゲーム内設定・€M）。
+  // 上位ほど大きく、下位は少額になるよう段階的に設定。
+  const seasonPrizeByRank = [
+    100, 85, 75, 65, 58,
+    52, 48, 44, 40, 36,
+    33, 30, 27, 24, 21,
+    18, 15, 12, 10, 8
+  ];
+  const prize = seasonPrizeByRank[Math.max(0, Math.min(seasonPrizeByRank.length - 1, rank - 1))] ?? 8;
   state.budget = +(state.budget + prize).toFixed(1);
 
   const retiring = state.squad.filter(p => p.retireStatus && !p.extended);
