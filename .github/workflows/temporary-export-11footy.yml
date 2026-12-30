@@ -68,8 +68,9 @@ jobs:
               memberships = table(zf, "squad_memberships")
 
               competition_ids = {
-                  str(c["competition_id"]) for c in competitions
-                  if (c.get("code") or "").strip().upper() == competition_code
+                  str(comp["competition_id"]) for comp in competitions
+                  if (re.sub(r"[^a-z0-9]", "", (comp.get("name") or "").lower()) ==
+                      re.sub(r"[^a-z0-9]", "", league_name.lower()))
               }
               season_ids = set()
               for s in seasons:
@@ -80,8 +81,6 @@ jobs:
                   ):
                       season_ids.add(str(s["season_id"]))
               if not season_ids:
-                  print("DEBUG_COMPETITIONS", json.dumps(competitions, ensure_ascii=False))
-                  print("DEBUG_SEASONS", json.dumps(seasons[:40], ensure_ascii=False))
                   raise RuntimeError(f"No 2026/27 season rows for {league_name}; competition IDs={sorted(competition_ids)}; season rows={len(seasons)}")
 
               current_team_ids = set()
