@@ -432,7 +432,7 @@
           <table>
             <thead>
               <tr>
-                <th data-market-sort="name" data-label="名前" class="market-sortable">名前 ↕</th><th>国籍</th><th data-market-sort="club" data-label="現所属" class="market-sortable">現所属 ↕</th><th data-market-sort="league" data-label="リーグ" class="market-sortable">リーグ ↕</th><th data-market-sort="pos" data-label="適正ポジション" class="market-sortable">適正ポジション ↕</th><th class="num market-sortable" data-market-sort="age" data-label="年齢">年齢 ↕</th><th class="num market-sortable" data-market-sort="ovr" data-label="OVR">OVR ↕</th><th class="num market-sortable" data-market-sort="pot" data-label="POT">POT ↕</th><th class="num market-sortable" data-market-sort="fee" data-label="移籍金">移籍金 ↕</th><th>操作</th>
+                <th data-market-sort="name" data-label="名前" class="market-sortable">名前 ↕</th><th>国籍</th><th data-market-sort="club" data-label="現所属" class="market-sortable">現所属 ↕</th><th data-market-sort="league" data-label="リーグ" class="market-sortable">リーグ ↕</th><th data-market-sort="pos" data-label="適正ポジション" class="market-sortable">適正ポジション ↕</th><th class="num market-sortable" data-market-sort="age" data-label="年齢">年齢 ↕</th><th class="num market-sortable" data-market-sort="ovr" data-label="OVR">OVR ↕</th><th class="num market-sortable" data-market-sort="pot" data-label="POT">POT ↕</th><th class="num market-sortable" data-market-sort="value" data-label="市場価値">市場価値 ↕</th><th class="num market-sortable" data-market-sort="fee" data-label="移籍金">移籍金 ↕</th><th>操作</th>
               </tr>
             </thead>
             <tbody id="marketBody"></tbody>
@@ -2382,13 +2382,14 @@ function renderAll() {
       <td class="num">${m.age}</td>
       <td class="num"><strong>${m.ovr}</strong></td>
       <td class="num">${m.pot}</td>
+      <td class="num">€${Number(m.value ?? calcValue(m)).toFixed(1)}M</td>
       <td class="num">€${m.fee.toFixed(1)}M</td>
       <td>${affordable
         ? `<button class="btn btn-sm btn-primary" onclick="buyPlayer('${m.id}')">獲得</button>`
         : `<button class="btn btn-sm" disabled aria-disabled="true" title="資金が不足しています">獲得</button><div class="muted" style="font-size:11px; margin-top:3px;">資金不足（あと€${shortfall.toFixed(1)}M）</div>`
       }</td>
     </tr>`;
-  }).join('') || '<tr><td colspan="10" style="text-align:center;color:var(--text-muted);padding:20px;">該当する選手はいません。</td></tr>';
+  }).join('') || '<tr><td colspan="11" style="text-align:center;color:var(--text-muted);padding:20px;">該当する選手はいません。</td></tr>';
 
   document.getElementById('academyBody').innerHTML = state.academy.map(a => `
     <tr>
