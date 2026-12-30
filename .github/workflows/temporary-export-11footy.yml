@@ -12,6 +12,10 @@ jobs:
   export-player-pool:
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout game source
+        uses: actions/checkout@v4
+        with:
+          ref: main
       - name: Download public 11footy release datasets
         shell: bash
         run: |
@@ -55,6 +59,7 @@ jobs:
           players = {str(p.get("player_id", "")).strip(): p for p in player_rows if str(p.get("player_id", "")).strip()}
 
           output_players = []
+          excluded_age_records = []
           league_counts = {}
           club_counts = {}
           team_counts = {}
@@ -129,6 +134,12 @@ jobs:
                       age = TODAY.year - dob.year - ((TODAY.month, TODAY.day) < (dob.month, dob.day))
                   except Exception:
                       age = 24
+                  if age > 45 or age < 16:
+                      excluded_age_records.append({
+                          "playerId": player_id, "name": name if "name" in locals() else (p.get("name") or ""),
+                          "age": age, "clubId": team_id, "league": league_name
+                      })
+                      continue
                   group = (p.get("usual_position_group") or "").strip().lower()
                   if "goal" in group or group in {"gk", "keeper"}:
                       pos = "GK"
@@ -200,6 +211,7 @@ jobs:
               "clubCounts": club_counts,
               "counts": league_counts,
               "totalPlayers": len(unique_players),
+              "excludedAgeRecords": excluded_age_records,
               "players": unique_players,
           }
           with open("11footy-player-pool-2026-27.json", "w", encoding="utf-8") as out:
@@ -212,9 +224,164 @@ jobs:
           print("COVERAGE_NOTE", "Player list is a release snapshot joined by team_id; clubs with zero player rows remain visible for manual review.")
           PY
 
-      - name: Upload temporary export
+
+      - name: Embed European player pool into the single-file game
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+
+          html_path = Path("index.html")
+          pool_path = Path("11footy-player-pool-2026-27.json")
+          html = html_path.read_text(encoding="utf-8")
+          pool = json.loads(pool_path.read_text(encoding="utf-8"))
+
+          data_marker = "const EMBEDDED_MARKET_DATA = "
+          data_start = html.index(data_marker) + len(data_marker)
+          data_end = html.index(";\\nlet REAL_MARKET_POOL", data_start)
+          original = json.loads(html[data_start:data_end])
+
+          domestic = [
+              player for player in original["players"]
+              if player.get("league") in {"J1", "J2", "J3"}
+          ]
+          europe = pool["players"]
+
+          # Retain domestic data exactly, replace the 30-player PL sample with the
+          # 2026/27 source snapshot, then append the other four European leagues.
+          players = domestic + europe
+          seen = set()
+          deduped = []
+          for player in players:
+              key = (
+                  str(player.get("league", "")),
+                  str(player.get("club", "")).casefold(),
+                  str(player.get("name", "")).casefold(),
+              )
+              if key not in seen:
+                  seen.add(key)
+                  deduped.append(player)
+
+          counts = {
+              "J1": sum(p["league"] == "J1" for p in deduped),
+              "J2": sum(p["league"] == "J2" for p in deduped),
+              "J3": sum(p["league"] == "J3" for p in deduped),
+              "PremierLeague": sum(p["league"] == "Premier League" for p in deduped),
+              "LaLiga": sum(p["league"] == "La Liga" for p in deduped),
+              "Bundesliga": sum(p["league"] == "Bundesliga" for p in deduped),
+              "SerieA": sum(p["league"] == "Serie A" for p in deduped),
+              "Ligue1": sum(p["league"] == "Ligue 1" for p in deduped),
+          }
+          counts["JLeague"] = counts["J1"] + counts["J2"] + counts["J3"]
+          counts["EuropeTop5"] = sum(counts[k] for k in ["PremierLeague","LaLiga","Bundesliga","SerieA","Ligue1"])
+          counts["total"] = len(deduped)
+
+          embedded = {
+              "schemaVersion": 2,
+              "exportedAt": pool["generatedDate"] + "T00:00:00Z",
+              "season": pool["season"],
+              "snapshotDate": pool["snapshotDate"],
+              "counts": counts,
+              "sources": [
+                  {
+                      "name": "11footy football dataset",
+                      "release": pool["sourceRelease"],
+                      "url": pool["sourceUrl"],
+                      "license": pool["sourceLicense"],
+                      "changes": "European players added; OVR/POT and market values are game estimates.",
+                  }
+              ],
+              "excludedAgeRecords": pool.get("excludedAgeRecords", []),
+              "players": deduped,
+          }
+          html = html[:data_start] + json.dumps(embedded, ensure_ascii=False, separators=(",", ":")) + html[data_end:]
+
+          replacements = [
+              (
+                  '<span>移籍市場（J1・J2・J3／プレミアリーグ）</span>',
+                  '<span>移籍市場（J1・J2・J3／欧州5大リーグ）</span>'
+              ),
+              (
+                  '<option value="Premier League">プレミアリーグ</option>',
+                  '<option value="Premier League">プレミアリーグ</option>\\n'
+                  '              <option value="La Liga">ラ・リーガ</option>\\n'
+                  '              <option value="Bundesliga">ブンデスリーガ</option>\\n'
+                  '              <option value="Serie A">セリエA</option>\\n'
+                  '              <option value="Ligue 1">リーグ・アン</option>'
+              ),
+              (
+                  "  const allowed = new Set(['J1', 'J2', 'J3', 'Premier League']);",
+                  "  const allowed = new Set(['J1', 'J2', 'J3', 'Premier League', 'La Liga', 'Bundesliga', 'Serie A', 'Ligue 1']);"
+              ),
+              (
+                  '          <p style="margin-top:4px;color:var(--text-muted);font-size:12px;">列名をクリックすると「昇順 → 降順 → 指定なし」に切り替わります。選手データはHTMLファイル内に保存されているため、外部サイトへの接続は不要です。OVR/POT・市場価値はゲーム用推定値です。</p>',
+                  '          <p style="margin-top:4px;color:var(--text-muted);font-size:12px;">列名をクリックすると「昇順 → 降順 → 指定なし」に切り替わります。</p>'
+              )
+          ]
+          for old, new in replacements:
+              if old not in html:
+                  raise RuntimeError("Expected HTML fragment not found: " + old[:100])
+              html = html.replace(old, new, 1)
+
+          old_counts = '''  const counts = {
+      J1: players.filter(p => p.league === 'J1').length,
+      J2: players.filter(p => p.league === 'J2').length,
+      J3: players.filter(p => p.league === 'J3').length,
+      PremierLeague: players.filter(p => p.league === 'Premier League').length
+    };
+    counts.JLeague = counts.J1 + counts.J2 + counts.J3;
+    counts.total = players.length;'''
+          new_counts = '''  const counts = {
+      J1: players.filter(p => p.league === 'J1').length,
+      J2: players.filter(p => p.league === 'J2').length,
+      J3: players.filter(p => p.league === 'J3').length,
+      PremierLeague: players.filter(p => p.league === 'Premier League').length,
+      LaLiga: players.filter(p => p.league === 'La Liga').length,
+      Bundesliga: players.filter(p => p.league === 'Bundesliga').length,
+      SerieA: players.filter(p => p.league === 'Serie A').length,
+      Ligue1: players.filter(p => p.league === 'Ligue 1').length
+    };
+    counts.JLeague = counts.J1 + counts.J2 + counts.J3;
+    counts.EuropeTop5 = counts.PremierLeague + counts.LaLiga + counts.Bundesliga + counts.SerieA + counts.Ligue1;
+    counts.total = players.length;'''
+          if old_counts not in html:
+              raise RuntimeError("Could not update JSON export league counts")
+          html = html.replace(old_counts, new_counts, 1)
+
+          old_status = '''  const counts = EMBEDDED_MARKET_DATA.counts;
+    const status = document.getElementById('marketDataStatus');
+    if (status) {
+      const currentPL = REAL_MARKET_POOL.filter(p => p.league === 'Premier League').length;
+      status.textContent =
+        `HTML内蔵データ（外部通信なし）：J1 ${counts.J1.toLocaleString()}人 / ` +
+        `J2 ${counts.J2.toLocaleString()}人 / J3 ${counts.J3.toLocaleString()}人 / ` +
+        `プレミア ${currentPL.toLocaleString()}人。合計 ${REAL_MARKET_POOL.length.toLocaleString()}人。` +
+        (currentPL < 100 ? ' ※プレミアリーグは今回の書き出しデータに含まれる30人のみです。全20クラブ分ではありません。' : '');
+    }'''
+          new_status = '''  const counts = EMBEDDED_MARKET_DATA.counts;
+    const status = document.getElementById('marketDataStatus');
+    if (status) {
+      status.innerHTML =
+        `国内 J1/J2/J3 ${counts.JLeague.toLocaleString()}人 / ` +
+        `プレミア ${counts.PremierLeague.toLocaleString()}人 / ラ・リーガ ${counts.LaLiga.toLocaleString()}人 / ` +
+        `ブンデス ${counts.Bundesliga.toLocaleString()}人 / セリエA ${counts.SerieA.toLocaleString()}人 / ` +
+        `リーグ・アン ${counts.Ligue1.toLocaleString()}人。合計 ${REAL_MARKET_POOL.length.toLocaleString()}人。` +
+        ` 出典: <a href="https://github.com/fm-devlab/11footy-dataset/releases/tag/11footy-2026-11-10" target="_blank" rel="noopener noreferrer">11footy</a>（CC BY-NC 4.0・非営利利用のみ。欧州選手の能力値・市場価値はゲーム用推定値）。`;
+    }'''
+          if old_status not in html:
+              raise RuntimeError("Could not update market data attribution status")
+          html = html.replace(old_status, new_status, 1)
+
+          html_path.write_text(html, encoding="utf-8")
+          print("HTML_BYTES", html_path.stat().st_size)
+          print("EMBEDDED_COUNTS", json.dumps(counts, ensure_ascii=False))
+          print("EXCLUDED_AGE_RECORDS", len(pool.get("excludedAgeRecords", [])))
+          PY
+
+      - name: Upload final single-file game
         uses: actions/upload-artifact@v4
         with:
-          name: 11footy-player-pool-2026-27
-          path: 11footy-player-pool-2026-27.json
+          name: club-manager-sim-2026-27-index
+          path: index.html
           retention-days: 1
