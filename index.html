@@ -378,7 +378,7 @@
           <table>
             <thead>
               <tr>
-                <th>名前</th><th>POS</th><th class="num">年齢</th><th class="num">OVR</th><th class="num">POT</th><th>来季能力予測</th><th class="num">市場価値</th><th>状態 / 引退意向</th><th>監督アクション</th>
+                <th>名前</th><th>適正ポジション</th><th class="num">年齢</th><th class="num">OVR</th><th class="num">POT</th><th>来季能力予測</th><th class="num">市場価値</th><th>状態 / 引退意向</th><th>監督アクション</th>
               </tr>
             </thead>
             <tbody id="squadBody"></tbody>
@@ -471,7 +471,7 @@
           <table>
             <thead>
               <tr>
-                <th>名前</th><th>POS</th><th class="num">年齢</th><th class="num">OVR</th><th class="num">POT</th><th>特性</th><th>操作</th>
+                <th>名前</th><th>適正ポジション</th><th class="num">年齢</th><th class="num">OVR</th><th class="num">POT</th><th>特性</th><th>操作</th>
               </tr>
             </thead>
             <tbody id="academyBody"></tbody>
@@ -1090,7 +1090,7 @@ function renderLineup(targetId) {
       const effective = lineupEffectiveOvr(p, positions[slotIndex]);
       const suitability = penalty ? ' / 適正外 -' + penalty + ' → 実効OVR ' + effective : ' / 実効OVR ' + effective;
       return '<option value="' + String(p.id) + '"' + selectedAttr + disabled + '>' +
-        p.name + ' (' + (lineupPrimaryRole(p) || p.pos) + ' / OVR ' + p.ovr + suitability + ')' + '</option>';
+        p.name + ' (' + marketPositionLabel(p) + ' / OVR ' + p.ovr + suitability + ')' + '</option>';
     }).join('');
   };
   host.innerHTML = `
@@ -1251,7 +1251,7 @@ function renderAll() {
 
       return `<tr>
         <td><strong>${p.name}</strong>${p.generated ? ' <span class="badge">ゲーム生成</span>' : ''}${p.outlier ? ' <span class="badge badge-star">★異常値</span>' : ''}</td>
-        <td>${p.pos}</td>
+        <td><strong>${marketPositionLabel(p)}</strong>${lineupPrimaryRole(p) ? '<div class="muted" style="font-size:10px;">主適正 / 副適正</div>' : '<div class="muted" style="font-size:10px;">詳細適正未登録</div>'}</td>
         <td class="num">${p.age}</td>
         <td class="num"><strong>${p.ovr}</strong></td>
         <td class="num">${p.pot}</td>
@@ -1344,7 +1344,7 @@ function renderAll() {
   document.getElementById('academyBody').innerHTML = state.academy.map(a => `
     <tr>
       <td><strong>${a.name}</strong></td>
-      <td>${a.pos}</td>
+      <td><strong>${marketPositionLabel(a)}</strong><div class="muted" style="font-size:10px;">詳細適正未登録</div></td>
       <td class="num">${a.age}</td>
       <td class="num"><strong>${a.ovr}</strong></td>
       <td class="num">${a.pot}</td>
