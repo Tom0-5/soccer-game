@@ -2348,7 +2348,7 @@ function renderAll() {
       </div>`).join('')
     : '<span style="color:var(--text-muted);">現在届いているオファーはありません。</span>';
 
-  const searchText = (document.getElementById('marketSearch')?.value || '').trim().toLocaleLowerCase();
+  const searchText = normalizeMarketSearchText(document.getElementById('marketSearch')?.value || '');
   const leagueFilter = document.getElementById('marketLeague')?.value || 'all';
   const positionFilter = document.getElementById('marketPositionFilter')?.value || 'all';
   const readRange = id => { const raw=document.getElementById(id)?.value; return raw === undefined || raw === '' ? null : Number(raw); };
@@ -2357,7 +2357,8 @@ function renderAll() {
   const ovrMin=readRange('marketOvrMin'), ovrMax=readRange('marketOvrMax');
   const affordableOnly=!!document.getElementById('marketAffordableOnly')?.checked;
   let filteredMarket = state.market.filter(m => {
-    const matchesText = !searchText || [m.name,m.club,m.league,m.pos,marketPositionLabel(m)].join(' ').toLocaleLowerCase().includes(searchText);
+    const searchFields = [m.name, m.nameOriginal, m.club, m.league, m.pos, m.playerId, marketPositionLabel(m)];
+    const matchesText = !searchText || searchFields.some(value => normalizeMarketSearchText(value).includes(searchText));
     const matchesLeague = leagueFilter === 'all' || m.league === leagueFilter;
     const detailedRoles = lineupAllRoles(m);
     const broadPos = String(m.pos || '').toUpperCase();
@@ -2645,6 +2646,15 @@ function exportMarketDataForEmbedding() {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 30000);
   alert(`内蔵選手データを書き出しました。\\nJ1 ${counts.J1}人 / J2 ${counts.J2}人 / J3 ${counts.J3}人 / プレミア ${counts.PremierLeague}人\\n合計 ${counts.total}人`);
+}
+
+function normalizeMarketSearchText(value) {
+  return String(value ?? "")
+    .normalize("NFKD")
+    .replace(/[\\u0300-\\u036f\\u1ab0-\\u1aff\\u1dc0-\\u1dff\\u20d0-\\u20ff\\ufe20-\\ufe2f]/g, "")
+    .normalize("NFKC")
+    .toLocaleLowerCase("ja")
+    .replace(/[\\s\\u3000・･'’.-]/g, "");
 }
 
 function updateMarketSortHeaders() {
