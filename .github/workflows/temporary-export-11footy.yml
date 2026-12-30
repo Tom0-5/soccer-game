@@ -12,177 +12,234 @@ jobs:
   export-player-pool:
     runs-on: ubuntu-latest
     steps:
-      - name: Download public source datasets
+      - name: Download public 11footy release datasets
         shell: bash
         run: |
           set -euo pipefail
-          curl -L --fail --retry 3 -o players.csv.zip "https://github.com/fm-devlab/11footy-dataset/releases/download/11footy-2026-11-10/players.csv.zip"
-          curl -L --fail --retry 3 -o league-membership-2026-27.csv "https://raw.githubusercontent.com/Matchekk/FIFA-Manager-27-Fan-Made-/main/data/current/league-membership-2026-27.csv"
-      - name: Build compact roster snapshot
+          base="https://github.com/fm-devlab/11footy-dataset/releases/download/11footy-2026-11-10"
+          curl -L --fail --retry 3 -o players.csv.zip "$base/players.csv.zip"
+          curl -L --fail --retry 3 -o england.premier-league.csv.zip "$base/england.premier-league.csv.zip"
+          curl -L --fail --retry 3 -o spain.la-liga.csv.zip "$base/spain.la-liga.csv.zip"
+          curl -L --fail --retry 3 -o germany.bundesliga.csv.zip "$base/germany.bundesliga.csv.zip"
+          curl -L --fail --retry 3 -o italy.serie-a.csv.zip "$base/italy.serie-a.csv.zip"
+          curl -L --fail --retry 3 -o france.ligue-1.csv.zip "$base/france.ligue-1.csv.zip"
+
+      - name: Build season-scoped roster from squad memberships
         shell: bash
         run: |
           python3 - <<'PY'
-          import csv, datetime, difflib, json, re, unicodedata, zipfile
-          from collections import Counter
+          import csv, datetime, hashlib, json, math, re, zipfile
+          from collections import Counter, defaultdict
+          from io import TextIOWrapper
 
-          LEAGUES = {
-              "ENG1": "Premier League",
-              "ESP1": "La Liga",
-              "GER1": "Bundesliga",
-              "ITA1": "Serie A",
-              "FRA1": "Ligue 1",
-          }
+          SNAPSHOT = datetime.date(2026, 11, 10)
+          TODAY = datetime.date(2026, 12, 30)
+          LEAGUES = [
+              ("england.premier-league.csv.zip", "Premier League", "ENG1", 20, 74),
+              ("spain.la-liga.csv.zip", "La Liga", "ESP1", 20, 73),
+              ("germany.bundesliga.csv.zip", "Bundesliga", "GER1", 18, 72),
+              ("italy.serie-a.csv.zip", "Serie A", "ITA1", 20, 71),
+              ("france.ligue-1.csv.zip", "Ligue 1", "FRA1", 18, 70),
+          ]
 
-          def norm(value):
-              value = unicodedata.normalize("NFKD", str(value or "")).encode("ascii", "ignore").decode("ascii").lower()
-              value = value.replace("&", " and ")
-              value = re.sub(r"\b(?:football club|soccer club|club|f\.?c\.?|a\.?c\.?|c\.?f\.?|s\.?c\.?|s\.?s\.?c\.?|u\.?s\.?|r\.?c\.?|afc|cf|fc|sc|ssc|as)\b", " ", value)
-              value = re.sub(r"[^a-z0-9]", "", value)
-              value = value.replace("munchen", "munich").replace("muenchen", "munich")
-              value = value.replace("koln", "cologne")
-              aliases = {
-                  "afcbournemouth": "bournemouth",
-                  "brightonandhovealbion": "brighton",
-                  "wolverhamptonwanderers": "wolverhampton",
-                  "wolves": "wolverhampton",
-                  "manutd": "manchesterunited",
-                  "mancity": "manchestercity",
-                  "westham": "westhamunited",
-                  "tottenham": "tottenhamhotspur",
-                  "atleticomadrid": "atleticodemadrid",
-                  "psg": "parissaintgermain",
-                  "acmilan": "milan",
-                  "milan": "milan",
-                  "inter": "internazionale",
-                  "realmadridcf": "realmadrid",
-                  "realbetisbalompie": "realbetis",
-                  "betis": "realbetis",
-                  "fcbayern": "bayernmunich",
-                  "bayernmunich": "bayernmunich",
-                  "borussiamonchengladbach": "monchengladbach",
-                  "monchengladbach": "monchengladbach",
-                  "rcdeportivodelacoruna": "deportivolacoruna",
-                  "deportivolacoruna": "deportivolacoruna",
-                  "racingdesantander": "racingsantander",
-                  "racingsantander": "racingsantander",
-                  "athleticclub": "athleticclub",
-                  "athleticbilbao": "athleticclub",
+          def table(zf, table_name):
+              wanted = table_name.lower() + ".csv"
+              matches = [n for n in zf.namelist() if n.lower().split("/")[-1] == wanted]
+              if not matches:
+                  raise RuntimeError(f"{wanted} missing from {zf.filename}")
+              with zf.open(matches[0]) as raw:
+                  return list(csv.DictReader(TextIOWrapper(raw, encoding="utf-8-sig", newline="")))
+
+          players_zip = zipfile.ZipFile("players.csv.zip")
+          player_rows = table(players_zip, "players")
+          players = {str(p.get("player_id", "")).strip(): p for p in player_rows if str(p.get("player_id", "")).strip()}
+
+          output_players = []
+          league_counts = {}
+          club_counts = {}
+          team_counts = {}
+
+          for archive, league_name, competition_code, expected_teams, league_base in LEAGUES:
+              zf = zipfile.ZipFile(archive)
+              competitions = table(zf, "competitions")
+              seasons = table(zf, "seasons")
+              matches = table(zf, "matches")
+              teams = table(zf, "teams")
+              memberships = table(zf, "squad_memberships")
+
+              competition_ids = {
+                  str(c["competition_id"]) for c in competitions
+                  if (c.get("code") or "").strip().upper() == competition_code
               }
-              return aliases.get(value, value)
+              season_ids = set()
+              for s in seasons:
+                  name = (s.get("name") or "").replace("-", "/")
+                  season_value = str(s.get("season") or "").strip()
+                  if str(s.get("competition_id") or "") in competition_ids and (
+                      season_value == "2026" or "2026/27" in name
+                  ):
+                      season_ids.add(str(s["season_id"]))
+              if not season_ids:
+                  raise RuntimeError(f"No 2026/27 season rows for {league_name}; season rows={len(seasons)}")
 
-          club_map = {}
-          team_counts = Counter()
-          with open("league-membership-2026-27.csv", encoding="utf-8-sig", newline="") as f:
-              for row in csv.DictReader(f):
-                  code = row.get("league_code", "")
-                  if code not in LEAGUES:
+              current_team_ids = set()
+              for m in matches:
+                  if str(m.get("season_id") or "") in season_ids:
+                      for col in ("home_team_id", "away_team_id"):
+                          if m.get(col):
+                              current_team_ids.add(str(m[col]))
+              if not current_team_ids:
+                  for table_name in ("standings", "team_season_totals"):
+                      try:
+                          rows = table(zf, table_name)
+                      except RuntimeError:
+                          continue
+                      for row in rows:
+                          if str(row.get("season_id") or "") in season_ids and row.get("team_id"):
+                              current_team_ids.add(str(row["team_id"]))
+              if len(current_team_ids) != expected_teams:
+                  raise RuntimeError(
+                      f"{league_name}: expected {expected_teams} current teams, found {len(current_team_ids)}; "
+                      f"season IDs={sorted(season_ids)}"
+                  )
+
+              teams_by_id = {
+                  str(t["team_id"]): t for t in teams
+                  if str(t.get("team_id") or "") in current_team_ids
+              }
+              if len(teams_by_id) != expected_teams:
+                  missing = sorted(current_team_ids - set(teams_by_id))
+                  raise RuntimeError(f"{league_name}: team directory mismatch; missing={missing}")
+
+              memberships_by_player = defaultdict(list)
+              for membership in memberships:
+                  team_id = str(membership.get("team_id") or "")
+                  if team_id not in current_team_ids:
                       continue
-                  key = norm(row.get("club_name"))
-                  club_map[key] = (code, row.get("club_name", "").strip())
-                  team_counts[code] += 1
+                  start = (membership.get("from_date") or "").strip()
+                  end = (membership.get("to_date") or "").strip()
+                  if start and start > SNAPSHOT.isoformat():
+                      continue
+                  if end and end < SNAPSHOT.isoformat():
+                      continue
+                  player_id = str(membership.get("player_id") or "").strip()
+                  if player_id:
+                      memberships_by_player[player_id].append(membership)
 
-          raw = []
-          with zipfile.ZipFile("players.csv.zip") as z:
-              player_file = next(n for n in z.namelist() if n.lower().endswith("/players.csv") or n.lower() == "players.csv")
-              with z.open(player_file) as f:
-                  for row in csv.DictReader((line.decode("utf-8") for line in f)):
-                      raw.append(row)
+              league_rows = []
+              club_counts[league_name] = {}
+              for player_id, rows in memberships_by_player.items():
+                  p = players.get(player_id)
+                  if not p:
+                      continue
+                  # A player may have overlapping loan/owner rows. Prefer the row matching
+                  # the current_team_id snapshot, then the latest membership start date.
+                  current_id = str(p.get("current_team_id") or "")
+                  rows.sort(
+                      key=lambda row: (
+                          str(row.get("team_id") or "") == current_id,
+                          str(row.get("from_date") or ""),
+                      ),
+                      reverse=True
+                  )
+                  membership = rows[0]
+                  team_id = str(membership.get("team_id") or "")
+                  team = teams_by_id[team_id]
+                  name = (p.get("name") or "").strip()
+                  if not name:
+                      continue
+                  birth = (p.get("birth_date") or "").strip()
+                  try:
+                      dob = datetime.date.fromisoformat(birth)
+                      age = TODAY.year - dob.year - ((TODAY.month, TODAY.day) < (dob.month, dob.day))
+                  except Exception:
+                      age = 24
+                  group = (p.get("usual_position_group") or "").strip().lower()
+                  if "goal" in group or group in {"gk", "keeper"}:
+                      pos = "GK"
+                  elif "def" in group or "back" in group:
+                      pos = "DF"
+                  elif "mid" in group:
+                      pos = "MF"
+                  elif "forw" in group or "attack" in group or "strik" in group:
+                      pos = "FW"
+                  else:
+                      pos = "MF"
 
-          today = datetime.date(2026, 12, 30)
-          mapped = []
-          unmatched = Counter()
-          for row in raw:
-              source_club = (row.get("current_team_name") or "").strip()
-              if not source_club or source_club.lower() in {"n/a", "na", "none", "unknown"}:
-                  continue
-              key = norm(source_club)
-              match = club_map.get(key)
-              if not match:
-                  candidates = difflib.get_close_matches(key, list(club_map.keys()), n=1, cutoff=0.91)
-                  if candidates:
-                      match = club_map[candidates[0]]
-              if not match:
-                  unmatched[source_club] += 1
-                  continue
-              code, canonical_club = match
-              birth = (row.get("birth_date") or "").strip()
-              age = 24
-              try:
-                  dob = datetime.date.fromisoformat(birth)
-                  age = today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))
-              except Exception:
-                  pass
-              group = (row.get("usual_position_group") or "").strip().lower()
-              if "goal" in group or group in {"gk", "keeper"}:
-                  pos = "GK"
-              elif "def" in group or "back" in group:
-                  pos = "DF"
-              elif "mid" in group:
-                  pos = "MF"
-              elif "forw" in group or "attack" in group or "strik" in group:
-                  pos = "FW"
-              else:
-                  pos = "MF"
-              name = (row.get("short_name") or row.get("name") or "").strip()
-              if not name:
-                  continue
-              # Game-only estimates are deterministic and separate from source facts.
-              base_by_league = {"ENG1": 73, "ESP1": 72, "GER1": 71, "ITA1": 70, "FRA1": 69}
-              player_key = str(row.get("player_id") or name)
-              seed = sum((i + 1) * ord(ch) for i, ch in enumerate(player_key))
-              ovr = max(61, min(89, base_by_league[code] + (seed % 13) - 6))
-              potential_bonus = 9 if age <= 20 else 7 if age <= 22 else 5 if age <= 24 else 3 if age <= 27 else 1 if age <= 29 else 0
-              pot = min(94, ovr + potential_bonus)
-              market_value = round((__import__("math").exp((ovr - 70) / 6) * 0.9) * (1.25 if age <= 23 else 0.9 if age >= 32 else 1.0), 2)
-              mapped.append({
-                  "name": name,
-                  "club": canonical_club,
-                  "league": LEAGUES[code],
-                  "leagueCode": code,
-                  "pos": pos,
-                  "age": age,
-                  "ovr": ovr,
-                  "pot": pot,
-                  "marketValueEur": market_value,
-                  "shirtNumber": "",
-                  "sourceClub": source_club,
-                  "teamAsOf": row.get("team_as_of") or "",
-                  "playerId": row.get("player_id") or "",
-                  "source": "11footy 2026-11-10; ratings/value estimated for game",
-              })
+                  seed = int(hashlib.sha256(player_id.encode("utf-8")).hexdigest()[:8], 16)
+                  ovr = max(60, min(91, league_base + (seed % 17) - 8))
+                  youth = 10 if age <= 19 else 8 if age <= 21 else 6 if age <= 23 else 4 if age <= 25 else 2 if age <= 27 else 0
+                  pot = min(96, ovr + youth)
+                  age_factor = 1.28 if age <= 21 else 1.12 if age <= 23 else 1.0 if age <= 30 else 0.78 if age >= 34 else 0.9
+                  value = round(math.exp((ovr - 70) / 6) * 0.9 * age_factor, 2)
+                  league_rows.append({
+                      "name": name,
+                      "club": (team.get("name") or "").strip(),
+                      "league": league_name,
+                      "leagueCode": competition_code,
+                      "pos": pos,
+                      "age": age,
+                      "ovr": ovr,
+                      "pot": pot,
+                      "marketValueEur": value,
+                      "shirtNumber": (membership.get("shirt_number") or "").strip(),
+                      "playerId": player_id,
+                      "sourceTeamAsOf": (p.get("team_as_of") or "").strip(),
+                      "source": "11footy release 11footy-2026-11-10; OVR/POT/value estimated for game",
+                  })
 
-          seen = set()
-          unique = []
-          for player in mapped:
-              key = (player["league"], norm(player["club"]), player["name"].casefold())
-              if key not in seen:
-                  seen.add(key)
-                  unique.append(player)
+              seen = set()
+              deduped = []
+              for player in league_rows:
+                  key = (player["club"].casefold(), player["name"].casefold())
+                  if key not in seen:
+                      seen.add(key)
+                      deduped.append(player)
+              by_club = Counter(p["club"] for p in deduped)
+              if len(by_club) != expected_teams:
+                  missing_clubs = sorted(set(t.get("name", "") for t in teams_by_id.values()) - set(by_club))
+                  raise RuntimeError(
+                      f"{league_name}: player membership exists for {len(by_club)}/{expected_teams} clubs; "
+                      f"clubs without players={missing_clubs}"
+                  )
+              league_counts[league_name] = len(deduped)
+              club_counts[league_name] = dict(sorted(by_club.items()))
+              team_counts[league_name] = len(teams_by_id)
+              output_players.extend(deduped)
 
-          counts = Counter(p["league"] for p in unique)
-          club_counts = {name: len({p["club"] for p in unique if p["league"] == name}) for name in LEAGUES.values()}
-          output = {
-              "schemaVersion": 1,
+          all_seen = set()
+          unique_players = []
+          for p in output_players:
+              key = (p["league"], p["club"].casefold(), p["name"].casefold())
+              if key not in all_seen:
+                  all_seen.add(key)
+                  unique_players.append(p)
+
+          result = {
+              "schemaVersion": 2,
               "season": "2026/27",
-              "release": "11footy-2026-11-10",
-              "source": "https://github.com/fm-devlab/11footy-dataset",
-              "sourceLicense": "CC BY-NC 4.0; credit 11footy",
-              "clubDirectory": "https://github.com/Matchekk/FIFA-Manager-27-Fan-Made-/blob/main/data/current/league-membership-2026-27.csv",
-              "snapshotDate": "2026-11-10",
-              "generatedForDate": "2026-12-30",
-              "teamCounts": {LEAGUES[k]: team_counts[k] for k in LEAGUES},
-              "clubCountsWithPlayers": club_counts,
-              "counts": {LEAGUES[k]: counts[LEAGUES[k]] for k in LEAGUES},
-              "unmatchedSourceClubNames": dict(unmatched),
-              "players": unique,
+              "source": "11footy football dataset",
+              "sourceUrl": "https://github.com/fm-devlab/11footy-dataset/releases/tag/11footy-2026-11-10",
+              "sourceRelease": "11footy-2026-11-10",
+              "sourceLicense": "CC BY-NC 4.0; credit 11footy; non-commercial use only",
+              "snapshotDate": SNAPSHOT.isoformat(),
+              "generatedDate": TODAY.isoformat(),
+              "method": "2026/27 competition team IDs joined to active squad_memberships and players; player ages computed as of generatedDate; game ratings/values are estimates",
+              "teamCounts": team_counts,
+              "clubCounts": club_counts,
+              "counts": league_counts,
+              "totalPlayers": len(unique_players),
+              "players": unique_players,
           }
-          with open("11footy-player-pool-2026-27.json", "w", encoding="utf-8") as f:
-              json.dump(output, f, ensure_ascii=False, separators=(",", ":"))
-          print("teams:", output["teamCounts"])
-          print("clubs with players:", output["clubCountsWithPlayers"])
-          print("players:", output["counts"])
-          print("unmatched team names:", len(unmatched))
+          with open("11footy-player-pool-2026-27.json", "w", encoding="utf-8") as out:
+              json.dump(result, out, ensure_ascii=False, separators=(",", ":"))
+          print("TEAM_COUNTS", json.dumps(team_counts, ensure_ascii=False))
+          print("PLAYER_COUNTS", json.dumps(league_counts, ensure_ascii=False))
+          print("TOTAL_PLAYERS", len(unique_players))
+          print("CLUB_COUNTS", json.dumps({k: len(v) for k,v in club_counts.items()}, ensure_ascii=False))
+          print("PLAYERS_PER_CLUB", json.dumps(club_counts, ensure_ascii=False))
           PY
+
       - name: Upload temporary export
         uses: actions/upload-artifact@v4
         with:
