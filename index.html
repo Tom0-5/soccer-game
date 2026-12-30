@@ -1323,7 +1323,10 @@ function calcValue(p) {
     euroValue *= ageFactor * potentialFactor;
   }
   const ageFactor = p.marketValueEur ? (p.age <= 20 ? 1.08 : p.age >= 34 ? 0.82 : 1) : 1;
-  return +(euroValue * ageFactor * GAME_ECONOMY_MULTIPLIER).toFixed(1);
+  // Jリーグは初期資金規模に対して旧市場価値が低すぎたため、リーグ階層別に評価を補正。
+  // 欧州5大リーグおよび生成選手の価格計算には影響させない。
+  const jLeagueValueFactor = p.league === "J1" ? 2.0 : p.league === "J2" ? 1.5 : p.league === "J3" ? 1.25 : 1;
+  return +(euroValue * ageFactor * jLeagueValueFactor * GAME_ECONOMY_MULTIPLIER).toFixed(1);
 }
 function calcTransferFee(p) {
   const base = calcValue(p);
@@ -1629,6 +1632,15 @@ function loadState() {
           p.value = calcValue(p);
         }
       });
+      // Jリーグ市場価値の改定を既存セーブの保有選手にも一度だけ適用する。
+      if ((state.marketValueRevision || 0) < 1) {
+        (state.squad || []).forEach(p => {
+          if (/^J[123]$/.test(p.league || "")) {
+            p.value = calcValue(p);
+          }
+        });
+        state.marketValueRevision = 1;
+      }
       // Jリーグ詳細適正ポジションを既存セーブの保有選手にも同期する（公式根拠がある選手のみ）。
       const jLeaguePositionByKey = new Map(REAL_MARKET_POOL.filter(p => p.league && /^J[123]$/.test(p.league) && p.mainPosition).map(p => [`${normalizeClubName(p.club)}|${p.name}`, p]));
       (state.squad || []).forEach(p => {
