@@ -1003,14 +1003,17 @@ function lineupRoleAliases(role) {
   return aliases[value] || value;
 }
 function lineupPrimaryRole(player) {
-  const value = player && (player.mainPosition || player.primaryPosition || player.detailedPosition || player.role);
-  return lineupRoleAliases(value);
+  const value = player && (player.mainPosition || player.primaryPosition || player.detailedPosition);
+  const normalized = lineupRoleAliases(value);
+  // pos/roleに入るGK・DF・MF・FWは詳細ポジションではなく大分類として扱う。
+  return ["GK","DF","MF","FW"].includes(normalized) ? "" : normalized;
 }
 function lineupAllRoles(player) {
   if (!player) return [];
-  const values = [player.mainPosition, player.primaryPosition, player.detailedPosition, player.role,
+  const values = [player.mainPosition, player.primaryPosition, player.detailedPosition,
     ...(Array.isArray(player.subPositions) ? player.subPositions : [])]
-    .filter(Boolean).map(lineupRoleAliases);
+    .filter(Boolean).map(lineupRoleAliases)
+    .filter(role => !["DF","MF","FW"].includes(role));
   return [...new Set(values)];
 }
 function lineupRoleGroup(role) {
@@ -1022,19 +1025,30 @@ function lineupRoleGroup(role) {
   if (["CF","ST"].includes(r)) return "ATT";
   return "";
 }
+function lineupBroadGroup(player) {
+  const raw = String(player && (player.pos || player.role) || "").toUpperCase();
+  if (raw === "GK") return "GK";
+  if (raw === "DF" || raw === "DEF") return "DEF";
+  if (raw === "MF" || raw === "MID") return "MID";
+  if (raw === "FW" || raw === "FWD") return "ATT";
+  return "";
+}
 function lineupPositionPenalty(player, slotRole) {
   const target = lineupRoleAliases(slotRole);
   const roles = lineupAllRoles(player);
-  if (roles.includes(target)) return target === lineupPrimaryRole(player) ? 0 : 3;
   const primary = lineupPrimaryRole(player);
+  if (roles.includes(target)) return target === primary ? 0 : 3;
   const targetGroup = lineupRoleGroup(target);
   const primaryGroup = lineupRoleGroup(primary);
-  if (primary && targetGroup && primaryGroup === targetGroup) return 8;
-  if (player && !primary) {
-    const broad = String(player.pos || "").toUpperCase();
-    const broadGroup = broad === "GK" ? "GK" : broad === "DF" ? "DEF" : broad === "MF" ? "MID" : broad === "FW" ? "ATT" : "";
-    if (broadGroup === "GK" && targetGroup === "GK") return 0;
-    if (broadGroup === targetGroup || (broadGroup === "MID" && targetGroup === "WIDE") || (broadGroup === "FW" && targetGroup === "WIDE")) return 15;
+  if (primary && primaryGroup === targetGroup && targetGroup) return 8;
+
+  // 詳細ポジション未登録選手も、大分類から適性範囲を限定する。
+  const broad = lineupBroadGroup(player);
+  if (!primary && broad) {
+    if (broad === "GK") return targetGroup === "GK" ? 0 : 60;
+    if (broad === "DEF") return targetGroup === "DEF" ? 14 : 55;
+    if (broad === "MID") return ["MID","WIDE"].includes(targetGroup) ? 14 : 48;
+    if (broad === "ATT") return ["ATT","WIDE"].includes(targetGroup) ? 14 : 48;
   }
   if ((primaryGroup === "MID" && targetGroup === "WIDE") || (primaryGroup === "WIDE" && targetGroup === "MID")) return 17;
   if ((primaryGroup === "MID" && targetGroup === "ATT") || (primaryGroup === "ATT" && targetGroup === "MID")) return 23;
@@ -1129,17 +1143,22 @@ window.autoPickLineup = function() {
     }
     const slots = LINEUP_FORMATIONS[state.lineup.formation] || LINEUP_FORMATIONS["4-3-3"];
     const remaining = [...squad];
-    const picked = [];
-    // 各枠に対して詳細な主適正・副適正を優先し、未登録選手は大分類で補完する。
-    slots.forEach(role => {
+    const picked = Array(slots.length).fill(null);
+    // 適任者が少ない枠から先に確保し、GK/DF/FWなど大分類の取り合いを防ぐ。
+    const slotOrder = slots.map((role, index) => ({
+      role, index,
+      exactCount: remaining.filter(p => lineupPositionPenalty(p, role) <= 3).length,
+      suitableCount: remaining.filter(p => lineupPositionPenalty(p, role) <= 14).length
+    })).sort((a,b) => a.exactCount - b.exactCount || a.suitableCount - b.suitableCount || a.index - b.index);
+    slotOrder.forEach(slot => {
       const ranked = remaining.map(player => ({
         player,
-        penalty: lineupPositionPenalty(player, role),
-        score: lineupEffectiveOvr(player, role)
+        penalty: lineupPositionPenalty(player, slot.role),
+        score: lineupEffectiveOvr(player, slot.role)
       })).sort((a,b) => a.penalty - b.penalty || b.score - a.score || (Number(b.player.ovr)||0) - (Number(a.player.ovr)||0));
       const chosen = ranked[0] && ranked[0].player;
       if (chosen) {
-        picked.push(chosen);
+        picked[slot.index] = chosen;
         remaining.splice(remaining.findIndex(p => String(p.id) === String(chosen.id)), 1);
       }
     });
