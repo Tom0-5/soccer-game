@@ -804,8 +804,8 @@ function simulateWeek(silent = false) {
 
 function nextSeason() {
   const rank = getSortedTable().findIndex(t => t.id === state.clubId) + 1;
-  // 従来の順位連動型シーズン報酬はそのまま基本報酬として維持し、順位ボーナスを追加。
-  const seasonBasePrize = Math.max(15, 60 - rank * 2);
+  // シーズン終了時の基本報酬€120Mに、最終順位に応じたボーナスを加算。
+  const seasonBasePrize = 120;
   const seasonRankBonusByRank = [
     100, 85, 75, 65, 58,
     52, 48, 44, 40, 36,
