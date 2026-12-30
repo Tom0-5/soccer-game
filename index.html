@@ -1730,7 +1730,7 @@ function marketPositionLabel(player) {
   if (primary) return primary + (secondary.length ? " / " + secondary.join("・") : "");
   const broad = String(player && (player.registeredPosition || player.pos) || "").toUpperCase();
   const broadLabel = ({GK:"GK",DF:"DF",MF:"MF",FW:"FW"})[broad] || "不明";
-  if (player && player.positionRegistrationStatus === "registered-category-fallback") return broadLabel + "（登録）";
+  if (player && player.positionRegistrationStatus === "registered-category-fallback") return "未設定（登録 " + broadLabel + "）";
   return "詳細未設定（" + broadLabel + "）";
 }
 function lineupBroadGroup(player) {
@@ -1956,7 +1956,7 @@ function renderAll() {
 
       return `<tr>
         <td><strong>${p.name}</strong>${p.generated ? ' <span class="badge">ゲーム生成</span>' : ''}${p.outlier ? ' <span class="badge badge-star">★異常値</span>' : ''}</td>
-        <td><strong>${marketPositionLabel(p)}</strong>${lineupPrimaryRole(p) ? '<div class="muted" style="font-size:10px;">主適正 / 副適正</div>' : (p.positionRegistrationStatus === 'registered-category-fallback' ? '<div class="muted" style="font-size:10px;">登録ポジション（詳細配置未確認）</div>' : '<div class="muted" style="font-size:10px;">詳細適正未登録</div>')}</td>
+        <td><strong>${marketPositionLabel(p)}</strong>${lineupPrimaryRole(p) ? '<div class="muted" style="font-size:10px;">主適正 / 副適正</div>' : (p.positionRegistrationStatus === 'registered-category-fallback' ? '<div class="muted" style="font-size:10px;">※直近のシーズンで出場なしのため適正ポジション不明</div>' : '<div class="muted" style="font-size:10px;">詳細適正未登録</div>')}</td>
         <td class="num">${p.age}</td>
         <td class="num"><strong>${p.ovr}</strong></td>
         <td class="num">${p.pot}</td>
@@ -2034,7 +2034,7 @@ function renderAll() {
       <td>${m.nationality || "未確認"}</td>
       <td>${m.club}</td>
       <td><span class="badge">${m.league || 'J1'}</span></td>
-      <td><strong>${marketPositionLabel(m)}</strong>${lineupPrimaryRole(m) ? '<div class="muted" style="font-size:10px;">主適正 / 副適正</div>' : (m.positionRegistrationStatus === 'registered-category-fallback' ? '<div class="muted" style="font-size:10px;">登録ポジション（詳細配置未確認）</div>' : '<div class="muted" style="font-size:10px;">詳細ポジション調査・登録待ち</div>')}</td>
+      <td><strong>${marketPositionLabel(m)}</strong>${lineupPrimaryRole(m) ? '<div class="muted" style="font-size:10px;">主適正 / 副適正</div>' : (m.positionRegistrationStatus === 'registered-category-fallback' ? '<div class="muted" style="font-size:10px;">※直近のシーズンで出場なしのため適正ポジション不明</div>' : '<div class="muted" style="font-size:10px;">詳細ポジション調査・登録待ち</div>')}</td>
       <td class="num">${m.age}</td>
       <td class="num"><strong>${m.ovr}</strong></td>
       <td class="num">${m.pot}</td>
