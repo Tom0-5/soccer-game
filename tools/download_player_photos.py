@@ -38,11 +38,13 @@ def load_players():
 def accepted_license(meta):
     short = (meta.get("LicenseShortName", {}).get("value") or "").strip().casefold()
     url = (meta.get("LicenseUrl", {}).get("value") or "").casefold()
-    if any(x in short for x in ("noncommercial", "non-commercial", "no derivatives")):
+    compact = re.sub(r"[^a-z0-9]+", "-", short).strip("-")
+    if any(x in compact for x in ("noncommercial", "non-commercial", "no-derivatives")):
         return False
     if "creativecommons.org/licenses/by-nc" in url or "creativecommons.org/licenses/by-nd" in url:
         return False
-    return short in ALLOWED or "creativecommons.org/publicdomain/" in url
+    # Commons commonly labels these as "CC BY-SA 4.0" / "CC BY 4.0".
+    return compact in ALLOWED or "creativecommons.org/publicdomain/" in url
 
 def find_photo(player):
     query = (player.get("nameOriginal") or player.get("name") or "").strip()
