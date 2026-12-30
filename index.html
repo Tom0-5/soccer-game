@@ -1525,10 +1525,7 @@ const J_LEAGUE_MARKET_AWARDS = Object.create(null);
   ["J1","佐藤 龍之介","youngPlayer"]
 ].forEach(([league,name,award]) => {
   const key = league + "|" + String(name).replace(/\s/g,"");
-  const awards = [...new Set([
-    ...(J_LEAGUE_MARKET_AWARDS[key] || []),
-    ...(J_LEAGUE_MARKET_AWARDS_BY_NAME[String(p.name || "").replace(/\s/g, "")] || [])
-  ])];
+  const awards = J_LEAGUE_MARKET_AWARDS[key] || [];
   if (!awards.includes(award)) awards.push(award);
   J_LEAGUE_MARKET_AWARDS[key] = awards;
 });
