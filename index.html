@@ -1312,8 +1312,235 @@ let state = null;
 
 function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
 function uid() { return Math.random().toString(36).slice(2, 9); }
+// Jリーグ市場価値の実績補正。出典で確認できた2026年成績と2025年成績のみ登録。
+// 数値は [リーグ, 選手名, 2026得点, 2026アシスト, 2026出場分, 2025得点, 2025アシスト, 2025出場分]。
+// 不明値は null。未確認選手には推測の補正をかけず、基準値を維持する。
+const J_LEAGUE_MARKET_PERFORMANCE = Object.create(null);
+[
+  ["J1","レオ セアラ",15,0,1467,21,null,null],
+  ["J1","鈴木 章斗",12,6,1755,9,null,2911],
+  ["J1","長倉 幹樹",11,4,1607,5,null,null],
+  ["J1","ラファエル エリアス",11,5,1233,18,null,null],
+  ["J1","マルシーニョ",9,4,1309,6,null,null],
+  ["J1","大迫 勇也",8,0,1166,8,null,3420],
+  ["J1","瀬川 祐輔",8,2,683,null,null,null],
+  ["J1","谷村 海那",8,0,1652,null,null,null],
+  ["J1","仲川 輝人",7,1,546,null,null,null],
+  ["J1","伊藤 達哉",7,3,1446,13,null,null],
+  ["J1","鮎川 峻",7,2,1075,null,null,null],
+  ["J1","安斎 颯馬",7,0,1463,null,null,null],
+  ["J1","チャヴリッチ",7,1,748,null,null,null],
+  ["J1","武藤 嘉紀",6,3,1078,null,null,null],
+  ["J1","西村 拓真",6,0,1086,7,null,null],
+  ["J1","新井 晴樹",6,4,1577,null,null,null],
+  ["J1","保田 堅心",6,0,418,null,null,null],
+  ["J1","イッサム ジェバリ",6,3,1047,7,null,null],
+  ["J1","木本 恭生",5,0,1468,null,null,null],
+  ["J1","ジャーメイン 良",5,2,1332,null,null,null],
+  ["J1","渡邉 新太",5,0,775,null,null,null],
+  ["J1","二田 理央",5,0,540,null,null,null],
+  ["J1","久保 藤次郎",5,3,1435,7,null,null],
+  ["J1","山内 日向汰",5,0,905,null,null,null],
+  ["J1","マルセロ ヒアン",5,4,961,8,null,null],
+  ["J1","セバスティアン アレー",5,2,855,null,null,null],
+  ["J1","デニス ヒュメット",5,1,984,null,null,null],
+  ["J1","テテ イェンギ",5,1,1215,null,null,null],
+  ["J1","ダニ ゴメス",5,0,210,null,null,null],
+  ["J1","小泉 佳穂",4,5,1556,7,null,null],
+  ["J1","渡邊 凌磨",4,3,954,7,null,null],
+  ["J1","金子 拓郎",4,7,1600,null,null,null],
+  ["J1","細谷 真大",null,null,null,11,null,null],
+  ["J1","稲垣 祥",null,null,null,11,5,3420],
+  ["J1","宮代 大聖",null,null,null,11,null,null],
+  ["J1","鈴木 優磨",null,null,null,10,null,3262],
+  ["J1","北川 航也",null,null,null,10,null,null],
+  ["J1","相馬 勇紀",null,null,null,9,10,null],
+  ["J1","エリキ",null,null,null,9,null,null],
+  ["J1","木下 康介",null,null,null,9,null,null],
+  ["J1","植中 朝日",null,null,null,8,null,null],
+  ["J1","宇佐美 貴史",null,null,null,8,null,null],
+  ["J1","ルーカス フェルナンデス",null,null,null,null,15,null],
+  ["J1","小屋松 知哉",null,null,null,null,10,null],
+  ["J1","マテウス サヴィオ",null,null,null,null,8,null],
+  ["J1","脇坂 泰斗",null,null,null,7,8,2968],
+  ["J1","佐藤 恵允",null,null,null,7,null,null],
+  ["J1","長谷川 元希",null,null,null,7,null,3094],
+  ["J1","奥川 雅也",null,null,null,7,null,null],
+  ["J1","マルコ トゥーリオ",null,null,null,7,null,null],
+  ["J1","山下 諒也",null,null,null,7,null,null],
+  ["J1","レオ セアラ",null,null,null,21,null,null],
+  ["J1","早川 友基",null,null,null,null,null,3420],
+  ["J1","植田 直通",null,null,null,null,null,3420],
+  ["J1","前川 黛也",null,null,null,null,null,3420],
+  ["J1","小島 亨介",null,null,null,null,null,3420],
+  ["J1","昌子 源",null,null,null,null,null,3420],
+  ["J1","古賀 太陽",null,null,null,null,null,3420],
+  ["J1","半田 陸",null,null,null,null,null,3411],
+  ["J1","山川 哲史",null,null,null,null,null,3373],
+  ["J1","一森 純",null,null,null,null,null,3330],
+  ["J1","谷 晃生",null,null,null,null,null,3330],
+  ["J1","マテウス ブエノ",null,null,null,null,null,3315],
+  ["J1","ンドカ ボニフェイス",null,null,null,null,null,3285],
+  ["J1","スベンド ブローダーセン",null,null,null,null,null,3281],
+  ["J1","佐々木 翔",null,null,null,null,null,3233],
+  ["J1","マリウス ホイブラーテン",null,null,null,null,null,3232],
+  ["J1","安藤 智哉",null,null,null,null,null,3195],
+  ["J1","西川 周作",null,null,null,null,null,3159],
+  ["J1","中谷 進之介",null,null,null,null,null,3070],
+  ["J1","高 宇洋",null,null,null,null,null,2782],
+
+  ["J2","カルリーニョス ジュニオ",10,3,1424,10,null,null],
+  ["J2","高橋 潤哉",8,2,1621,7,null,null],
+  ["J2","村越 凱光",8,1,1817,null,null,null],
+  ["J2","岩渕 弘人",8,4,1534,null,null,null],
+  ["J2","梅木 翼",8,2,1111,null,null,null],
+  ["J2","マテウス ジェズス",null,null,null,19,null,3398],
+  ["J2","マルクス ヴィニシウス",null,null,null,17,null,3021],
+  ["J2","ルーカス バルセロス",null,null,null,14,null,null],
+  ["J2","渡邉 新太",null,null,null,13,8,null],
+  ["J2","ディサロ 燦シルヴァーノ",null,null,null,13,null,null],
+  ["J2","カプリーニ",null,null,null,11,8,null],
+  ["J2","高嶺 朋樹",null,null,null,10,null,3115],
+  ["J2","郷家 友太",null,null,null,10,null,2946],
+  ["J2","石川 大地",null,null,null,10,null,null],
+  ["J2","小松 蓮",null,null,null,10,null,null],
+  ["J2","マテウス ペイショット",null,null,null,10,null,null],
+  ["J2","塩浜 遼",null,null,null,10,null,3070],
+  ["J2","鳥海 芳樹",null,null,null,9,null,null],
+  ["J2","浅倉 廉",null,null,null,9,null,null],
+  ["J2","齋藤 俊輔",null,null,null,8,null,null],
+  ["J2","谷村 海那",null,null,null,8,null,null],
+  ["J2","山下 優人",null,null,null,null,9,3208],
+  ["J2","ジョルディ クルークス",null,null,null,null,9,null],
+  ["J2","増山 朝陽",null,null,null,null,7,null],
+  ["J2","大森 渚生",null,null,null,null,null,3420],
+  ["J2","北村 海 チディ",null,null,null,null,null,3420],
+  ["J2","田中 颯",null,null,null,null,null,3420],
+  ["J2","井上 太聖",null,null,null,null,null,3375],
+  ["J2","小川 大空",null,null,null,null,null,3362],
+  ["J2","髙橋 壱晟",null,null,null,null,null,3330],
+  ["J2","飯田 貴敬",null,null,null,null,null,3329],
+  ["J2","岡庭 愁人",null,null,null,null,null,3296],
+  ["J2","石田 侑資",null,null,null,null,null,3295],
+  ["J2","新井 晴樹",null,null,null,null,null,3279],
+  ["J2","五十嵐 聖己",null,null,null,null,null,3268],
+  ["J2","上村 周平",null,null,null,null,null,3232],
+  ["J2","山下 優人",null,null,null,null,null,3208],
+  ["J2","天笠 泰輝",null,null,null,null,null,3195],
+  ["J2","菅田 真啓",null,null,null,null,null,3154],
+  ["J2","林 彰洋",null,null,null,null,null,3150],
+  ["J2","後藤 雅明",null,null,null,null,null,3150],
+  ["J2","田川 知樹",null,null,null,null,null,3150],
+
+  ["J3","岡田 優希",15,null,1484,11,null,null],
+  ["J3","田村 翔太",13,null,1589,null,null,null],
+  ["J3","山本 駿亮",9,null,1045,null,null,null],
+  ["J3","髙橋 旺良",9,null,1028,null,null,null],
+  ["J3","安藤 陸登",8,null,1311,null,null,null],
+  ["J3","髙橋 大悟",7,null,1849,null,null,null],
+  ["J3","佐々木 快",7,null,1674,null,null,null],
+  ["J3","北 龍磨",7,null,1388,null,null,null],
+  ["J3","日野 翔太",7,null,1825,null,null,null],
+  ["J3","榊原 杏太",7,null,687,null,null,null],
+  ["J3","吉澤 柊",7,null,1441,null,null,null],
+  ["J3","前田 泰良",7,null,1562,null,null,null],
+  ["J3","望月 想空",7,null,840,null,null,null],
+  ["J3","閑田 隼人",7,null,919,null,null,null],
+  ["J3","島田 拓海",6,null,1375,12,null,null],
+  ["J3","木匠 貴大",6,null,920,null,null,null],
+  ["J3","半代 将都",6,null,703,null,null,null],
+  ["J3","北條 真汰",6,null,1270,null,null,null],
+  ["J3","棚橋 尭士",5,null,1175,null,null,null],
+  ["J3","フアンマ デルガド",5,null,245,null,null,null],
+  ["J3","川﨑 修平",5,null,1685,null,null,null],
+  ["J3","石浦 大雅",5,null,804,null,null,null],
+  ["J3","東家 聡樹",5,null,1129,null,null,null],
+  ["J3","ブワニカ 啓太",5,null,761,null,null,null],
+  ["J3","有田 稜",5,null,1008,null,null,null],
+  ["J3","住田 将",5,null,1969,null,null,null],
+  ["J3","芦部 晃生",5,null,1219,null,null,null],
+  ["J3","土佐 陸翼",5,null,922,null,null,null],
+  ["J3","橋本 啓吾",null,null,null,25,null,2986],
+  ["J3","澤上 竜二",null,null,null,12,null,3280],
+  ["J3","土信田 悠生",null,null,null,12,null,null],
+  ["J3","富樫 佑太",null,null,null,12,null,null],
+  ["J3","田中 パウロ淳一",null,null,null,11,14,3137],
+  ["J3","パトリック",null,null,null,11,null,null],
+  ["J3","小林 心",null,null,null,10,null,null],
+  ["J3","森 晃太",null,null,null,10,8,2948],
+  ["J3","樋口 寛規",null,null,null,10,null,null],
+  ["J3","太田 龍之介",null,null,null,10,null,null],
+  ["J3","河村 慶人",null,null,null,10,null,2907],
+  ["J3","城定 幹大",null,null,null,9,null,null],
+  ["J3","奥村 晃司",null,null,null,null,12,2896],
+  ["J3","西谷 和希",null,null,null,null,9,3158],
+  ["J3","中島 賢星",null,null,null,null,8,null],
+  ["J3","澤崎 凌大",null,null,null,null,8,null],
+  ["J3","安達 秀都",null,null,null,null,7,null],
+  ["J3","大西 勝俉",null,null,null,null,null,3420],
+  ["J3","白井 達也",null,null,null,null,null,3420],
+  ["J3","大内 一生",null,null,null,null,null,3420],
+  ["J3","山本 透衣",null,null,null,null,null,3420],
+  ["J3","附木 雄也",null,null,null,null,null,3420],
+  ["J3","佐藤 久弥",null,null,null,null,null,3420],
+  ["J3","川田 修平",null,null,null,null,null,3419],
+  ["J3","上月 翔聖",null,null,null,null,null,3418],
+  ["J3","菊地 脩太",null,null,null,null,null,3393],
+  ["J3","川上 竜",null,null,null,null,null,3346],
+  ["J3","蓑田 広大",null,null,null,null,null,3329],
+  ["J3","荒木 遼太",null,null,null,null,null,3307],
+  ["J3","松本 雄真",null,null,null,null,null,3293],
+  ["J3","音泉 翔眞",null,null,null,null,null,3261],
+  ["J3","平松 昇",null,null,null,null,null,3176],
+  ["J3","内田 瑞己",null,null,null,null,null,3169],
+  ["J3","辻岡 佑真",null,null,null,null,null,3164],
+  ["J3","外山 凌",null,null,null,null,null,3159],
+  ["J3","温井 駿斗",null,null,null,null,null,3141],
+  ["J3","冨田 康平",null,null,null,null,null,3121],
+  ["J3","下川 陽太",null,null,null,null,null,3097],
+  ["J3","杉井 颯",null,null,null,null,null,3092],
+  ["J3","雪江 悠人",null,null,null,null,null,3085],
+  ["J3","橋本 啓吾",null,null,null,null,null,2986],
+  ["J3","千布 一輝",null,null,null,null,null,2982],
+  ["J3","鈴木 順也",null,null,null,null,null,2970],
+  ["J3","西村 恭史",null,null,null,null,null,2956],
+  ["J3","佐藤 碧",null,null,null,null,null,2913],
+  ["J3","神垣 陸",null,null,null,null,null,2906],
+  ["J3","奥村 晃司",null,null,null,null,null,2896],
+  ["J3","安田 虎士朗",null,null,null,null,null,2893]
+].forEach(([league,name,g26,a26,m26,g25,a25,m25]) => {
+  const key = league + "|" + String(name).replace(/\s/g, "");
+  const old = J_LEAGUE_MARKET_PERFORMANCE[key] || {};
+  J_LEAGUE_MARKET_PERFORMANCE[key] = {
+    g26: g26 ?? old.g26 ?? null,
+    a26: a26 ?? old.a26 ?? null,
+    m26: m26 ?? old.m26 ?? null,
+    g25: g25 ?? old.g25 ?? null,
+    a25: a25 ?? old.a25 ?? null,
+    m25: m25 ?? old.m25 ?? null
+  };
+});
+
+function jLeaguePerformanceFactor(p) {
+  if (!/^J[123]$/.test(p.league || "")) return 1;
+  const key = p.league + "|" + String(p.name || "").replace(/\s/g, "");
+  const d = J_LEAGUE_MARKET_PERFORMANCE[key];
+  if (!d) return 1;
+  const output = (goals, assists, minutes) => {
+    if (goals == null && assists == null) return 0;
+    const mins = minutes == null ? 1800 : Math.max(180, minutes);
+    const per90Weight = Math.min(1.25, Math.sqrt(mins / 1200));
+    return ((Math.max(0, goals || 0) * 0.55) + (Math.max(0, assists || 0) * 0.4)) * per90Weight;
+  };
+  const currentScore = output(d.g26, d.a26, d.m26);
+  const previousScore = output(d.g25, d.a25, d.m25);
+  const minutesReliability = d.m25 == null ? 0 : Math.min(1, d.m25 / 3420) * 0.05;
+  const factor = 1 + currentScore * 0.65 * 0.025 + previousScore * 0.35 * 0.025 + minutesReliability;
+  return Math.max(0.9, Math.min(1.6, factor));
+}
+
 function calcValue(p) {
-  // 市場価値（ユーロM）をクラブ初期資金と同じ倍率でゲーム内資金へ換算。
+  // 基礎市場価値に、確認できた今季・昨季の実績を反映する。
   let euroValue = Number(p.marketValueEur);
   if (!Number.isFinite(euroValue) || euroValue <= 0) {
     const rating = Math.max(60, Number(p.ovr) || 60);
@@ -1323,10 +1550,8 @@ function calcValue(p) {
     euroValue *= ageFactor * potentialFactor;
   }
   const ageFactor = p.marketValueEur ? (p.age <= 20 ? 1.08 : p.age >= 34 ? 0.82 : 1) : 1;
-  // Jリーグは初期資金規模に対して旧市場価値が低すぎたため、リーグ階層別に評価を補正。
-  // 欧州5大リーグおよび生成選手の価格計算には影響させない。
-  const jLeagueValueFactor = p.league === "J1" ? 2.0 : p.league === "J2" ? 1.5 : p.league === "J3" ? 1.25 : 1;
-  return +(euroValue * ageFactor * jLeagueValueFactor * GAME_ECONOMY_MULTIPLIER).toFixed(1);
+  const performanceFactor = jLeaguePerformanceFactor(p);
+  return +(euroValue * ageFactor * performanceFactor * GAME_ECONOMY_MULTIPLIER).toFixed(1);
 }
 function calcTransferFee(p) {
   const base = calcValue(p);
@@ -1633,13 +1858,13 @@ function loadState() {
         }
       });
       // Jリーグ市場価値の改定を既存セーブの保有選手にも一度だけ適用する。
-      if ((state.marketValueRevision || 0) < 1) {
+      if ((state.marketValueRevision || 0) < 2) {
         (state.squad || []).forEach(p => {
           if (/^J[123]$/.test(p.league || "")) {
             p.value = calcValue(p);
           }
         });
-        state.marketValueRevision = 1;
+        state.marketValueRevision = 2;
       }
       // Jリーグ詳細適正ポジションを既存セーブの保有選手にも同期する（公式根拠がある選手のみ）。
       const jLeaguePositionByKey = new Map(REAL_MARKET_POOL.filter(p => p.league && /^J[123]$/.test(p.league) && p.mainPosition).map(p => [`${normalizeClubName(p.club)}|${p.name}`, p]));
