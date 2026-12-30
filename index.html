@@ -1259,6 +1259,39 @@ for (const row of jLeaguePositionCounts.values()) {
     positionDataSeason:"2026/27"
   });
 }
+// J1: Sportsnaviの実戦フォーメーション（4-4-2）に基づく確認済み役割補正。
+// ジェフ千葉は複数節で4-4-2を継続。公式試合レビューの配置説明とも照合。
+const J1_FORMATION_ROLE_OVERRIDES_2026 = {
+  "ジェフユナイテッド千葉": {
+    "前 貴之": "RSB",
+    "鈴木 大輔": "CB",
+    "鳥海 晃司": "CB",
+    "河野 貴志": "CB",
+    "ダニエル ホール": "CB",
+    "日高 大": "LSB",
+    "姫野 誠": "RMF",
+    "津久井 匠海": "LMF",
+    "安井 拓也": "CMF",
+    "エドゥアルド": "DMF",
+    "矢村 健": "CF",
+    "エリソン": "CF",
+    "呉屋 大翔": "CF",
+    "石川 大地": "CF"
+  }
+};
+for (const player of REAL_MARKET_POOL) {
+  if (!player || player.league !== "J1") continue;
+  const clubRoles = J1_FORMATION_ROLE_OVERRIDES_2026[player.club];
+  const role = clubRoles && clubRoles[player.name];
+  if (!role) continue;
+  player.mainPosition = role;
+  player.subPositions = [];
+  player.positionDataSource = "Sportsnavi 2026 J1 試合別フォーメーション・先発配置（クラブ別布陣補正）";
+  player.positionDataUrl = "https://soccer.yahoo.co.jp/jleague/category/j1/";
+  player.positionDataSeason = "2026";
+  player.positionEvidence = "ジェフ千葉の4-4-2における実際の先発配置を基準に既存ポジションへ分類";
+}
+
 REAL_MARKET_POOL.forEach(player=>{
   if (!player || !/^J[23]$/.test(player.league || "")) return;
   const record=J_LEAGUE_POSITION_ROLE_MAP_2026.get(player.club+"|"+jLeaguePositionNormalize(player.name));
