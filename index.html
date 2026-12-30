@@ -2632,10 +2632,22 @@ function exportMarketDataForEmbedding() {
     return;
   }
   const players = allPlayers.map(p => ({
-    name: p.name, nameOriginal: p.nameOriginal || '', nationality: p.nationality || '未確認', club: p.club, league: p.league, pos: p.pos, age: Number(p.age) || 24,
+    name: p.name, nameOriginal: p.nameOriginal || '', nationality: p.nationality || '未確認',
+    club: p.club, league: p.league, pos: p.pos, age: Number(p.age) || 24,
     ovr: Number(p.ovr) || 60, pot: Number(p.pot) || Number(p.ovr) || 60,
     marketValueEur: Number(p.marketValueEur) || 0.05, shirtNumber: p.shirtNumber || '',
-    source: p.source || '内蔵選手データ'
+    source: p.source || '内蔵選手データ',
+    // 詳細適性・登録区分・根拠を保持し、書き出し時に失わない。
+    mainPosition: p.mainPosition || '',
+    subPositions: Array.isArray(p.subPositions) ? [...p.subPositions] : [],
+    registeredPosition: p.registeredPosition || '',
+    positionRegistrationStatus: p.positionRegistrationStatus || '',
+    positionStartCounts: Array.isArray(p.positionStartCounts) ? p.positionStartCounts.map(x => ({ ...x })) : [],
+    positionDataSource: p.positionDataSource || '',
+    positionDataUrl: p.positionDataUrl || '',
+    positionDataSeason: p.positionDataSeason || '',
+    positionEvidence: p.positionEvidence || '',
+    marketValueSource: p.marketValueSource || ''
   }));
   const counts = {
     J1: players.filter(p => p.league === 'J1').length,
