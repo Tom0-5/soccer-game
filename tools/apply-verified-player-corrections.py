@@ -63,6 +63,12 @@ if cell in html:
 elif replacement not in html:
     raise SystemExit("Market player name cell not found")
 
+# Normalize the CSS newlines if an earlier run inserted literal backslash-n text.
+html = html.replace(
+    'overflow-wrap: break-word; }\\\\n  .market-player-name strong { display: block; line-height: 1.45; }\\\\n  th.market-sortable',
+    'overflow-wrap: break-word; }\\n  .market-player-name strong { display: block; line-height: 1.45; }\\n  th.market-sortable'
+)
+
 path.write_text(html, encoding="utf-8")
 print("Corrected Bruno Fernandes: age=32, DOB=1994-09-08, nationality=Portugal, shirt=8, position=MF.")
 print("Added market player-name layout rule.")
