@@ -129,6 +129,8 @@ efhub_name_dictionary = {
     "Jordan Henderson": "ジョーダン ヘンダーソン",
     "Matz Sels": "マッツ セルス",
     "Youri Tielemans": "ユーリ ティーレマンス",
+    "Martin Ødegaard": "マルティン ウーデゴーア",
+    "Casemiro": "カゼミーロ",
 }
 efhub_name_updates = 0
 
