@@ -413,6 +413,7 @@ efhub_name_dictionary = {
     "Mauro Arambarri": "マウロ アランバリ",
     "Martín Satriano": "マルティン サトリアーノ",
     "Enes Ünal": "エネス ウナル",
+    "Fernando Calero": "フェルナンド カレロ",
 }
 efhub_name_updates = 0
 
