@@ -1,4 +1,4 @@
-#!/usr/bin/env python3
+# Trigger verified correction workflow\n#!/usr/bin/env python3
 import json, re
 from pathlib import Path
 
