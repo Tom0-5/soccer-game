@@ -193,13 +193,13 @@ def main():
 
     source_index = defaultdict(list)
     for row in all_rows:
-        source_index[(row["league"], norm(row["name"]))].append(row)
+        source_index[(row["league"], norm(row["team"]), norm(row["name"]))].append(row)
     registry_index = defaultdict(list)
     for item in registry["players"]:
         # Registry keys preserve the original game name as the stable identity.
         parts = item.get("playerKey", "").split("::", 3)
         if len(parts) == 4:
-            registry_index[(parts[0], norm(parts[3]))].append(item)
+            registry_index[(parts[0], norm(parts[1]), norm(parts[3]))].append(item)
 
     matched = ambiguous = changed = rejected = 0
     verified_at = AS_OF.isoformat()
