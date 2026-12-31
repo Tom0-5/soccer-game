@@ -100,3 +100,30 @@ This section separates repository-verified facts from work that is only prepared
 2. Run the season-statistics importer only after validating all five database assets and schema assumptions; record per-league matched and unmatched counts.
 3. Review the resulting source evidence before editing player ages, OVR, POT or market values. Keep raw source facts separate from game balancing values.
 4. Only promote verified, tested changes to `main`; preserve the existing base season reward and unrelated game behavior.
+
+## Workflow execution evidence and importer correction (2026-12-31)
+
+### Age audit: successfully executed
+
+GitHub Actions run `52888391654` for commit `43d882e8044e80461b44ec5c2a500d5bfeae4063` completed successfully. The generated outputs `docs/european-player-age-audit.md` and `docs/european-player-age-audit.csv` are committed on this audit branch.
+
+Verified results from the generated report:
+- 3,450 European embedded player records checked.
+- 1,573 exact age matches.
+- 7 age mismatches, all with the game age one year lower than the age calculated from the source birth date as of 2026-12-31.
+- 1,870 records have no matched source birth date or player ID. In the generated CSV, all 1,870 are age 24.
+- League mismatch counts: Premier League 3, La Liga 1, Bundesliga 2, Serie A 0, Ligue 1 1.
+
+The seven mismatches are Calvin Bassey (26→27), Max Dowman (16→17), Leif Davis (26→27), Djené (34→35), Zakaria El Ouahdi (24→25), Joe Scally (23→24), and Ludovic Blas (28→29). These are verified *source-vs-game differences*, not yet production corrections. The age audit is explicitly read-only; no player age was changed in `main`.
+
+Important correction: the earlier unverified statement of 1,580 exact matches is superseded by the actual workflow output: 1,573 exact matches.
+
+### Season-stat importer: failed run and root cause
+
+GitHub Actions run `52889044115` for commit `7cd7e141a141ddff32451d305bb1e9bfa60c4e84` failed during database open with `sqlite3.DatabaseError: file is not a database`. The importer passed the compressed `.db.xz` payload directly to SQLite; it had not decompressed the XZ stream. No player statistics were written and the commit step was skipped.
+
+The importer was corrected in commit `4b6fb19636f71ce5c8e909b7581c2e3691c8829b` to decompress the XZ file before opening it and to validate the SQLite file signature. The five release asset names were checked against the published release metadata. A successful rerun is still required before any statistics can be called imported.
+
+### Current production status
+
+The generated age audit and the importer correction are on `player-data-rebuild-audit`. No age, OVR, POT, market value or season statistics have been changed in production `main` as part of this work. Do not promote any of these values until source evidence and tests are reviewed.
