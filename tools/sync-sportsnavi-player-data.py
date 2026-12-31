@@ -197,11 +197,10 @@ def main():
     for r in all_rows:
         source_index[(r["league"],norm(r["name"]))].append(r)
     game_index=defaultdict(list)
+    mojibake_existing = sum(1 for p in data["players"] if looks_mojibake(p.get("name")))
     for p in data["players"]:
-        if looks_mojibake(p.get("name")):
-            mojibake_existing += 1
         game_index[(p.get("league"),norm(p.get("name")))].append(p)
-    matched=0; ambiguous=0; unmatched=0; changed=0; mojibake_existing=0; rejected_source_names=0
+    matched=0; ambiguous=0; unmatched=0; changed=0; rejected_source_names=0
     for key, srcs in source_index.items():
         unique_src={(x["birthDate"],x["club"],x["pos"],x["nationality"]):x for x in srcs}
         targets=game_index.get(key,[])
@@ -213,6 +212,7 @@ def main():
         display_name = preferred_display_name(src["name"], p.get("name"))
         if not clean_display_name(src["name"]):
             rejected_source_names += 1
+        # Name-only scope: preserve every non-name player/game field.
         updates={
             "name":display_name or p.get("name"),
             "nameJaMethod":"Sportsnavi official display (DAZN cross-check pending)",
@@ -220,32 +220,12 @@ def main():
             "nameOriginal":p.get("nameOriginal") or p.get("nameEn") or p.get("name"),
             "nameVerified":bool(display_name and not looks_mojibake(display_name)),
             "nameReviewStatus":"Sportsnavi verified; DAZN cross-check pending",
-            "age":src["age"],"birthDate":src["birthDate"],"ageAsOf":AS_OF.isoformat(),
-            "ageSource":"Sportsnavi "+src["source"],"ageVerified":True,
-            "nationality":src["nationality"],"pos":src["pos"],
-            "sportsnaviPosition":src["pos"],"positionSource":"Sportsnavi "+src["source"],
-            "positionVerified":True,"sportsnaviClub":src["club"],
-            "sportsnaviLeague":src["league"],"sportsnaviName":src["name"],
-            "sportsnaviVerifiedAt":AS_OF.isoformat(),"league":src["league"]
+            "sportsnaviName":src["name"],
+            "sportsnaviVerifiedAt":AS_OF.isoformat()
         }
-        if src.get("shirtNumber"):
-            updates["shirtNumber"]=str(src["shirtNumber"])
-        # Infer the game's existing canonical club label from several independently matched
-        # players on the same Sportsnavi club. Avoid replacing it with a Japanese display alias.
-        same_team=[g for g in data["players"] if g.get("league")==src["league"] and
-                   norm(g.get("sportsnaviClub"))==norm(src["club"]) and g.get("club")]
-        canonical=defaultdict(int)
-        for g in same_team: canonical[g["club"]]+=1
-        if canonical:
-            best=sorted(canonical.items(), key=lambda kv:(-kv[1],kv[0]))
-            if len(best)==1 or best[0][1]>best[1][1]:
-                updates["club"]=best[0][0]
-        elif p.get("club") and norm(p.get("club")) not in ("","未確認"):
-            updates["club"]=p["club"]
         for k,v in updates.items():
             if p.get(k)!=v:
                 p[k]=v; changed+=1
-        p["sourceTeamAsOf"]=AS_OF.isoformat()
     # preserve original game data on all non-unique/unmatched records
     out=json.dumps(data,ensure_ascii=False,separators=(",",":"))
     html=html[:start]+out+html[end:]
@@ -255,7 +235,8 @@ def main():
         "sportsnaviRosterRows":len(all_rows),"uniqueMatchedPlayers":matched,
         "ambiguousMatches":ambiguous,"changedFields":changed,
         "existingMojibakeNames":mojibake_existing,"rejectedSourceNames":rejected_source_names,
-        "namePolicy":"Sportsnavi Japanese display name first; DAZN cross-check pending; no automatic transliteration",
+        "namePolicy":"NAME-ONLY: Sportsnavi Japanese display name first; DAZN cross-check pending; no automatic transliteration",
+        "scope":"Only player name and name provenance/review metadata are updated. All other player and game fields are preserved.",
         "errors":errors
     }
     Path("docs").mkdir(exist_ok=True)
