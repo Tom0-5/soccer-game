@@ -378,6 +378,7 @@ efhub_name_dictionary = {
     "Juanlu Sanchez": "ファンル サンチェス",
     "James McAtee": "ジェームズ マカティー",
     "Mohamed-Ali Cho": "モハメド アリ ショ",
+    "Thiago Fernández": "ティアゴ フェルナンデス",
 }
 efhub_name_updates = 0
 
