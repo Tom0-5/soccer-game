@@ -28,6 +28,49 @@ if end is None:
     raise SystemExit("Could not locate embedded market JSON")
 
 data = json.loads(html[start:end])
+
+# Reconcile the two previously patched clubs against the current Sportsnavi
+# squad directories. This only removes records not present in the current club
+# directory; appearance eligibility is audited separately and is NOT inferred
+# from squad registration.
+sportsnavi_squads = {
+    "Arsenal": {
+        "David Raya", "Kepa Arrizabalaga", "Illan Meslier", "Jack Porter",
+        "William Saliba", "Cristhian Mosquera", "Ben White", "Piero Hincapié",
+        "Gabriel Magalhães", "Jurriën Timber", "Ezri Konsa", "Riccardo Calafiori",
+        "Josh Ogunnaike", "Marcell Washington", "Marli Salmon", "Martin Ødegaard",
+        "Mikel Merino", "Kai Havertz", "Martín Zubimendi", "Bruno Guimarães",
+        "Declan Rice", "Andre Annous", "Ife Ibrahim", "Theo Julienne",
+        "Louie Copley", "Myles Lewis-Skelly", "Max Dowman", "Maalik Hashi",
+        "Bukayo Saka", "Eberechi Eze", "Viktor Gyökeres", "Christos Tzolis",
+        "Noni Madueke", "Charles Sagoe Jr", "Ceadach O’Neill"
+    },
+    "Manchester City": {
+        "Gianluigi Donnarumma", "Marcus Bettinelli", "Gerónimo Rulli",
+        "Rúben Dias", "Marc Guéhi", "Rayan Aït-Nouri", "Vitor Reis",
+        "Josko Gvardiol", "Abdukodir Khusanov", "Kaden Braithwaite",
+        "Rico Lewis", "Josh Wilson-Esbrand", "Elliot Anderson", "Mateo Kovacic",
+        "Rayan Cherki", "Enzo Fernández", "Matheus Nunes", "Ayyoub Bouaddi",
+        "Nico O'Reilly", "Phil Foden", "Ryan McAidoo", "Floyd Samba",
+        "Dexter Oliver", "Iliman Ndiaye", "Erling Haaland", "Jérémy Doku",
+        "Allan Elias", "Antoine Semenyo"
+    }
+}
+before = len(data["players"])
+removed = [
+    {"club": p.get("club"), "nameOriginal": p.get("nameOriginal"), "name": p.get("name")}
+    for p in data["players"]
+    if p.get("club") in sportsnavi_squads
+    and p.get("nameOriginal") not in sportsnavi_squads[p["club"]]
+]
+data["players"] = [
+    p for p in data["players"]
+    if p.get("club") not in sportsnavi_squads
+    or p.get("nameOriginal") in sportsnavi_squads[p["club"]]
+]
+print(f"Sportsnavi squad-directory reconciliation: {before - len(data['players'])} stale club records removed.")
+if removed:
+    print("Removed records:", json.dumps(removed, ensure_ascii=False))
 matches = [p for p in data["players"] if p.get("playerId") == "6730" or p.get("nameOriginal") == "Bruno Fernandes"]
 if len(matches) != 1:
     raise SystemExit(f"Expected exactly one Bruno Fernandes record, found {len(matches)}")
@@ -73,98 +116,3 @@ path.write_text(html, encoding="utf-8")
 print("Corrected Bruno Fernandes: age=32, DOB=1994-09-08, nationality=Portugal, shirt=8, position=MF.")
 print("Added market player-name layout rule.")
 print(f"Player records: {len(data['players'])}")
-
-
-# Sportsnavi-verified Manchester City roster corrections (2026-12-31).
-# Keep this list restricted to names actually shown on the Sportsnavi roster page.
-roster = [
-    ("Gianluigi Donnarumma","ジャンルイジ・ドンナルンマ","GK","1999-02-25","イタリア","1"),
-    ("Marcus Bettinelli","マーカス・ベッティネッリ","GK","1992-05-24","イングランド","13"),
-    ("Gerónimo Rulli","ヘロニモ・ルジ","GK","1992-05-20","アルゼンチン","28"),
-    ("Rúben Dias","ルベン・ディアス","DF","1997-05-14","ポルトガル","3"),
-    ("Marc Guéhi","マーク・グエイ","DF","2000-07-13","イングランド","6"),
-    ("Rayan Aït-Nouri","ラヤン・アイト ヌーリ","DF","2001-06-06","アルジェリア","21"),
-    ("Vitor Reis","ビトール・レイス","DF","2006-01-12","ブラジル","22"),
-    ("Josko Gvardiol","ヨシュコ・グバルディオル","DF","2002-01-23","クロアチア","24"),
-    ("Abdukodir Khusanov","アブドゥコディル・フサノフ","DF","2004-02-29","ウズベキスタン","45"),
-    ("Kaden Braithwaite","カデン・ブレイスウェイト","DF","2008-02-08","イングランド","61"),
-    ("Rico Lewis","リコ・ルイス","DF","2004-11-21","イングランド","82"),
-    ("Elliot Anderson","エリオット・アンダーソン","MF","2002-11-06","イングランド","5"),
-    ("Mateo Kovacic","マテオ・コバチッチ","MF","1994-05-06","クロアチア","8"),
-    ("Rayan Cherki","ラヤン・シェルキ","MF","2003-08-17","フランス","10"),
-    ("Enzo Fernández","エンソ・フェルナンデス","MF","2001-01-17","アルゼンチン","17"),
-    ("Matheus Nunes","マテウス・ヌネス","MF","1998-08-27","ポルトガル","27"),
-    ("Ayyoub Bouaddi","アユブ・ブアディ","MF","2007-10-02","モロッコ","32"),
-    ("Nico O'Reilly","ニコ・オライリー","MF","2005-03-21","イングランド","33"),
-    ("Phil Foden","フィル・フォーデン","MF","2000-05-28","イングランド","47"),
-    ("Ryan McAidoo","ライアン・マカイドゥー","MF","2008-06-24","イングランド","56"),
-    ("Floyd Samba","フロイド・サンバ","MF","2009-01-15","ドイツ","75"),
-    ("Iliman Ndiaye","イリマン・ヌディアエ","FW","2000-03-06","セネガル","7"),
-    ("Erling Haaland","アーリング・ハーランド","FW","2000-07-21","ノルウェー","9"),
-    ("Jérémy Doku","ジェレミ・ドク","FW","2002-05-27","ベルギー","11"),
-    ("Allan Elias","アラン・エリアス","FW","2004-04-19","ブラジル","37"),
-    ("Antoine Semenyo","アントワヌ・セメンヨ","FW","2000-01-07","ガーナ","42"),
-]
-verified_at = "2026-12-31"
-source_url = "https://soccer.yahoo.co.jp/ws/category/eng/teams/4222/players?gk=52"
-updated_roster = []
-unmatched_roster = []
-for original, display_name, position, dob, nationality, shirt in roster:
-    matches = [
-        p for p in data["players"]
-        if p.get("league") == "Premier League"
-        and p.get("club") == "Manchester City"
-        and p.get("nameOriginal") == original
-    ]
-    if len(matches) != 1:
-        unmatched_roster.append({"nameOriginal": original, "matches": len(matches)})
-        continue
-    player = matches[0]
-    year, month, day = map(int, dob.split("-"))
-    age = 2026 - year - (1 if (12, 31) < (month, day) else 0)
-    player.update({
-        "name": display_name,
-        "nameJaMethod": "Sportsnavi roster verified",
-        "pos": position,
-        "age": age,
-        "birthDate": dob,
-        "ageAsOf": verified_at,
-        "ageSource": "Sportsnavi Manchester City roster; date of birth",
-        "ageVerified": True,
-        "nationality": nationality,
-        "shirtNumber": shirt,
-        "positionSource": "Sportsnavi Manchester City roster; registered position",
-        "positionVerified": True,
-        "sourceTeamAsOf": verified_at,
-        "source": "Sportsnavi Manchester City roster, verified 2026-12-31",
-        "sportsnaviRosterSourceUrl": source_url,
-    })
-    updated_roster.append(original)
-
-html = path.read_text(encoding="utf-8")
-start = html.index(marker) + len(marker)
-depth = 0
-in_string = False
-escaped = False
-end = None
-for i in range(start, len(html)):
-    ch = html[i]
-    if in_string:
-        if escaped: escaped = False
-        elif ch == "\\\\": escaped = True
-        elif ch == '"': in_string = False
-    else:
-        if ch == '"': in_string = True
-        elif ch == "{": depth += 1
-        elif ch == "}":
-            depth -= 1
-            if depth == 0:
-                end = i + 1
-                break
-if end is None:
-    raise SystemExit("Could not locate market JSON after Sportsnavi roster corrections")
-html = html[:start] + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + html[end:]
-path.write_text(html, encoding="utf-8")
-print(f"Sportsnavi Manchester City roster corrections: {len(updated_roster)} updated; {len(unmatched_roster)} not matched.")
-if unmatched_roster:
-    print("Unmatched Sportsnavi roster entries:", json.dumps(unmatched_roster, ensure_ascii=False))
