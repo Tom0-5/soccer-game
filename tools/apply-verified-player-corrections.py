@@ -185,6 +185,8 @@ efhub_name_dictionary = {
     "Habib Diarra": "アビブ ディアラ",
     "Rodrigo Muniz": "ホドリゴ ムニス",
     "Tarik Muharemovic": "タリク ムハレモヴィッチ",
+    "Aymeric Laporte": "エメリク ラポルト",
+    "Frenkie de Jong": "フレンキー デ ヨング",
     "Alisson Becker": "アリソン ベッカー",
     "Alysson": "アリソン",
     "Jérémy Jacquet": "ジェレミ ジャケ",
