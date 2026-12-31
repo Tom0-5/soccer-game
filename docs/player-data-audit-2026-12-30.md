@@ -133,3 +133,28 @@ The generated age audit and the importer correction are on `player-data-rebuild-
 The first decompression fix exposed a second bug in the importer: the SQLite signature check used the literal bytes for backslash + x00 rather than the actual null byte. This made a valid decompressed database fail the validation. Corrected in commit `4af2ef407522b86d36f80d775c3ad9359d11934f`; the file was re-fetched and the corrected byte literal was verified.
 
 The first failed run after the decompression change was `52889306710` and stopped at that signature validation. A new run against commit `4af2ef...` has not yet appeared in the Actions run listing at the time of this note. The statistics importer therefore remains unverified and no statistics import is claimed.
+
+## Source policy update: Sportsnavi as primary age source (2026-12-31)
+
+Following direct verification of Sportsnavi's overseas-football pages, age verification for the five European leagues must use Sportsnavi first, not 11footy as the primary authority.
+
+Verified page structures:
+- League club-roster pages expose player name, date of birth, height/weight and nationality in a table.
+- Individual player profiles expose date of birth and age in the form `生年月日（満年齢）`.
+- Confirmed examples include Barcelona's roster, Bayern Munich's roster, Liverpool's roster, AC Milan's roster and PSG's roster. Sportsnavi's player profile examples also expose the date of birth and calculated age.
+
+Reference pages:
+- England team list: https://soccer.yahoo.co.jp/ws/category/eng/teams
+- Spain team list: https://soccer.yahoo.co.jp/ws/category/esp/teams
+- Germany team list: https://soccer.yahoo.co.jp/ws/category/ger/teams
+- Italy team list: https://soccer.yahoo.co.jp/ws/category/ita/teams
+- France team list: https://soccer.yahoo.co.jp/ws/category/fra/teams
+
+Implementation rules:
+1. For European player age, retrieve the top-division club roster DOBs from Sportsnavi and calculate age on a declared reference date. Prefer the DOB field over the displayed age so the calculation date is consistent.
+2. Join records using multiple fields (club + player name, and nationality/position as corroboration); do not assume Sportsnavi's internal player ID equals the embedded 11footy `playerId`.
+3. If name/club matching is ambiguous, retain the existing value as unverified and put it in a manual-review list. Never auto-assign age 24.
+4. Keep 11footy as a secondary cross-check and for season statistics, not the primary age authority.
+5. Preserve the source URL and retrieval date for every matched DOB. Do not overwrite OVR, POT or market values during age reconciliation.
+
+The current 11footy age audit (1,573 matches, 7 mismatches, 1,870 unmatched) remains a valid result against that dataset only. It is not a Sportsnavi verification and must not be presented as such. The seven mismatch names and the 1,870 unmatched records require a new Sportsnavi-first reconciliation pass.
