@@ -234,3 +234,5 @@ def main():
 
 if __name__=="__main__":
     main()
+
+# Re-run after correcting shared overseas directory parsing.
