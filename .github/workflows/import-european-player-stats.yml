@@ -1,0 +1,55 @@
+name: Import European player season statistics
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "tools/import_european_player_stats.py"
+      - ".github/workflows/import-european-player-stats.yml"
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+    inputs:
+      force_refresh:
+        description: "Re-import even if the latest 11footy release was already imported"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: european-player-season-stats
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download and import latest 11footy league season totals
+        env:
+          FORCE_REFRESH: ${{ github.event.inputs.force_refresh || 'false' }}
+        run: |
+          if [ "$FORCE_REFRESH" = "true" ]; then
+            python tools/import_european_player_stats.py --force
+          else
+            python tools/import_european_player_stats.py
+          fi
+      - name: Commit source-backed player statistics
+        run: |
+          if [ -n "$(git status --porcelain index.html docs/european-player-season-stats-import.md docs/european-player-season-stats-import.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add index.html docs/european-player-season-stats-import.md docs/european-player-season-stats-import.json
+            git commit -m "Import latest source-backed European player season stats"
+            git fetch origin "$GITHUB_REF_NAME"
+            git rebase "origin/$GITHUB_REF_NAME"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          fi
