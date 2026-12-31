@@ -179,6 +179,10 @@ efhub_name_dictionary = {
     "Jarrad Branthwaite": "ジェイラド ブランスウェイト",
     "Ismaïla Sarr": "イスマイラ サール",
     "Ferdi Kadioglu": "フェルディ カドゥオール",
+    "Bart Verbruggen": "バルト フェルブルッヘン",
+    "Stefanos Tzimas": "シュテファノス ツィマス",
+    "Jean-Philippe Mateta": "ジャン フィリップ マテタ",
+    "Jefferson Lerma": "ヘフェルソン レルマ",
 }
 efhub_name_updates = 0
 
