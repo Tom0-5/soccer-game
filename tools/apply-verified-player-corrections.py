@@ -167,6 +167,8 @@ efhub_name_dictionary = {
     "Manuel Neuer": "マヌエル ノイアー",
     "Antonio Rüdiger": "アントニオ リュディガー",
     "Pierre-Emerick Aubameyang": "ピエール エメリク オーバメヤング",
+    "Koke": "コケ",
+    "Antoine Griezmann": "アントワーヌ グリーズマン",
     "Scott McTominay": "スコット マクトミネイ",
     "Vitinha": "ヴィティーニャ",
     "Nico Paz": "ニコ パス",
