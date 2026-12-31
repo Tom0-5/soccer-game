@@ -230,6 +230,7 @@ efhub_name_dictionary = {
     "Jorge de Frutos": "ホルヘ デ フルトス",
     "Hugo Álvarez": "ウーゴ アルバレス",
     "Omar El Hilali": "オマル エル ヒラリ",
+    "Dani Olmo": "ダニ オルモ",
     "Ferland Mendy": "フェルラン メンディ",
     "Jules Koundé": "ジュール クンデ",
     "João Cancelo": "ジョアン カンセロ",
