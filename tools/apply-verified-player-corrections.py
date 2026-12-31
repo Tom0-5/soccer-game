@@ -158,6 +158,8 @@ efhub_name_dictionary = {
     "Riccardo Calafiori": "リッカルド カラフィオーリ",
     "Viktor Gyökeres": "ヴィクトル ギョケレシュ",
     "Ousmane Diomande": "ウスマヌ ディオマンデ",
+    "Ibrahim Mbaye": "イブラヒム エンバイ",
+    "Trey Nyoni": "トリー ナイオニ",
 }
 efhub_name_updates = 0
 
