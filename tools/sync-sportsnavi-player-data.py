@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import json, re, time, unicodedata, sys
 from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date
 from pathlib import Path
 from urllib.parse import urljoin, urlparse
@@ -81,12 +82,27 @@ def get_team_name(soup):
             return t[:100]
     return ""
 
+def parse_profile(x):
+    try:
+        ps = get(x["profile"])
+        text = page_text(ps)
+        h = ps.find(["h1","h2"])
+        name = page_text(h) if h else ""
+        dobm = re.search(r"生年月日(?:（満年齢）)?\s*(\d{4}年\d{1,2}月\d{1,2}日|\d{4}/\d{1,2}/\d{1,2})", text)
+        natm = re.search(r"国籍\s*([^\s]+)", text)
+        dob, age = age_from_dob(dobm.group(1) if dobm else "")
+        if name and dob and age is not None and natm:
+            return {"name":name,"birthDate":dob,"age":age,"nationality":natm.group(1),
+                    "pos":x["pos"],"club":x["team"],"league":x["league"],"source":x["profile"]}
+    except Exception as e:
+        print("PROFILE_ERROR", x["profile"], str(e)[:160], file=sys.stderr, flush=True)
+    return None
+
 def parse_j_team(league, url):
     soup = get(url)
     team = get_team_name(soup)
     roster = []
     current_pos = None
-    # The directory groups links beneath GK/DF/MF/FW headings.
     for node in soup.find_all(["h2","h3","a"]):
         if node.name in ("h2","h3"):
             t = page_text(node)
@@ -95,32 +111,13 @@ def parse_j_team(league, url):
         elif node.name == "a" and current_pos and re.search(r"/players/\d+", node.get("href","")):
             href = urljoin(BASE, node["href"])
             roster.append({"profile":href,"pos":current_pos,"team":team,"league":league})
-    uniq = {}
-    for x in roster: uniq[x["profile"]] = x
+    uniq = {x["profile"]:x for x in roster}
     out=[]
-    for x in uniq.values():
-        try:
-            ps = get(x["profile"])
-            text = page_text(ps)
-            h = ps.find(["h1","h2"])
-            name = page_text(h) if h else ""
-            # Profile labels are displayed as consecutive label/value blocks.
-            dobm = re.search(r"生年月日（満年齢）\s*(\d{4}年\d{1,2}月\d{1,2}日|\d{4}/\d{1,2}/\d{1,2})", text)
-            natm = re.search(r"国籍\s*([^\s]+)", text)
-            num = None
-            path = urlparse(x["profile"]).path
-            # Shirt number appears immediately after player name in profile page.
-            if h:
-                nxt = h.find_next(string=True)
-                for el in h.find_all_next(["p","div","span"], limit=5):
-                    mm = re.search(r"^\s*(\d{1,2})\s*$", page_text(el))
-                    if mm: num = mm.group(1); break
-            dob, age = age_from_dob(dobm.group(1) if dobm else "")
-            if name and dob and age is not None and natm:
-                out.append({"name":name,"birthDate":dob,"age":age,"nationality":natm.group(1),
-                            "pos":x["pos"],"club":x["team"],"league":league,"source":x["profile"]})
-        except Exception as e:
-            print("PROFILE_ERROR", x["profile"], str(e)[:160], file=sys.stderr)
+    with ThreadPoolExecutor(max_workers=12) as pool:
+        futures=[pool.submit(parse_profile,x) for x in uniq.values()]
+        for fut in as_completed(futures):
+            row=fut.result()
+            if row: out.append(row)
     return out
 
 def parse_europe_team(league, url):
