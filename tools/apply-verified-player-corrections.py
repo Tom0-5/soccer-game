@@ -133,6 +133,7 @@ efhub_name_dictionary = {
     "Adam Wharton": "アダム ウォートン",
     "Danny Welbeck": "ダニー ウェルベック",
     "James Garner": "ジェームズ ガーナー",
+    "Bruno Guimarães": "ブルーノ ギマランイス",
     "Jordan Henderson": "ジョーダン ヘンダーソン",
     "Matz Sels": "マッツ セルス",
     "Youri Tielemans": "ユーリ ティーレマンス",
