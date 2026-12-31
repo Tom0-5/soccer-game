@@ -156,6 +156,8 @@ efhub_name_dictionary = {
     "Myles Lewis-Skelly": "マイルズ ルイス スケリー",
     "Alexis Mac Allister": "アレクシス マック アリスター",
     "Riccardo Calafiori": "リッカルド カラフィオーリ",
+    "Viktor Gyökeres": "ヴィクトル ギョケレシュ",
+    "Ousmane Diomande": "ウスマヌ ディオマンデ",
 }
 efhub_name_updates = 0
 
