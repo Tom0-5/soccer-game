@@ -191,6 +191,8 @@ efhub_name_dictionary = {
     "Isi Palazón": "イシ パラソン",
     "Pathé Ciss": "パテ シス",
     "Jon Moncayola": "ジョン モンカジョラ",
+    "Borja Iglesias": "ボルハ イグレシアス",
+    "Sergio Canales": "セルヒオ カナレス",
     "Scott McTominay": "スコット マクトミネイ",
     "Vitinha": "ヴィティーニャ",
     "Nico Paz": "ニコ パス",
