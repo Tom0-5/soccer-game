@@ -254,8 +254,8 @@ def main():
                 "nameSource", "verificationStatus"
             )}
     Path("data/player-names.js").write_text(
-        "/* Generated from player-names.json; player-name fields only. */\\n"
-        "window.PLAYER_NAME_DATA = " + json.dumps(mapping, ensure_ascii=False, separators=(",", ":")) + ";\\n",
+        "/* Generated from player-names.json; player-name fields only. */\n"
+        "window.PLAYER_NAME_DATA = " + json.dumps(mapping, ensure_ascii=False, separators=(",", ":")) + ";\n",
         encoding="utf-8",
     )
     report = {
@@ -272,7 +272,7 @@ def main():
     }
     Path("docs").mkdir(exist_ok=True)
     Path("docs/sportsnavi-player-name-sync-report.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     print("SUMMARY", json.dumps(report, ensure_ascii=False), flush=True)
 
