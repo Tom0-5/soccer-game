@@ -161,6 +161,7 @@ sportsnavi_name_dictionary = {
     ("Manchester United", "Jack Fletcher"): "ジャック・フレッチャー",
     ("Manchester United", "Bendito Mantato"): "ベンディト・マンタト",
     ("Everton", "Christian Nørgaard"): "クリスティアン・ノアゴー",
+    ("Arsenal", "Kai Havertz"): "カイ・ハヴァーツ",
     ("Aston Villa", "Victor Lindelöf"): "ビクトル・リンデロフ",
     ("Tottenham Hotspur", "Xavi Simons"): "シャビ・シモンズ",
 }
