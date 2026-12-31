@@ -219,6 +219,8 @@ efhub_name_dictionary = {
     "Gerard Moreno": "ジェラール モレノ",
     "Antonio Blanco": "アントニオ ブランコ",
     "Karim Adeyemi": "カリム アデイェミ",
+    "Rodrigo Riquelme": "ロドリゴ リケルメ",
+    "Anthony Gordon": "アンソニー ゴードン",
     "Scott McTominay": "スコット マクトミネイ",
     "Vitinha": "ヴィティーニャ",
     "Nico Paz": "ニコ パス",
