@@ -214,6 +214,14 @@ efhub_name_dictionary = {
     "Anthony Elanga": "アントニ エランガ",
     "Sandro Tonali": "サンドロ トナーリ",
     "Pedro Porro": "ペドロ ポロ",
+    "Ainsley Maitland-Niles": "エインズリー メイトランド ナイルズ",
+    "Callum Hudson-Odoi": "カラム ハドソン オドイ",
+    "Nathaniel Clyne": "ナサニエル クライン",
+    "Trai Hume": "トレイ ヒューム",
+    "James Trafford": "ジェームズ トラッフォード",
+    "Juanlu Sanchez": "ファンル サンチェス",
+    "James McAtee": "ジェームズ マカティー",
+    "Mohamed-Ali Cho": "モハメド アリ ショ",
 }
 efhub_name_updates = 0
 
