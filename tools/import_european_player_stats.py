@@ -16,7 +16,7 @@ INDEX = ROOT / "index.html"
 TAG = "11footy-2026-11-10"
 ASSETS = {
     "Premier League": "england.premier-league.db.xz",
-    "La Liga": "spain.laliga.db.xz",
+    "La Liga": "spain.la-liga.db.xz",
     "Bundesliga": "germany.bundesliga.db.xz",
     "Serie A": "italy.serie-a.db.xz",
     "Ligue 1": "france.ligue-1.db.xz",
