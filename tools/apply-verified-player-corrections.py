@@ -397,6 +397,13 @@ efhub_name_dictionary = {
     "Giuliano Simeone": "ジュリアーノ シメオネ",
     "Bryan Zaragoza": "ブライアン サラゴサ",
     "Youssouf Fofana": "ユスフ フォファナ",
+    "Jonathan Asp Jensen": "ヨーナタン アスプ イェンスン",
+    "Robert Navarro": "ロベルト ナバーロ",
+    "Xavi Espart": "ハビ エスパルト",
+    "Facundo Buonanotte": "ファクンド ブオナノッテ",
+    "Álex Berenguer": "アレックス ベレンゲル",
+    "Alberto Moleiro": "アルベルト モレイロ",
+    "Marc Pubill": "マルク プビル",
 }
 efhub_name_updates = 0
 
