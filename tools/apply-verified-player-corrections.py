@@ -151,6 +151,7 @@ efhub_name_dictionary = {
     "Daizen Maeda": "前田 大然",
     "Enzo Fernández": "エンソ フェルナンデス",
     "Daichi Kamada": "鎌田 大地",
+    "Jeremie Frimpong": "ジェレミー フリンポン",
 }
 efhub_name_updates = 0
 
