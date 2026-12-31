@@ -158,3 +158,20 @@ Implementation rules:
 5. Preserve the source URL and retrieval date for every matched DOB. Do not overwrite OVR, POT or market values during age reconciliation.
 
 The current 11footy age audit (1,573 matches, 7 mismatches, 1,870 unmatched) remains a valid result against that dataset only. It is not a Sportsnavi verification and must not be presented as such. The seven mismatch names and the 1,870 unmatched records require a new Sportsnavi-first reconciliation pass.
+
+
+## Successful season-stat import and release freshness check (2026-12-31)
+
+The corrected importer completed successfully in GitHub Actions run `52890214543` on commit `d59244cf2bb32899a14c2d89fa3074fad3332e2d`. The workflow committed the imported data as `2c145fbb6b5db5b71ad397417904b10562d12c89` on `player-data-rebuild-audit`.
+
+Verified import output:
+- Release resolved dynamically through GitHub's `/releases/latest` API (the importer no longer pins a hard-coded tag).
+- Latest available published release at execution: `11footy-2026-11-10`, published 2026-11-11.
+- 3,228 embedded European players matched by stable player ID.
+- Bundesliga: 556 matched / 43 unmatched; La Liga: 701 / 24; Ligue 1: 607 / 38; Premier League: 620 / 79; Serie A: 744 / 38.
+- 4,949 player-season rows were imported across the two newest seasons in the five league databases.
+- The resulting `index.html` was re-fetched: 3,228 occurrences each of `seasonStats`, `statsSource`, and `statsVerified: true` were confirmed.
+
+Important freshness limitation: dynamic release lookup prevents the importer from remaining pinned to an old tag, but it cannot create newer source data. At the time of this run, the upstream repository still exposed only the 2026-11-10 release. The weekly check will automatically use a newer release when one is actually published. It does not prove that the underlying source currently contains match data through 2026-12-31.
+
+The importer writes only `seasonStats`, `statsSource`, and `statsVerified`. OVR, POT, marketValueEur, age, and positions remain unchanged. The workflow is on the audit branch only; production `main` and the public game site were not changed.
