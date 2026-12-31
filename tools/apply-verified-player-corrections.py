@@ -83,9 +83,8 @@ for collection in (data["players"], data.get("excludedPlayers", [])):
 # Exact English original name + current project club prevents same-name collisions.
 efhub_name_dictionary = {
     ("Liverpool", "Virgil van Dijk"): "フィルジル ファン ダイク",
-    ("Barcelona", "Wojciech Szczesny"): "ヴォイチェフ シュチェスニ",
-    ("Bayern Munich", "Manuel Neuer"): "マヌエル ノイアー",
-    ("Real Madrid", "Antonio Rüdiger"): "アントニオ・リュディガー",
+    ("Paris Saint-Germain", "Ferran Torres"): "フェラン トーレス",
+    ("Real Madrid", "Trent Alexander-Arnold"): "トレント アレクサンダー アーノルド",
 }
 efhub_name_updates = 0
 
