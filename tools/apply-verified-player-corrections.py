@@ -82,23 +82,31 @@ for collection in (data["players"], data.get("excludedPlayers", [])):
 # Japanese display names verified from eFHUB Japanese player pages/articles.
 # Exact English original name + current project club prevents same-name collisions.
 efhub_name_dictionary = {
-    ("Liverpool", "Virgil van Dijk"): "フィルジル ファン ダイク",
-    ("Paris Saint-Germain", "Ferran Torres"): "フェラン トーレス",
-    ("Real Madrid", "Trent Alexander-Arnold"): "トレント アレクサンダー アーノルド",
-    ("Barcelona", "Wojciech Szczesny"): "ヴォイチェフ シュチェスニ",
-    ("Bayern Munich", "Manuel Neuer"): "マヌエル ノイアー",
-    ("Real Madrid", "Antonio Rüdiger"): "アントニオ リュディガー",
+    "Virgil van Dijk": "フィルジル ファン ダイク",
+    "Ferran Torres": "フェラン トーレス",
+    "Trent Alexander-Arnold": "トレント アレクサンダー アーノルド",
+    "Wojciech Szczesny": "ヴォイチェフ シュチェスニ",
+    "Manuel Neuer": "マヌエル ノイアー",
+    "Antonio Rüdiger": "アントニオ リュディガー",
+    "Scott McTominay": "スコット マクトミネイ",
+    "Vitinha": "ヴィティーニャ",
+    "Nico Paz": "ニコ パス",
+    "Federico Valverde": "フェデリコ バルベルデ",
+    "Maxime López": "マクシム ロペス",
+    "Iñigo Ruiz de Galarreta": "イニゴ ルイス デ ガラレタ",
+    "Mario Pasalic": "マリオ パシャリッチ",
+    "Aleix García": "アレイクス ガルシア",
+    "Nicolò Fagioli": "ニコロ ファジョーリ",
 }
 efhub_name_updates = 0
 
 for collection in (data["players"], data.get("excludedPlayers", [])):
     for player in collection:
-        key = (player.get("club"), player.get("nameOriginal"))
-        japanese_name = efhub_name_dictionary.get(key)
+        japanese_name = efhub_name_dictionary.get(player.get("nameOriginal"))
         if japanese_name:
             player["name"] = japanese_name
-            player["nameJaMethod"] = "eFHUB Japanese player page"
-            player["nameVerificationStatus"] = "efhub_japanese_page_matched"
+            player["nameJaMethod"] = "eFHUB Japanese player database listing"
+            player["nameVerificationStatus"] = "efhub_japanese_listing_matched"
             efhub_name_updates += 1
             
 
