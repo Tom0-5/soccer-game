@@ -264,6 +264,7 @@ efhub_name_dictionary = {
     "Aymeric Laporte": "エメリク ラポルト",
     "Rodri": "ロドリ",
     "Iñaki Williams": "イニャキ ウィリアムス",
+    "Ferland Mendy": "フェルラン メンディ",
     "Jules Koundé": "ジュール クンデ",
     "João Cancelo": "ジョアン カンセロ",
     "Frenkie de Jong": "フレンキー デ ヨング",
