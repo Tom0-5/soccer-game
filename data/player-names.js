@@ -10394,10 +10394,10 @@ window.PLAYER_NAME_DATA = {
   "J1::柏レイソル::22::野田 裕喜": {
     "displayName": "野田 裕喜",
     "originalName": null,
-    "sportsnaviName": null,
+    "sportsnaviName": "野田 裕喜",
     "daznName": null,
-    "nameSource": "existing game data",
-    "verificationStatus": "unverified"
+    "nameSource": "Sportsnavi 柏レイソル移籍情報（選手名・移籍先確認）",
+    "verificationStatus": "verified"
   },
   "J1::柏レイソル::23::長南 開史": {
     "displayName": "長南 開史",
@@ -10490,18 +10490,18 @@ window.PLAYER_NAME_DATA = {
   "J1::柏レイソル::36::古澤 ナベル慈宇": {
     "displayName": "古澤 ナベル慈宇",
     "originalName": null,
-    "sportsnaviName": null,
+    "sportsnaviName": "古澤 ナベル慈宇",
     "daznName": null,
-    "nameSource": "existing game data",
-    "verificationStatus": "unverified"
+    "nameSource": "Sportsnavi 柏レイソル移籍情報（選手名・移籍先確認）",
+    "verificationStatus": "verified"
   },
   "J1::柏レイソル::38::島野 怜": {
     "displayName": "島野 怜",
     "originalName": null,
-    "sportsnaviName": null,
+    "sportsnaviName": "島野 怜",
     "daznName": null,
-    "nameSource": "existing game data",
-    "verificationStatus": "unverified"
+    "nameSource": "Sportsnavi 柏レイソル移籍情報（選手名・移籍先確認）",
+    "verificationStatus": "verified"
   },
   "J1::柏レイソル::39::中川 敦瑛": {
     "displayName": "中川 敦瑛",
