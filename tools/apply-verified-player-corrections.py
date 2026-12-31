@@ -35,6 +35,12 @@ efhub_name_dictionary = {
     ("Arsenal", "Martin Ødegaard"): "マルティン ウーデゴーア",
     ("Aston Villa", "Leon Goretzka"): "レオン ゴレツカ",
     ("Chelsea", "Emiliano Martínez"): "エミリアーノ マルティネス",
+    ("Barcelona", "Robert Lewandowski"): "ロベルト レヴァンドフスキ",
+    ("Napoli", "Kevin De Bruyne"): "ケヴィン デ ブライネ",
+    ("Le Mans", "Olivier Giroud"): "オリヴィエ ジルー",
+    ("AS Monaco", "Paul Pogba"): "ポール ポグバ",
+    ("Schalke 04", "Edin Dzeko"): "エディン ジェコ",
+    ("Eintracht Frankfurt", "Mario Götze"): "マリオ ゲッツェ",
 }
 efhub_name_updates = 0
 
