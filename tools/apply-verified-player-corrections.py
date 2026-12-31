@@ -43,6 +43,9 @@ current_club_updates = {
     },
 }
 current_club_update_count = 0
+# Undo a prior unsupported rating estimate; keep the legacy game estimate clearly marked pending review.
+rating_cleanup_names = {"Robert Lewandowski"}
+rating_cleanup_count = 0
 current_rating_update_count = 0
 
 for collection in (data["players"], data.get("excludedPlayers", [])):
@@ -51,6 +54,30 @@ for collection in (data["players"], data.get("excludedPlayers", [])):
         if update:
             player.update(update)
             current_club_update_count += 1
+        if player.get("nameOriginal") in rating_cleanup_names:
+            player["ovr"] = 98
+            player["pot"] = 100
+            player["marketValueEur"] = 15
+            player["marketValueSource"] = "legacy game estimate; not independently verified"
+            player["marketValueStatus"] = "game_estimate_not_independently_verified"
+            player["ratingRevision"] = 1
+            player["ratingStatus"] = "game_estimate_pending_player_level_reaudit"
+            player["statsSource"] = "11footy 2026-11-10 snapshot; player-level current-season verification pending"
+            player["statsVerified"] = False
+            player["statsVerificationStatus"] = "pending_current_season_source_check"
+            player["seasonStats"] = {
+                "2025": {
+                    "season": 2025, "seasonName": "2025-26", "seasonStatus": "closed",
+                    "appearances": 31, "starts": 17, "minutes": 1630,
+                    "goals": 14, "assists": 2, "shots": 63, "keyPasses": 13,
+                    "saves": 0, "goalsConceded": 19
+                }
+            }
+            for field in ("fotmobRating", "fotmobRatingSource", "fotmobRatingSourceUrl",
+                          "sofascoreRating", "sofascoreRatingSource", "sofascoreRatingSourceUrl",
+                          "ratingMethod"):
+                player.pop(field, None)
+            rating_cleanup_count += 1
 
 # Bulk names are held until each eFHUB player page is individually verified.
 efhub_name_dictionary = {}
@@ -92,6 +119,7 @@ for collection in (data["players"], data.get("excludedPlayers", [])):
 print(f"Corrupted Japanese-name character repairs: {normalization_updates}")
 print(f"eFHUB Japanese-name corrections: {efhub_name_updates}")
 print(f"Current club corrections: {current_club_update_count}")
+print(f"Unsupported rating cleanup: {rating_cleanup_count}")
 
 html = html[:start] + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + html[end:]
 
