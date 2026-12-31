@@ -404,6 +404,8 @@ efhub_name_dictionary = {
     "Álex Berenguer": "アレックス ベレンゲル",
     "Alberto Moleiro": "アルベルト モレイロ",
     "Marc Pubill": "マルク プビル",
+    "Álvaro Valles": "アルバロ バジェス",
+    "Rodrigo Mendoza": "ロドリゴ メンドーサ",
 }
 efhub_name_updates = 0
 
