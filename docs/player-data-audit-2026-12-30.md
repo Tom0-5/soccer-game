@@ -127,3 +127,9 @@ The importer was corrected in commit `4b6fb19636f71ce5c8e909b7581c2e3691c8829b` 
 ### Current production status
 
 The generated age audit and the importer correction are on `player-data-rebuild-audit`. No age, OVR, POT, market value or season statistics have been changed in production `main` as part of this work. Do not promote any of these values until source evidence and tests are reviewed.
+
+### Follow-up validation of the statistics importer (2026-12-31)
+
+The first decompression fix exposed a second bug in the importer: the SQLite signature check used the literal bytes for backslash + x00 rather than the actual null byte. This made a valid decompressed database fail the validation. Corrected in commit `4af2ef407522b86d36f80d775c3ad9359d11934f`; the file was re-fetched and the corrected byte literal was verified.
+
+The first failed run after the decompression change was `52889306710` and stopped at that signature validation. A new run against commit `4af2ef...` has not yet appeared in the Actions run listing at the time of this note. The statistics importer therefore remains unverified and no statistics import is claimed.
