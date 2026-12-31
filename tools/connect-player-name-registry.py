@@ -35,7 +35,7 @@ runtime_path.write_text(
 )
 
 html = index_path.read_text(encoding="utf-8")
-script_open = '<script>\\nconst J1_CLUBS'
+script_open = '<script>' + chr(10) + 'const J1_CLUBS'
 script_tag = '<script src="./data/player-names.js"></script>\\n'
 if script_tag not in html:
     if script_open not in html:
