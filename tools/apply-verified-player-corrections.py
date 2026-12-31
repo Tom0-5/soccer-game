@@ -52,17 +52,8 @@ for collection in (data["players"], data.get("excludedPlayers", [])):
             player.update(update)
             current_club_update_count += 1
 
-efhub_name_dictionary = {
-    ("Arsenal", "Martin Ødegaard"): "マルティン ウーデゴーア",
-    ("Aston Villa", "Leon Goretzka"): "レオン ゴレツカ",
-    ("Chelsea", "Emiliano Martínez"): "エミリアーノ マルティネス",
-    ("Barcelona", "Robert Lewandowski"): "ロベルト レヴァンドフスキ",
-    ("Napoli", "Kevin De Bruyne"): "ケヴィン デ ブライネ",
-    ("Le Mans", "Olivier Giroud"): "オリヴィエ ジルー",
-    ("AS Monaco", "Paul Pogba"): "ポール ポグバ",
-    ("Schalke 04", "Edin Dzeko"): "エディン ジェコ",
-    ("Eintracht Frankfurt", "Mario Götze"): "マリオ ゲッツェ",
-}
+# Bulk names are held until each eFHUB player page is individually verified.
+efhub_name_dictionary = {}
 efhub_name_updates = 0
 
 for collection in (data["players"], data.get("excludedPlayers", [])):
