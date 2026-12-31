@@ -240,6 +240,8 @@ efhub_name_dictionary = {
     "Lamine Yamal": "ラミン ヤマル",
     "Fermín López": "フェルミン ロペス",
     "Robin Le Normand": "ロビン ル ノルマン",
+    "Álex Baena": "アレックス バエナ",
+    "Joan García": "ジョアン ガルシア",
     "Ferland Mendy": "フェルラン メンディ",
     "Jules Koundé": "ジュール クンデ",
     "João Cancelo": "ジョアン カンセロ",
