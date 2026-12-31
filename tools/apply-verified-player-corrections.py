@@ -173,6 +173,8 @@ efhub_name_dictionary = {
     "Álvaro Odriozola": "アルバロ オドリオソラ",
     "Ademola Lookman": "アデモラ ルックマン",
     "Lee Kang-In": "イ ガンイン",
+    "Marc Roca": "マルク ロカ",
+    "Pape Gueye": "パプ ゲイ",
     "Scott McTominay": "スコット マクトミネイ",
     "Vitinha": "ヴィティーニャ",
     "Nico Paz": "ニコ パス",
