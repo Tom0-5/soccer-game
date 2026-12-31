@@ -380,6 +380,8 @@ efhub_name_dictionary = {
     "Mohamed-Ali Cho": "モハメド アリ ショ",
     "Thiago Fernández": "ティアゴ フェルナンデス",
     "Jonathan Dubasin": "ヨナタン ドゥバシン",
+    "Arnaut Danjuma": "アルナウト ダンジュマ",
+    "Marcos Llorente": "マルコス ジョレンテ",
 }
 efhub_name_updates = 0
 
