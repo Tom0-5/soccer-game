@@ -178,6 +178,8 @@ efhub_name_dictionary = {
     "Aurélien Tchouaméni": "オーレリアン チュアメニ",
     "Roony Bardghji": "ルーニー バルドグジ",
     "Orri Óskarsson": "オリ オスカルソン",
+    "Pau Cubarsí": "パウ クバルシ",
+    "Takefusa Kubo": "久保 建英",
     "Scott McTominay": "スコット マクトミネイ",
     "Vitinha": "ヴィティーニャ",
     "Nico Paz": "ニコ パス",
