@@ -200,6 +200,7 @@ efhub_name_dictionary = {
     "Javi Hernandez": "ハビ エルナンデス",
     "Giacomo Quagliata": "ジャコモ クアッリャータ",
     "Nicolás Valentini": "ニコラス バレンティニ",
+    "Matia Barzic": "マティア バルジッチ",
     "Scott McTominay": "スコット マクトミネイ",
     "Vitinha": "ヴィティーニャ",
     "Nico Paz": "ニコ パス",
