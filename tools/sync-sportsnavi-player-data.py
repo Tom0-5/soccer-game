@@ -166,82 +166,115 @@ def extract_market(html):
     return start,end,json.loads(html[start:end])
 
 def main():
-    path=Path("index.html")
-    html=path.read_text(encoding="utf-8")
-    start,end,data=extract_market(html)
-    all_rows=[]
-    team_counts={}
-    errors=[]
-    for league,index_url in LEAGUES.items():
-        print("LEAGUE",league,flush=True)
+    # Name-only verification: update the independent registry, never index.html.
+    registry_path = Path("data/player-names.json")
+    registry = json.loads(registry_path.read_text(encoding="utf-8"))
+    all_rows = []
+    team_counts = {}
+    errors = []
+    for league, index_url in LEAGUES.items():
+        print("LEAGUE", league, flush=True)
         try:
-            soup=get(index_url)
-            teams=team_links(soup,league)
-            team_counts[league]=len(teams)
-            print("TEAMS",league,len(teams),flush=True)
+            soup = get(index_url)
+            teams = team_links(soup, league)
+            team_counts[league] = len(teams)
+            print("TEAMS", league, len(teams), flush=True)
             for url in teams:
                 try:
-                    if league.startswith("J"):
-                        rows=parse_j_team(league,url)
-                    else:
-                        rows=parse_europe_team(league,url)
+                    rows = parse_j_team(league, url)
                     all_rows.extend(rows)
-                    print("TEAM",league,url,"PLAYERS",len(rows),flush=True)
+                    print("TEAM", league, url, "PLAYERS", len(rows), flush=True)
                 except Exception as e:
-                    errors.append({"league":league,"url":url,"error":str(e)[:300]})
-                    print("TEAM_ERROR",league,url,str(e)[:200],file=sys.stderr,flush=True)
+                    errors.append({"league": league, "url": url, "error": str(e)[:300]})
+                    print("TEAM_ERROR", league, url, str(e)[:200], file=sys.stderr, flush=True)
         except Exception as e:
-            errors.append({"league":league,"url":index_url,"error":str(e)[:300]})
-    # Match by exact normalized Sportsnavi name + league; only unique source and game records.
-    source_index=defaultdict(list)
-    for r in all_rows:
-        source_index[(r["league"],norm(r["name"]))].append(r)
-    game_index=defaultdict(list)
-    mojibake_existing = sum(1 for p in data["players"] if looks_mojibake(p.get("name")))
-    for p in data["players"]:
-        game_index[(p.get("league"),norm(p.get("name")))].append(p)
-    matched=0; ambiguous=0; unmatched=0; changed=0; rejected_source_names=0
-    for key, srcs in source_index.items():
-        unique_src={(x["birthDate"],x["club"],x["pos"],x["nationality"]):x for x in srcs}
-        targets=game_index.get(key,[])
-        if len(unique_src)!=1 or len(targets)!=1:
-            if targets: ambiguous+=len(targets)
+            errors.append({"league": league, "url": index_url, "error": str(e)[:300]})
+            print("LEAGUE_ERROR", league, str(e)[:200], file=sys.stderr, flush=True)
+
+    source_index = defaultdict(list)
+    for row in all_rows:
+        source_index[(row["league"], norm(row["name"]))].append(row)
+    registry_index = defaultdict(list)
+    for item in registry["players"]:
+        # Registry keys preserve the original game name as the stable identity.
+        parts = item.get("playerKey", "").split("::", 3)
+        if len(parts) == 4:
+            registry_index[(parts[0], norm(parts[3]))].append(item)
+
+    matched = ambiguous = changed = rejected = 0
+    verified_at = AS_OF.isoformat()
+    for key, sources in source_index.items():
+        unique_sources = {(x["name"], x["club"], x["source"]): x for x in sources}
+        targets = registry_index.get(key, [])
+        if len(unique_sources) != 1 or len(targets) != 1:
+            if targets:
+                ambiguous += len(targets)
             continue
-        src=list(unique_src.values())[0]; p=targets[0]
-        matched+=1
-        display_name = preferred_display_name(src["name"], p.get("name"))
-        if not clean_display_name(src["name"]):
-            rejected_source_names += 1
-        # Name-only scope: preserve every non-name player/game field.
-        updates={
-            "name":display_name or p.get("name"),
-            "nameJaMethod":"Sportsnavi official display (DAZN cross-check pending)",
-            "nameSource":"Sportsnavi "+src["source"],
-            "nameOriginal":p.get("nameOriginal") or p.get("nameEn") or p.get("name"),
-            "nameVerified":bool(display_name and not looks_mojibake(display_name)),
-            "nameReviewStatus":"Sportsnavi verified; DAZN cross-check pending",
-            "sportsnaviName":src["name"],
-            "sportsnaviVerifiedAt":AS_OF.isoformat()
+        src = list(unique_sources.values())[0]
+        item = targets[0]
+        clean = clean_display_name(src["name"])
+        if not clean:
+            rejected += 1
+            continue
+        matched += 1
+        fields = {
+            "displayName": clean,
+            "sportsnaviName": clean,
+            "nameSource": "Sportsnavi official player profile",
+            "verificationStatus": "sportsnavi_verified_dazn_pending",
+            "sportsnaviVerifiedAt": verified_at,
+            "sportsnaviSourceUrl": src["source"],
         }
-        for k,v in updates.items():
-            if p.get(k)!=v:
-                p[k]=v; changed+=1
-    # preserve original game data on all non-unique/unmatched records
-    out=json.dumps(data,ensure_ascii=False,separators=(",",":"))
-    html=html[:start]+out+html[end:]
-    path.write_text(html,encoding="utf-8")
-    report={
-        "asOf":AS_OF.isoformat(),"source":"Sportsnavi","teamsByLeague":team_counts,
-        "sportsnaviRosterRows":len(all_rows),"uniqueMatchedPlayers":matched,
-        "ambiguousMatches":ambiguous,"changedFields":changed,
-        "existingMojibakeNames":mojibake_existing,"rejectedSourceNames":rejected_source_names,
-        "namePolicy":"NAME-ONLY: Sportsnavi Japanese display name first; DAZN cross-check pending; no automatic transliteration",
-        "scope":"Only player name and name provenance/review metadata are updated. All other player and game fields are preserved.",
-        "errors":errors
+        for field, value in fields.items():
+            if item.get(field) != value:
+                item[field] = value
+                changed += 1
+        # Persist the growing verified set as soon as this record is matched.
+        registry_path.write_text(json.dumps(registry, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print("VERIFIED_NAME", item["playerKey"], "=>", clean, flush=True)
+
+    registry["generatedAt"] = verified_at
+    registry["lastSync"] = {
+        "source": "Sportsnavi",
+        "matched": matched,
+        "changedFields": changed,
+        "ambiguous": ambiguous,
+        "rejected": rejected,
+    }
+    registry_path.write_text(json.dumps(registry, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+    # Rebuild browser runtime from the registry; the game applies displayName only.
+    mapping = {}
+    for item in registry["players"]:
+        key = item.get("playerKey")
+        name = item.get("displayName")
+        if key and isinstance(name, str) and name.strip():
+            mapping[key] = {k: item.get(k) for k in (
+                "displayName", "originalName", "sportsnaviName", "daznName",
+                "nameSource", "verificationStatus"
+            )}
+    Path("data/player-names.js").write_text(
+        "/* Generated from player-names.json; player-name fields only. */\\n"
+        "window.PLAYER_NAME_DATA = " + json.dumps(mapping, ensure_ascii=False, separators=(",", ":")) + ";\\n",
+        encoding="utf-8",
+    )
+    report = {
+        "asOf": verified_at,
+        "source": "Sportsnavi",
+        "teamsByLeague": team_counts,
+        "sportsnaviRosterRows": len(all_rows),
+        "uniqueMatchedPlayers": matched,
+        "ambiguousMatches": ambiguous,
+        "changedFields": changed,
+        "rejectedSourceNames": rejected,
+        "scope": "Player display-name registry only; index.html and all non-name player fields are untouched.",
+        "errors": errors,
     }
     Path("docs").mkdir(exist_ok=True)
-    Path("docs/sportsnavi-player-sync-report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding="utf-8")
-    print("SUMMARY",json.dumps(report,ensure_ascii=False),flush=True)
+    Path("docs/sportsnavi-player-name-sync-report.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+    )
+    print("SUMMARY", json.dumps(report, ensure_ascii=False), flush=True)
 
 if __name__=="__main__":
     main()
