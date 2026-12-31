@@ -210,6 +210,7 @@ efhub_name_dictionary = {
     "Gonzalo García": "ゴンサロ ガルシア",
     "Jamie Gittens": "ジェイミー ギッテンス",
     "Emile Smith Rowe": "エミール スミス ロウ",
+    "Thomas Meunier": "トマ ムニエ",
     "Anthony Elanga": "アントニ エランガ",
     "Sandro Tonali": "サンドロ トナーリ",
     "Pedro Porro": "ペドロ ポロ",
