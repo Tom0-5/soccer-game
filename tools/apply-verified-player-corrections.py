@@ -203,6 +203,9 @@ efhub_name_dictionary = {
     "Stefanos Tzimas": "シュテファノス ツィマス",
     "Jean-Philippe Mateta": "ジャン フィリップ マテタ",
     "Jefferson Lerma": "ヘフェルソン レルマ",
+    "Noni Madueke": "ノニ マデュエケ",
+    "Dominic Calvert-Lewin": "ドミニク カルヴァート ルイン",
+    "Callum Wilson": "カラム ウィルソン",
 }
 efhub_name_updates = 0
 
