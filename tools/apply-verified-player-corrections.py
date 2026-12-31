@@ -172,6 +172,7 @@ efhub_name_dictionary = {
     "Jorrel Hato": "ヨレル ハト",
     "Rayan Aït-Nouri": "ライアン アイト ヌーリ",
     "Zion Suzuki": "鈴木 彩艶",
+    "Alisson Becker": "アリソン ベッカー",
     "Alysson": "アリソン",
     "Jérémy Jacquet": "ジェレミ ジャケ",
     "Iliman Ndiaye": "イリマン エンディアイ",
