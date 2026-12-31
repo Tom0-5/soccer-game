@@ -10308,71 +10308,71 @@ window.PLAYER_NAME_DATA = {
     "originalName": null,
     "sportsnaviName": "猿田 遥己",
     "daznName": null,
-    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::11::渡井 理己": {
     "displayName": "渡井 理己",
     "originalName": null,
     "sportsnaviName": "渡井 理己",
     "daznName": null,
-    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::13::犬飼 智也": {
     "displayName": "犬飼 智也",
     "originalName": null,
     "sportsnaviName": "犬飼 智也",
     "daznName": null,
-    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::14::大久保 智明": {
     "displayName": "大久保 智明",
     "originalName": null,
     "sportsnaviName": "大久保 智明",
     "daznName": null,
-    "nameSource": "柏レイソル公式サイト（2026/27選手プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::16::汰木 康也": {
     "displayName": "汰木 康也",
     "originalName": null,
     "sportsnaviName": "汰木 康也",
     "daznName": null,
-    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::17::手塚 康平": {
     "displayName": "手塚 康平",
     "originalName": null,
     "sportsnaviName": "手塚 康平",
     "daznName": null,
-    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::18::垣田 裕暉": {
     "displayName": "垣田 裕暉",
     "originalName": null,
     "sportsnaviName": "垣田 裕暉",
     "daznName": null,
-    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::19::仲間 隼斗": {
     "displayName": "仲間 隼斗",
     "originalName": null,
     "sportsnaviName": "仲間 隼斗",
     "daznName": null,
-    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::2::三丸 拡": {
     "displayName": "三丸 拡",
     "originalName": null,
     "sportsnaviName": "三丸 拡",
     "daznName": null,
-    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
+    "nameSource": "Sportsnavi 個別選手プロフィール（2026/12）",
     "verificationStatus": "verified"
   },
   "J1::柏レイソル::20::瀬川 祐輔": {
@@ -10380,23 +10380,23 @@ window.PLAYER_NAME_DATA = {
     "originalName": null,
     "sportsnaviName": "瀬川 祐輔",
     "daznName": null,
-    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::21::小西 雄大": {
     "displayName": "小西 雄大",
     "originalName": null,
     "sportsnaviName": "小西 雄大",
     "daznName": null,
-    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::22::野田 裕喜": {
     "displayName": "野田 裕喜",
     "originalName": null,
     "sportsnaviName": "野田 裕喜",
     "daznName": null,
-    "nameSource": "Sportsnavi 柏レイソル移籍情報（OUT・移籍先確認）",
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
     "verificationStatus": "unverified"
   },
   "J1::柏レイソル::23::長南 開史": {
@@ -10404,55 +10404,55 @@ window.PLAYER_NAME_DATA = {
     "originalName": null,
     "sportsnaviName": "長南 開史",
     "daznName": null,
-    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::24::久保 藤次郎": {
     "displayName": "久保 藤次郎",
     "originalName": null,
     "sportsnaviName": "久保 藤次郎",
     "daznName": null,
-    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::25::小島 亨介": {
     "displayName": "小島 亨介",
     "originalName": null,
     "sportsnaviName": "小島 亨介",
     "daznName": null,
-    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::26::杉岡 大暉": {
     "displayName": "杉岡 大暉",
     "originalName": null,
     "sportsnaviName": "杉岡 大暉",
     "daznName": null,
-    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::27::熊坂 光希": {
     "displayName": "熊坂 光希",
     "originalName": null,
     "sportsnaviName": "熊坂 光希",
     "daznName": null,
-    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::28::戸嶋 祥郎": {
     "displayName": "戸嶋 祥郎",
     "originalName": null,
     "sportsnaviName": "戸嶋 祥郎",
     "daznName": null,
-    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::29::永井 堅梧": {
     "displayName": "永井 堅梧",
     "originalName": null,
     "sportsnaviName": "永井 堅梧",
     "daznName": null,
-    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
+    "nameSource": "Sportsnavi 個別選手プロフィール（2026/12）",
     "verificationStatus": "verified"
   },
   "J1::柏レイソル::3::麻田 将吾": {
@@ -10460,15 +10460,15 @@ window.PLAYER_NAME_DATA = {
     "originalName": null,
     "sportsnaviName": "麻田 将吾",
     "daznName": null,
-    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::30::古谷 柊介": {
     "displayName": "古谷 柊介",
     "originalName": null,
     "sportsnaviName": "古谷 柊介",
     "daznName": null,
-    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
+    "nameSource": "Sportsnavi 個別選手プロフィール（2026/12）",
     "verificationStatus": "verified"
   },
   "J1::柏レイソル::32::山之内 佑成": {
@@ -10476,23 +10476,23 @@ window.PLAYER_NAME_DATA = {
     "originalName": null,
     "sportsnaviName": "山之内 佑成",
     "daznName": null,
-    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::33::岩永 創太": {
     "displayName": "岩永 創太",
     "originalName": null,
     "sportsnaviName": "岩永 創太",
     "daznName": null,
-    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::36::古澤 ナベル慈宇": {
     "displayName": "古澤 ナベル慈宇",
     "originalName": null,
     "sportsnaviName": "古澤 ナベル慈宇",
     "daznName": null,
-    "nameSource": "Sportsnavi 柏レイソル移籍情報（OUT・移籍先確認）",
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
     "verificationStatus": "unverified"
   },
   "J1::柏レイソル::38::島野 怜": {
@@ -10500,7 +10500,7 @@ window.PLAYER_NAME_DATA = {
     "originalName": null,
     "sportsnaviName": "島野 怜",
     "daznName": null,
-    "nameSource": "Sportsnavi 柏レイソル移籍情報（OUT・移籍先確認）",
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
     "verificationStatus": "unverified"
   },
   "J1::柏レイソル::39::中川 敦瑛": {
@@ -10508,144 +10508,144 @@ window.PLAYER_NAME_DATA = {
     "originalName": null,
     "sportsnaviName": "中川 敦瑛",
     "daznName": null,
-    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::4::古賀 太陽": {
     "displayName": "古賀 太陽",
     "originalName": null,
     "sportsnaviName": "古賀 太陽",
     "daznName": null,
-    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::40::原川 力": {
     "displayName": "原川 力",
     "originalName": null,
     "sportsnaviName": "原川 力",
     "daznName": null,
-    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::42::原田 亘": {
     "displayName": "原田 亘",
     "originalName": null,
     "sportsnaviName": "原田 亘",
     "daznName": null,
-    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::43::加茂 結斗": {
     "displayName": "加茂 結斗",
     "originalName": null,
     "sportsnaviName": "加茂 結斗",
     "daznName": null,
-    "nameSource": "柏レイソル公式サイト（2026/27選手プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::44::弓場 堅真": {
     "displayName": "弓場 堅真",
     "originalName": null,
     "sportsnaviName": "弓場 堅真",
     "daznName": null,
-    "nameSource": "柏レイソル公式サイト（2026/27選手プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::45::佐藤 桜久": {
     "displayName": "佐藤 桜久",
     "originalName": null,
     "sportsnaviName": "佐藤 桜久",
     "daznName": null,
-    "nameSource": "柏レイソル公式サイト（2026/27選手プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::46::松本 健太": {
     "displayName": "松本 健太",
     "originalName": null,
     "sportsnaviName": "松本 健太",
     "daznName": null,
-    "nameSource": "柏レイソル公式サイト（2026/27選手プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::5::遠藤 渓太": {
     "displayName": "遠藤 渓太",
     "originalName": null,
     "sportsnaviName": "遠藤 渓太",
     "daznName": null,
-    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::51::満田 誠": {
     "displayName": "満田 誠",
     "originalName": null,
     "sportsnaviName": "満田 誠",
     "daznName": null,
-    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::56::常藤 奏": {
     "displayName": "常藤 奏",
     "originalName": null,
     "sportsnaviName": "常藤 奏",
     "daznName": null,
-    "nameSource": "柏レイソル公式サイト（2026/27選手プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::6::山田 雄士": {
     "displayName": "山田 雄士",
     "originalName": null,
     "sportsnaviName": "山田 雄士",
     "daznName": null,
-    "nameSource": "柏レイソル公式サイト（2026/27選手プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::64::五十嵐 陵": {
     "displayName": "五十嵐 陵",
     "originalName": null,
     "sportsnaviName": "五十嵐 陵",
     "daznName": null,
-    "nameSource": "柏レイソル公式サイト（2026/27選手プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::77::若原 智哉": {
     "displayName": "若原 智哉",
     "originalName": null,
     "sportsnaviName": "若原 智哉",
     "daznName": null,
-    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::8::小泉 佳穂": {
     "displayName": "小泉 佳穂",
     "originalName": null,
     "sportsnaviName": "小泉 佳穂",
     "daznName": null,
-    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::87::山内 日向汰": {
     "displayName": "山内 日向汰",
     "originalName": null,
     "sportsnaviName": "山内 日向汰",
     "daznName": null,
-    "nameSource": "柏レイソル公式サイト（2026/27選手プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::88::馬場 晴也": {
     "displayName": "馬場 晴也",
     "originalName": null,
     "sportsnaviName": "馬場 晴也",
     "daznName": null,
-    "nameSource": "柏レイソル公式サイト（2026/27選手プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::柏レイソル::9::細谷 真大": {
     "displayName": "細谷 真大",
     "originalName": null,
     "sportsnaviName": "細谷 真大",
     "daznName": null,
-    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
-    "verificationStatus": "verified"
+    "nameSource": "柏レイソル公式選手一覧（2026/27）※Sportsnavi個別照合未完了",
+    "verificationStatus": "unverified"
   },
   "J1::名古屋グランパス::::井内 庸介": {
     "displayName": "井内 庸介",
