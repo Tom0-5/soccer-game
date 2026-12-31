@@ -199,6 +199,7 @@ efhub_name_dictionary = {
     "Tyrhys Dolan": "タイライズ ドラン",
     "Javi Hernandez": "ハビ エルナンデス",
     "Giacomo Quagliata": "ジャコモ クアッリャータ",
+    "Nicolás Valentini": "ニコラス バレンティニ",
     "Scott McTominay": "スコット マクトミネイ",
     "Vitinha": "ヴィティーニャ",
     "Nico Paz": "ニコ パス",
