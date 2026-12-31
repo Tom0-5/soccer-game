@@ -24,13 +24,30 @@ ASSETS = {
 BASE = f"https://github.com/fm-devlab/11footy-dataset/releases/download/{TAG}/"
 
 def download_db(asset: str, path: Path) -> None:
+    """Download an XZ-compressed SQLite asset and write the decompressed DB."""
     req = urllib.request.Request(BASE + asset, headers={"User-Agent": "soccer-game-stats-import"})
-    with urllib.request.urlopen(req, timeout=180) as response, lzma.open(path, "wb") as output:
-        while True:
-            chunk = response.read(1024 * 1024)
-            if not chunk:
-                break
-            output.write(chunk)
+    compressed = path.with_suffix(path.suffix + ".xz")
+    try:
+        with urllib.request.urlopen(req, timeout=180) as response, compressed.open("wb") as output:
+            while True:
+                chunk = response.read(1024 * 1024)
+                if not chunk:
+                    break
+                output.write(chunk)
+        with lzma.open(compressed, "rb") as source, path.open("wb") as output:
+            while True:
+                chunk = source.read(1024 * 1024)
+                if not chunk:
+                    break
+                output.write(chunk)
+        with path.open("rb") as db_file:
+            if db_file.read(16) != b"SQLite format 3\\x00":
+                raise RuntimeError(
+                    f"{asset}: downloaded/decompressed payload is not a SQLite database; "
+                    "check the release asset URL and compression format"
+                )
+    finally:
+        compressed.unlink(missing_ok=True)
 
 def league_stats(league: str, asset: str) -> dict[str, dict]:
     with tempfile.TemporaryDirectory() as tmp:
