@@ -162,6 +162,16 @@ efhub_name_dictionary = {
     "Trey Nyoni": "トリー ナイオニ",
     "Malick Thiaw": "マリック チャウ",
     "Matt O'Riley": "マット オライリー",
+    "Milos Kerkez": "ミロシュ ケルケズ",
+    "Freddie Woodman": "フレディ ウッドマン",
+    "Nicolas Jackson": "ニコラス ジャクソン",
+    "Malo Gusto": "マロ ギュスト",
+    "Moisés Caicedo": "モイセス カイセド",
+    "João Pedro": "ジョアン ペドロ",
+    "Pedro Neto": "ペドロ ネト",
+    "Jorrel Hato": "ヨレル ハト",
+    "Rayan Aït-Nouri": "ライアン アイト ヌーリ",
+    "Zion Suzuki": "鈴木 彩艶",
 }
 efhub_name_updates = 0
 
