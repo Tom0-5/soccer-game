@@ -168,3 +168,79 @@ path.write_text(html, encoding="utf-8")
 print(f"Sportsnavi Manchester City roster corrections: {len(updated_roster)} updated; {len(unmatched_roster)} not matched.")
 if unmatched_roster:
     print("Unmatched Sportsnavi roster entries:", json.dumps(unmatched_roster, ensure_ascii=False))
+
+
+# Sportsnavi-verified Arsenal players with recorded 2026-27 appearances.
+# Players are included here only where Sportsnavi's current-season stats/profile show appearances.
+arsenal_roster = [
+    ("Martin Ødegaard","マルティン・エデゴール","MF","1998-12-17","ノルウェー","8"),
+    ("Mikel Merino","ミケル・メリーノ","MF","1996-06-22","スペイン","23"),
+    ("Gabriel Magalhães","ガブリエル・マガリャンイス","DF","1997-12-19","ブラジル","6"),
+    ("Declan Rice","デクラン・ライス","MF","1999-01-14","イングランド","41"),
+    ("Kai Havertz","カイ・ハベルツ","MF","1999-06-11","ドイツ","29"),
+    ("Bukayo Saka","ブカヨ・サカ","FW","2001-09-05","イングランド","7"),
+    ("Christos Tzolis","クリストス・ツォリス","FW","2002-01-30","ギリシャ","17"),
+    ("Bruno Guimarães","ブルーノ・ギマランイス","MF","1997-11-16","ブラジル","39"),
+    ("Viktor Gyökeres","ビクトル・ギェケレシュ","FW","1998-06-04","スウェーデン","14"),
+]
+updated_arsenal = []
+unmatched_arsenal = []
+for original, display_name, position, dob, nationality, shirt in arsenal_roster:
+    matches = [
+        p for p in data["players"]
+        if p.get("league") == "Premier League"
+        and p.get("club") == "Arsenal"
+        and p.get("nameOriginal") == original
+    ]
+    if len(matches) != 1:
+        unmatched_arsenal.append({"nameOriginal": original, "matches": len(matches)})
+        continue
+    player = matches[0]
+    year, month, day = map(int, dob.split("-"))
+    age = 2026 - year - (1 if (12, 31) < (month, day) else 0)
+    player.update({
+        "name": display_name,
+        "nameJaMethod": "Sportsnavi roster verified",
+        "pos": position,
+        "age": age,
+        "birthDate": dob,
+        "ageAsOf": verified_at,
+        "ageSource": "Sportsnavi Arsenal player profile; date of birth",
+        "ageVerified": True,
+        "nationality": nationality,
+        "shirtNumber": shirt,
+        "positionSource": "Sportsnavi Arsenal player roster; registered position",
+        "positionVerified": True,
+        "sourceTeamAsOf": verified_at,
+        "source": "Sportsnavi Arsenal roster and 2026-27 appearance records, verified 2026-12-31",
+        "sportsnaviRosterSourceUrl": "https://soccer.yahoo.co.jp/ws/category/eng/teams/4007/players?gk=52",
+    })
+    updated_arsenal.append(original)
+
+html = path.read_text(encoding="utf-8")
+start = html.index(marker) + len(marker)
+depth = 0
+in_string = False
+escaped = False
+end = None
+for i in range(start, len(html)):
+    ch = html[i]
+    if in_string:
+        if escaped: escaped = False
+        elif ch == "\\\\": escaped = True
+        elif ch == '"': in_string = False
+    else:
+        if ch == '"': in_string = True
+        elif ch == "{": depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                end = i + 1
+                break
+if end is None:
+    raise SystemExit("Could not locate market JSON after Arsenal corrections")
+html = html[:start] + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + html[end:]
+path.write_text(html, encoding="utf-8")
+print(f"Sportsnavi Arsenal appearance-backed corrections: {len(updated_arsenal)} updated; {len(unmatched_arsenal)} not matched.")
+if unmatched_arsenal:
+    print("Unmatched Arsenal entries:", json.dumps(unmatched_arsenal, ensure_ascii=False))
