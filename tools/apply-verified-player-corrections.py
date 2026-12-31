@@ -387,6 +387,11 @@ efhub_name_dictionary = {
     "Troy Parrott": "トロイ パロット",
     "Antony": "アントニ",
     "Vinícius Júnior": "ヴィニシウス ジュニオール",
+    "Filip Ugrinic": "フィリプ ウグリニッチ",
+    "Carl Starfelt": "カール スタルフェルト",
+    "Renato Veiga": "レナト ヴェイガ",
+    "Cédric Bakambu": "セドリク バカンブ",
+    "Marc Casadó": "マルク カサド",
 }
 efhub_name_updates = 0
 
