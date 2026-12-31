@@ -82,6 +82,9 @@ for collection in (data["players"], data.get("excludedPlayers", [])):
 # Japanese display names verified from eFHUB Japanese player pages/articles.
 # Exact English original name + current project club prevents same-name collisions.
 efhub_name_dictionary = {
+    "Richarlison": "リシャルリソン",
+    "Kai Havertz": "カイ ハヴァーツ",
+    "Mikel Merino": "ミケル メリーノ",
     "Bruno Fernandes": "ブルーノ フェルナンデス",
     "Matthijs de Ligt": "マタイス デ リフト",
     "Pascal Gross": "パスカル グロース",
