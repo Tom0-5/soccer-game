@@ -193,6 +193,7 @@ efhub_name_dictionary = {
     "Jon Moncayola": "ジョン モンカジョラ",
     "Borja Iglesias": "ボルハ イグレシアス",
     "Sergio Canales": "セルヒオ カナレス",
+    "Guido Rodríguez": "ギド ロドリゲス",
     "Scott McTominay": "スコット マクトミネイ",
     "Vitinha": "ヴィティーニャ",
     "Nico Paz": "ニコ パス",
