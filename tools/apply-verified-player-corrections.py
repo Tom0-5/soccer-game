@@ -146,6 +146,11 @@ efhub_name_dictionary = {
     "Youri Tielemans": "ユーリ ティーレマンス",
     "Martin Ødegaard": "マルティン ウーデゴーア",
     "Casemiro": "カゼミーロ",
+    "Liam Delap": "リアム デラップ",
+    "Conor Gallagher": "コナー ギャラガー",
+    "Daizen Maeda": "前田 大然",
+    "Enzo Fernández": "エンソ フェルナンデス",
+    "Daichi Kamada": "鎌田 大地",
 }
 efhub_name_updates = 0
 
