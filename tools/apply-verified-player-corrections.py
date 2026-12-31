@@ -29,10 +29,13 @@ if end is None:
 
 data = json.loads(html[start:end])
 
-# Japanese player-name dictionary transcribed from Sportsnavi 2026-27
-# club directories. Names are changed only on exact original-name + club match.
-# eFHUB mappings are added only after exact player-page verification.
-efhub_name_dictionary = {}
+# Japanese names verified against eFHUB's Japanese player pages.
+# Match by exact English player name and club where the source confirms the identity.
+efhub_name_dictionary = {
+    ("Arsenal", "Martin Ødegaard"): "マルティン ウーデゴーア",
+    ("Aston Villa", "Leon Goretzka"): "レオン ゴレツカ",
+    ("Chelsea", "Emiliano Martínez"): "エミリアーノ マルティネス",
+}
 efhub_name_updates = 0
 
 for collection in (data["players"], data.get("excludedPlayers", [])):
