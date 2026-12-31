@@ -85,6 +85,9 @@ efhub_name_dictionary = {
     ("Liverpool", "Virgil van Dijk"): "フィルジル ファン ダイク",
     ("Paris Saint-Germain", "Ferran Torres"): "フェラン トーレス",
     ("Real Madrid", "Trent Alexander-Arnold"): "トレント アレクサンダー アーノルド",
+    ("Barcelona", "Wojciech Szczesny"): "ヴォイチェフ シュチェスニ",
+    ("Bayern Munich", "Manuel Neuer"): "マヌエル ノイアー",
+    ("Real Madrid", "Antonio Rüdiger"): "アントニオ リュディガー",
 }
 efhub_name_updates = 0
 
