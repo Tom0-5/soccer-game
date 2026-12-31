@@ -1,0 +1,35 @@
+name: Reconcile player ages from 11footy
+
+on:
+  push:
+    branches:
+      - player-data-rebuild-audit
+    paths:
+      - "scripts/reconcile-player-ages.py"
+      - ".github/workflows/reconcile-player-ages.yml"
+      - "index.html"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download 11footy players table
+        run: |
+          curl -fL --retry 3 "https://github.com/fm-devlab/11footy-dataset/releases/download/11footy-2026-11-10/players.csv.zip" -o players.csv.zip
+          echo "0dc2de647cf946216189c7e6e0e00d17fa025a0b93b4806d60f185df79028e68  players.csv.zip" | sha256sum -c -
+      - name: Reconcile ages by stable player ID
+        run: python scripts/reconcile-player-ages.py
+      - name: Upload reconciliation report
+        uses: actions/upload-artifact@v4
+        with:
+          name: 11footy-player-age-reconciliation
+          path: |
+            age-reconciliation.json
+            age-reconciliation.csv
+          retention-days: 14
