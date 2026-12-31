@@ -10428,7 +10428,7 @@ window.PLAYER_NAME_DATA = {
     "originalName": null,
     "sportsnaviName": "杉岡 大暉",
     "daznName": null,
-    "nameSource": "柏レイソル公式サイト（2026/27選手プロフィール）",
+    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
     "verificationStatus": "verified"
   },
   "J1::柏レイソル::27::熊坂 光希": {
