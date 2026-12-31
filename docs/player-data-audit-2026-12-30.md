@@ -43,3 +43,12 @@ Scope: embedded `EMBEDDED_MARKET_DATA.players` in `index.html`. This is a struct
 ## Tooling
 
 `scripts/audit-player-data.mjs` produces a fresh structural report from the embedded dataset. Run it with Node.js; it does not alter game data.
+
+
+## Follow-up finding: OVR 99 default-value cluster (2026-12-31)
+
+A player-level inspection of all OVR 99 records found a repeated pattern in the four non-PL European leagues: exactly 105 players are recorded as age 24, OVR 99 and POT 105 (La Liga 34, Bundesliga 20, Serie A 26, Ligue 1 25; Premier League 0). This concentration, alongside identical league-level market-value values among many of these records, is a strong sign of a fallback/default or generated-rating artifact rather than 105 independently verified elite players. Some records may genuinely belong in this group, so do not mass-edit them solely from this pattern.
+
+The OVR 99 records also include players across all positions and levels, including reserve/young players and veteran players. This reinforces that OVR 99 is not currently a reliable distinction of world-class ability in these four leagues. The new audit script reports the OVR 99 age distribution and the age-24/OVR-99/POT-105 cluster by league.
+
+Action required before bulk correction: retrieve the 11footy release data and join player_season_totals by player_id and season/team. Compare appearances, starts, minutes, goals, assists and position context. Confirm player age from birth date. Recalculate OVR/POT with one shared scale; retain evidence and avoid changing individual records from the cluster heuristic alone.
