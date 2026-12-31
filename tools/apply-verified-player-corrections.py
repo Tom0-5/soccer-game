@@ -181,6 +181,30 @@ for collection in (data["players"], data.get("excludedPlayers", [])):
             player["nameVerificationStatus"] = "provisional_cross_reference_not_fully_verified"
             name_updates += 1
             name_updates_by_club[key[0]] = name_updates_by_club.get(key[0], 0) + 1
+
+# Repair characters emitted by the old Latin-to-katakana converter.
+# This is a mechanical cleanup only; it does not claim full name verification.
+import unicodedata
+kana_repairs = {"ヸ": "ヴィ", "ヹ": "ヴェ", "ヷ": "ヴァ", "ヺ": "ヴォ"}
+normalization_updates = 0
+for collection in (data["players"], data.get("excludedPlayers", [])):
+    for player in collection:
+        current = player.get("name")
+        if not isinstance(current, str):
+            continue
+        repaired = unicodedata.normalize("NFC", current)
+        repaired = "".join(ch for ch in repaired if unicodedata.category(ch) != "Mn")
+        repaired = "".join(kana_repairs.get(ch, ch) for ch in repaired)
+        if player.get("nameOriginal") == "Christian Nørgaard":
+            repaired = "クリスティアン・ノアゴー"
+            player["nameJaMethod"] = "user-confirmed Japanese name"
+            player["nameVerificationStatus"] = "user_confirmed"
+        elif repaired != current:
+            player["nameJaMethod"] = "repair of corrupted kana/combining-mark transliteration; individual review pending"
+            player["nameVerificationStatus"] = "normalization_repaired_individual_spelling_pending_review"
+            normalization_updates += 1
+        player["name"] = repaired
+print(f"Corrupted Japanese-name character repairs: {normalization_updates}")
 print(f"Sportsnavi Japanese-name corrections: {name_updates}; by club: {name_updates_by_club}")
 
 html = html[:start] + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + html[end:]
