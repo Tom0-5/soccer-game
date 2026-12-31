@@ -160,6 +160,8 @@ efhub_name_dictionary = {
     "Ousmane Diomande": "ウスマヌ ディオマンデ",
     "Ibrahim Mbaye": "イブラヒム エンバイ",
     "Trey Nyoni": "トリー ナイオニ",
+    "Malick Thiaw": "マリック チャウ",
+    "Matt O'Riley": "マット オライリー",
 }
 efhub_name_updates = 0
 
