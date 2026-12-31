@@ -124,28 +124,8 @@ def parse_j_team(league, url):
     return out
 
 def parse_europe_team(league, url):
-    soup = get(url)
-    team = get_team_name(soup)
-    out=[]
-    for table in soup.find_all("table"):
-        rows=table.find_all("tr")
-        if not rows: continue
-        headers=[page_text(c) for c in rows[0].find_all(["th","td"])]
-        if not any("生年月日" in h for h in headers) or not any("国籍" in h for h in headers):
-            continue
-        for row in rows[1:]:
-            cells=row.find_all(["td","th"])
-            if len(cells)<6: continue
-            vals=[page_text(c) for c in cells]
-            pos, shirt, name, dobtxt, _, nationality = vals[:6]
-            a=cells[2].find("a",href=True)
-            if not name or pos not in ("GK","DF","MF","FW"): continue
-            dob,age=age_from_dob(dobtxt)
-            if not dob or age is None or not nationality: continue
-            out.append({"name":name,"birthDate":dob,"age":age,"nationality":nationality,
-                        "pos":pos,"shirtNumber":shirt,"club":team,"league":league,
-                        "source":urljoin(BASE,a["href"]) if a else url})
-    return out
+    # Sportsnavi uses the same GK/DF/MF/FW directory structure for overseas clubs and J.League.
+    return parse_j_team(league, url)
 
 def extract_market(html):
     marker="const EMBEDDED_MARKET_DATA = "
@@ -218,13 +198,22 @@ def main():
             "sportsnaviPosition":src["pos"],"positionSource":"Sportsnavi "+src["source"],
             "positionVerified":True,"sportsnaviClub":src["club"],
             "sportsnaviLeague":src["league"],"sportsnaviName":src["name"],
-            "sportsnaviVerifiedAt":AS_OF.isoformat()
+            "sportsnaviVerifiedAt":AS_OF.isoformat(),"league":src["league"]
         }
         if src.get("shirtNumber"):
             updates["shirtNumber"]=str(src["shirtNumber"])
-        if src["league"].startswith("J"):
-            updates["club"]=p.get("club") if p.get("club") and norm(p.get("club")) not in ("","未確認") else src["club"]
-            updates["league"]=src["league"]
+        # Infer the game's existing canonical club label from several independently matched
+        # players on the same Sportsnavi club. Avoid replacing it with a Japanese display alias.
+        same_team=[g for g in data["players"] if g.get("league")==src["league"] and
+                   norm(g.get("sportsnaviClub"))==norm(src["club"]) and g.get("club")]
+        canonical=defaultdict(int)
+        for g in same_team: canonical[g["club"]]+=1
+        if canonical:
+            best=sorted(canonical.items(), key=lambda kv:(-kv[1],kv[0]))
+            if len(best)==1 or best[0][1]>best[1][1]:
+                updates["club"]=best[0][0]
+        elif p.get("club") and norm(p.get("club")) not in ("","未確認"):
+            updates["club"]=p["club"]
         for k,v in updates.items():
             if p.get(k)!=v:
                 p[k]=v; changed+=1
