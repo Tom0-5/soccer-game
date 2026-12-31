@@ -52,3 +52,10 @@ A player-level inspection of all OVR 99 records found a repeated pattern in the 
 The OVR 99 records also include players across all positions and levels, including reserve/young players and veteran players. This reinforces that OVR 99 is not currently a reliable distinction of world-class ability in these four leagues. The new audit script reports the OVR 99 age distribution and the age-24/OVR-99/POT-105 cluster by league.
 
 Action required before bulk correction: retrieve the 11footy release data and join player_season_totals by player_id and season/team. Compare appearances, starts, minutes, goals, assists and position context. Confirm player age from birth date. Recalculate OVR/POT with one shared scale; retain evidence and avoid changing individual records from the cluster heuristic alone.
+
+
+## Follow-up finding: age 24 concentration across European leagues (2026-12-31)
+
+A full age-frequency count of the embedded European player pool shows an extreme concentration at age 24. Premier League: 326/699 (46.6%); La Liga: 443/725 (61.1%); Bundesliga: 341/599 (56.9%); Serie A: 455/782 (58.2%); Ligue 1: 427/645 (66.2%). This is not limited to the OVR 99 cluster. The 105 players with age 24, OVR 99 and POT 105 also share one identical marketValueEur value within each league: La Liga €22.52M (34), Bundesliga €18.13M (20), Serie A €14.51M (26), Ligue 1 €11.59M (25).
+
+The data loader currently normalizes missing ages with `Number(player.age) || 24`, but this alone does not prove the source of the concentration: the embedded records already contain the value 24. The exact upstream transformation that populated these values has not yet been identified. Treat age 24 as a suspected placeholder/default artifact for bulk-audit purposes, not as proof that every affected player's real age is unknown. Do not mass-change ages or ratings until birth dates or source records can be matched by stable player ID.
