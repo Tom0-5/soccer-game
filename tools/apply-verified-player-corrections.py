@@ -202,6 +202,8 @@ efhub_name_dictionary = {
     "Nicolás Valentini": "ニコラス バレンティニ",
     "Matia Barzic": "マティア バルジッチ",
     "Bernardo Silva": "ベルナルド シウヴァ",
+    "Alejandro Grimaldo": "アレハンドロ グリマルド",
+    "Kylian Mbappé": "キリアン エムバペ",
     "Scott McTominay": "スコット マクトミネイ",
     "Vitinha": "ヴィティーニャ",
     "Nico Paz": "ニコ パス",
