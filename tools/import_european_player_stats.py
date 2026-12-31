@@ -68,7 +68,7 @@ def download_db(base_url: str, asset: str, path: Path) -> None:
                     break
                 output.write(chunk)
         with path.open("rb") as db_file:
-            if db_file.read(16) != b"SQLite format 3\\x00":
+            if db_file.read(16) != b"SQLite format 3\x00":
                 raise RuntimeError(
                     f"{asset}: decompressed payload is not a SQLite database; "
                     "check the release asset and compression format"
