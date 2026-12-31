@@ -152,6 +152,10 @@ efhub_name_dictionary = {
     "Enzo Fernández": "エンソ フェルナンデス",
     "Daichi Kamada": "鎌田 大地",
     "Jeremie Frimpong": "ジェレミー フリンポン",
+    "Alejandro Garnacho": "アレハンドロ ガルナチョ",
+    "Myles Lewis-Skelly": "マイルズ ルイス スケリー",
+    "Alexis Mac Allister": "アレクシス マック アリスター",
+    "Riccardo Calafiori": "リッカルド カラフィオーリ",
 }
 efhub_name_updates = 0
 
