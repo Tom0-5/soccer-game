@@ -178,6 +178,8 @@ efhub_name_dictionary = {
     "Mathias Jensen": "マティアス イェンセン",
     "Jordan Pickford": "ジョーダン ピックフォード",
     "Mikkel Damsgaard": "ミッケル ダムスゴー",
+    "Morgan Gibbs-White": "モーガン ギブス ホワイト",
+    "Anton Stach": "アントン スタフ",
     "Alisson Becker": "アリソン ベッカー",
     "Alysson": "アリソン",
     "Jérémy Jacquet": "ジェレミ ジャケ",
