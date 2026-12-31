@@ -1,0 +1,39 @@
+name: Audit European player ages against 11footy
+
+on:
+  push:
+    branches:
+      - player-data-rebuild-audit
+    paths:
+      - "index.html"
+      - "tools/audit_european_player_ages.py"
+      - ".github/workflows/audit-european-player-ages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: european-player-age-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compare game ages with 11footy birth dates
+        run: python tools/audit_european_player_ages.py
+      - name: Commit audit outputs
+        run: |
+          if [ -n "$(git status --porcelain docs/european-player-age-audit.csv docs/european-player-age-audit.md)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add docs/european-player-age-audit.csv docs/european-player-age-audit.md
+            git commit -m "Add European player age audit results"
+            git push
+          fi
