@@ -82,6 +82,7 @@ for collection in (data["players"], data.get("excludedPlayers", [])):
 # Japanese display names verified from eFHUB Japanese player pages/articles.
 # Exact English original name + current project club prevents same-name collisions.
 efhub_name_dictionary = {
+    "Justin Kluivert": "ジャスティン クライファート",
     "Matthijs de Ligt": "マタイス デ リフト",
     "Pascal Gross": "パスカル グロース",
     "Virgil van Dijk": "フィルジル ファン ダイク",
