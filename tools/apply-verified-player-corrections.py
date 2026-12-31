@@ -172,6 +172,13 @@ efhub_name_dictionary = {
     "Jorrel Hato": "ヨレル ハト",
     "Rayan Aït-Nouri": "ライアン アイト ヌーリ",
     "Zion Suzuki": "鈴木 彩艶",
+    "Alysson": "アリソン",
+    "Jérémy Jacquet": "ジェレミ ジャケ",
+    "Iliman Ndiaye": "イリマン エンディアイ",
+    "Leny Yoro": "レニ ヨロ",
+    "Jarrad Branthwaite": "ジェイラド ブランスウェイト",
+    "Ismaïla Sarr": "イスマイラ サール",
+    "Ferdi Kadioglu": "フェルディ カドゥオール",
 }
 efhub_name_updates = 0
 
