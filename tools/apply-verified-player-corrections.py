@@ -382,6 +382,7 @@ efhub_name_dictionary = {
     "Jonathan Dubasin": "ヨナタン ドゥバシン",
     "Arnaut Danjuma": "アルナウト ダンジュマ",
     "Marcos Llorente": "マルコス ジョレンテ",
+    "Carlos Soler": "カルロス ソレール",
 }
 efhub_name_updates = 0
 
