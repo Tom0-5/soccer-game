@@ -66,3 +66,37 @@ The data loader currently normalizes missing ages with `Number(player.age) || 24
 The published 11footy schema defines `players.birth_date` and states that player identity is joined by global `player_id`. The embedded game records preserve `playerId`, but none of the 3,450 European records contains a birth-date field or an age-source field. Thus the current embedded pool cannot distinguish a verified age from an age fallback. In the current embedded pool, 1,992/3,450 European players (57.7%) are age 24; examples include Bruno Fernandes and Cole Palmer, whose real ages are not 24. This is strong evidence that age was defaulted or incorrectly derived during the import/build step, but it does not establish whether 11footy's `birth_date` itself is missing. The correct next step is to join the source `players` table by `player_id`, calculate age from `birth_date` as of a declared reference date, and preserve a `birthDateSource`/`ageAsOf` field. If the source birth date is NULL, keep age unknown rather than silently assigning 24.
 
 The audit script now reports missing birth-date provenance and the subset of age-24 records without it. This is a structural check on the embedded records; it does not pretend to verify source birth dates before the source file is imported.
+
+## Verified progress checkpoint (2026-12-31)
+
+This section separates repository-verified facts from work that is only prepared but not yet executed. It supersedes any earlier conversational claim that an import or production-data correction is complete unless a committed output file is present.
+
+### Verified from the embedded game data and audit report
+
+- The embedded player pool contains 5,583 records: J1 778, J2 700, J3 655, Premier League 699, La Liga 725, Bundesliga 599, Serie A 782, Ligue 1 645.
+- Detailed position coverage is incomplete. J2 and J3 have broad position labels only; European records lack the `mainPosition`/`subPositions` detail required for reliable fine-grained selection.
+- European OVR distributions are inconsistent across leagues. OVR 99+ counts are La Liga 50, Bundesliga 40, Serie A 47, Ligue 1 39 and Premier League 0. POT above 100 counts are La Liga 147, Bundesliga 115, Serie A 155 and Ligue 1 130.
+- The embedded European pool has a strong age-24 concentration: Premier League 326/699, La Liga 443/725, Bundesliga 341/599, Serie A 455/782, Ligue 1 427/645 (1,992/3,450 overall).
+- The age-24 / OVR-99 / POT-105 cluster contains 105 records: La Liga 34, Bundesliga 20, Serie A 26, Ligue 1 25. Within each league these records share one marketValueEur value. This is an anomaly signal, not proof that each individual record is wrong.
+- The application contains a missing-age fallback `Number(player.age) || 24`. This does not by itself explain the age concentration because the embedded records already contain age 24.
+- The current valuation formula applies age/performance/award factors and the economy multiplier to the base market value; transfer fees then apply an additional multiplier and age adjustment. Displayed game value must not be confused with raw source value.
+
+### Tooling present on the audit branch, not proof of completed data import
+
+- `tools/audit_european_player_ages.py` is an audit-only script intended to join embedded `playerId` values to 11footy `players.csv` birth dates and write CSV/Markdown comparison reports. Its presence does not prove that the download succeeded or that an audit report was generated.
+- `tools/import_european_player_stats.py` is an importer intended to retrieve two seasons of 11footy player season totals for the five European leagues and add `seasonStats`, `statsSource` and `statsVerified` metadata. Its presence does not prove the source files were downloaded, the IDs matched, or any statistics were written to the production branch.
+- The age-audit and stats-import GitHub Actions workflows are present on `player-data-rebuild-audit`. Their presence is not evidence of a successful workflow run.
+
+### Not verified; do not represent as completed
+
+- No committed `docs/european-player-age-audit.csv` or `docs/european-player-age-audit.md` output was found in the inspected audit-branch files. Therefore the previously stated result of 1,580 birth-date matches and 7 corrected ages is not treated as verified here.
+- No committed player-season-statistics import output was found, and no evidence was obtained that the stats importer ran successfully.
+- No production `main`-branch change was made by this checkpoint. The age, OVR, POT, market values and detailed positions in production must be treated as unchanged.
+- The age-audit script's configured release asset URL and the stats importer's release asset names still require a successful real workflow run before they can be treated as validated download paths.
+
+### Safe next steps
+
+1. Run the age audit workflow and inspect its actual logs and generated CSV. Correct any asset URL, schema, or ID-format issue exposed by the run.
+2. Run the season-statistics importer only after validating all five database assets and schema assumptions; record per-league matched and unmatched counts.
+3. Review the resulting source evidence before editing player ages, OVR, POT or market values. Keep raw source facts separate from game balancing values.
+4. Only promote verified, tested changes to `main`; preserve the existing base season reward and unrelated game behavior.
