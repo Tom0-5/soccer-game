@@ -139,6 +139,8 @@ efhub_name_dictionary = {
     "Maxence Lacroix": "マクサンス ラクロワ",
     "Gianluigi Donnarumma": "ジャンルイージ ドンナルンマ",
     "Romeo Lavia": "ロメオ ラヴィア",
+    "Wesley Fofana": "ウェズレイ フォファナ",
+    "Piero Hincapié": "ピエロ インカピエ",
     "Jordan Henderson": "ジョーダン ヘンダーソン",
     "Matz Sels": "マッツ セルス",
     "Youri Tielemans": "ユーリ ティーレマンス",
