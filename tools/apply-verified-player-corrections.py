@@ -406,6 +406,10 @@ efhub_name_dictionary = {
     "Marc Pubill": "マルク プビル",
     "Álvaro Valles": "アルバロ バジェス",
     "Rodrigo Mendoza": "ロドリゴ メンドーサ",
+    "Aimar Oroz": "アイマール オロス",
+    "Víctor García": "ビクトル ガルシア",
+    "Andrei Ratiu": "アンドレイ ラツィウ",
+    "Jozhua Vertrouwd": "ヨジュア フェルトロウト",
 }
 efhub_name_updates = 0
 
