@@ -29,14 +29,14 @@ for item in players:
         "verificationStatus": item.get("verificationStatus"),
     }
 runtime_path.write_text(
-    "/* Generated from player-names.json; player-name fields only. */\\n"
-    "window.PLAYER_NAME_DATA = " + json.dumps(mapping, ensure_ascii=False, separators=(",", ":")) + ";\\n",
+    "/* Generated from player-names.json; player-name fields only. */\n"
+    "window.PLAYER_NAME_DATA = " + json.dumps(mapping, ensure_ascii=False, separators=(",", ":")) + ";\n",
     encoding="utf-8",
 )
 
 html = index_path.read_text(encoding="utf-8")
 script_open = '<script>' + chr(10) + 'const J1_CLUBS'
-script_tag = '<script src="./data/player-names.js"></script>\\n'
+script_tag = '<script src="./data/player-names.js"></script>\n'
 if script_tag not in html:
     if script_open not in html:
         raise SystemExit("Could not find main application script opening")
