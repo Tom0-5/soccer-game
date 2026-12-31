@@ -105,6 +105,14 @@ current_club_updates = {
         "clubVerificationStatus": "current_club_confirmed_hull_city_permanent_transfer_2026",
         "clubSourceUrl": "https://www.ogcnice.com/index.php/en/article/130730/mohamed-ali-cho-joins-hull-city.html",
     },
+    "Thiago Pitarch": {
+        "club": "Racing Santander",
+        "league": "La Liga",
+        "sourceTeamAsOf": "2026-12-31",
+        "clubVerified": True,
+        "clubVerificationStatus": "loaned_to_racing_santander_until_2027-06-30",
+        "clubSourceUrl": "https://www.realracingclub.es/noticias/racing-y-real-madrid-acuerdan-la-cesion-de-thiago-pitarch",
+    },
 }
 current_club_update_count = 0
 # Undo a prior unsupported rating estimate; keep the legacy game estimate clearly marked pending review.
