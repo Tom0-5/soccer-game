@@ -125,6 +125,8 @@ efhub_name_dictionary = {
     "Ciro Immobile": "チーロ インモービレ",
     "Lucas Digne": "リュカ ディニュ",
     "Adam Wharton": "アダム ウォートン",
+    "Danny Welbeck": "ダニー ウェルベック",
+    "Jordan Henderson": "ジョーダン ヘンダーソン",
 }
 efhub_name_updates = 0
 
