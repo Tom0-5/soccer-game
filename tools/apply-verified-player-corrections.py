@@ -231,6 +231,8 @@ efhub_name_dictionary = {
     "Hugo Álvarez": "ウーゴ アルバレス",
     "Omar El Hilali": "オマル エル ヒラリ",
     "Dani Olmo": "ダニ オルモ",
+    "César Azpilicueta": "セサル アスピリクエタ",
+    "David Soria": "ダビド ソリア",
     "Ferland Mendy": "フェルラン メンディ",
     "Jules Koundé": "ジュール クンデ",
     "João Cancelo": "ジョアン カンセロ",
