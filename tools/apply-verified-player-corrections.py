@@ -132,6 +132,7 @@ efhub_name_dictionary = {
     "Lucas Digne": "リュカ ディニュ",
     "Adam Wharton": "アダム ウォートン",
     "Danny Welbeck": "ダニー ウェルベック",
+    "James Garner": "ジェームズ ガーナー",
     "Jordan Henderson": "ジョーダン ヘンダーソン",
     "Matz Sels": "マッツ セルス",
     "Youri Tielemans": "ユーリ ティーレマンス",
