@@ -1,0 +1,38 @@
+name: Import European player season statistics
+
+on:
+  push:
+    branches:
+      - player-data-rebuild-audit
+    paths:
+      - "tools/import_european_player_stats.py"
+      - ".github/workflows/import-european-player-stats.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: european-player-season-stats
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download and import 11footy league season totals
+        run: python tools/import_european_player_stats.py
+      - name: Commit source-backed player statistics
+        run: |
+          if [ -n "$(git status --porcelain index.html)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add index.html
+            git commit -m "Import source-backed European player season stats"
+            git push
+          fi
