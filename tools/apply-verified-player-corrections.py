@@ -170,18 +170,40 @@ if unmatched_roster:
     print("Unmatched Sportsnavi roster entries:", json.dumps(unmatched_roster, ensure_ascii=False))
 
 
-# Sportsnavi-verified Arsenal players with recorded 2026-27 appearances.
-# Players are included here only where Sportsnavi's current-season stats/profile show appearances.
+
+# Full Arsenal squad identity audit against Sportsnavi's 2026-27 roster.
+# Only correct fields directly visible on the roster/profile. Do not infer ratings or market values.
 arsenal_roster = [
+    ("David Raya","ダビド・ラヤ","GK","1995-09-15","スペイン","1"),
+    ("Kepa Arrizabalaga","ケパ・アリサバラガ","GK","1994-10-03","スペイン","13"),
+    ("Illan Meslier","イラン・メリエ","GK","2000-03-02","フランス","30"),
+    ("William Saliba","ウィリアン・サリバ","DF","2001-03-24","フランス","2"),
+    ("Cristhian Mosquera","クリスティアン・モスケラ","DF","2004-06-27","スペイン","3"),
+    ("Ben White","ベン・ホワイト","DF","1997-10-08","イングランド","4"),
+    ("Piero Hincapié","ピエロ・インカピエ","DF","2002-01-09","エクアドル","5"),
+    ("Gabriel Magalhães","ガブリエウ・マガリャンイス","DF","1997-12-19","ブラジル","6"),
+    ("Jurriën Timber","ユリエン・ティンバー","DF","2001-06-17","オランダ","12"),
+    ("Ezri Konsa","エズリ・コンサ","DF","1997-10-23","イングランド","15"),
+    ("Riccardo Calafiori","リッカルド・カラフィオーリ","DF","2002-05-19","イタリア","33"),
+    ("Marli Salmon","マーリー・サーモン","DF","2009-08-29","イングランド","89"),
     ("Martin Ødegaard","マルティン・エデゴール","MF","1998-12-17","ノルウェー","8"),
     ("Mikel Merino","ミケル・メリーノ","MF","1996-06-22","スペイン","23"),
-    ("Gabriel Magalhães","ガブリエル・マガリャンイス","DF","1997-12-19","ブラジル","6"),
-    ("Declan Rice","デクラン・ライス","MF","1999-01-14","イングランド","41"),
     ("Kai Havertz","カイ・ハベルツ","MF","1999-06-11","ドイツ","29"),
-    ("Bukayo Saka","ブカヨ・サカ","FW","2001-09-05","イングランド","7"),
-    ("Christos Tzolis","クリストス・ツォリス","FW","2002-01-30","ギリシャ","17"),
+    ("Martín Zubimendi","マルティン・スビメンディ","MF","1999-02-02","スペイン","36"),
     ("Bruno Guimarães","ブルーノ・ギマランイス","MF","1997-11-16","ブラジル","39"),
+    ("Declan Rice","デクラン・ライス","MF","1999-01-14","イングランド","41"),
+    ("Andre Annous","アンドレ・ハリマン・アヌース","MF","2007-12-27","イングランド","43"),
+    ("Ife Ibrahim","イフェ・イブラヒム","MF","2008-01-20","イングランド","44"),
+    ("Louie Copley","ルイ・コプリー","MF","2006-10-20","イングランド","47"),
+    ("Myles Lewis-Skelly","マイルズ・ルイス＝スケリー","MF","2006-09-26","イングランド","49"),
+    ("Max Dowman","マックス・ダウマン","MF","2009-12-31","イングランド","56"),
+    ("Maalik Hashi","マーリク・ハシ","MF","2008-09-03","イングランド","74"),
+    ("Bukayo Saka","ブカヨ・サカ","FW","2001-09-05","イングランド","7"),
+    ("Eberechi Eze","エベレチ・エゼ","FW","1998-06-29","イングランド","10"),
     ("Viktor Gyökeres","ビクトル・ギェケレシュ","FW","1998-06-04","スウェーデン","14"),
+    ("Christos Tzolis","クリストス・ツォリス","FW","2002-01-30","ギリシャ","17"),
+    ("Noni Madueke","ノニ・マドゥエケ","FW","2002-03-10","イングランド","20"),
+    ("Ceadach O’Neill","シーダッチ・オニール","FW","2008-04-10","北アイルランド","53"),
 ]
 updated_arsenal = []
 unmatched_arsenal = []
@@ -200,22 +222,34 @@ for original, display_name, position, dob, nationality, shirt in arsenal_roster:
     age = 2026 - year - (1 if (12, 31) < (month, day) else 0)
     player.update({
         "name": display_name,
-        "nameJaMethod": "Sportsnavi roster verified",
+        "nameJaMethod": "Sportsnavi 2026-27 roster",
         "pos": position,
         "age": age,
         "birthDate": dob,
         "ageAsOf": verified_at,
-        "ageSource": "Sportsnavi Arsenal player profile; date of birth",
+        "ageSource": "Sportsnavi Arsenal 2026-27 roster; date of birth",
         "ageVerified": True,
         "nationality": nationality,
         "shirtNumber": shirt,
-        "positionSource": "Sportsnavi Arsenal player roster; registered position",
+        "positionSource": "Sportsnavi Arsenal 2026-27 roster; registered position",
         "positionVerified": True,
         "sourceTeamAsOf": verified_at,
-        "source": "Sportsnavi Arsenal roster and 2026-27 appearance records, verified 2026-12-31",
+        "source": "Sportsnavi Arsenal 2026-27 roster, checked 2026-12-31",
         "sportsnaviRosterSourceUrl": "https://soccer.yahoo.co.jp/ws/category/eng/teams/4007/players?gk=52",
     })
     updated_arsenal.append(original)
+
+# Sportsnavi's individual profile records Jack Porter at 0 appearances (0 matches / 0 minutes).
+# Apply the user's appearance-only inclusion rule; do not keep a zero-appearance roster-only player.
+jack_porter = [
+    p for p in data["players"]
+    if p.get("league") == "Premier League"
+    and p.get("club") == "Arsenal"
+    and p.get("nameOriginal") == "Jack Porter"
+]
+if len(jack_porter) == 1:
+    data["players"].remove(jack_porter[0])
+    print("Removed Arsenal Jack Porter: Sportsnavi profile shows 0 appearances and 0 minutes.")
 
 html = path.read_text(encoding="utf-8")
 start = html.index(marker) + len(marker)
@@ -238,9 +272,9 @@ for i in range(start, len(html)):
                 end = i + 1
                 break
 if end is None:
-    raise SystemExit("Could not locate market JSON after Arsenal corrections")
+    raise SystemExit("Could not locate market JSON after full Arsenal audit")
 html = html[:start] + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + html[end:]
 path.write_text(html, encoding="utf-8")
-print(f"Sportsnavi Arsenal appearance-backed corrections: {len(updated_arsenal)} updated; {len(unmatched_arsenal)} not matched.")
+print(f"Sportsnavi Arsenal full-roster identity corrections: {len(updated_arsenal)} updated; {len(unmatched_arsenal)} not matched.")
 if unmatched_arsenal:
-    print("Unmatched Arsenal entries:", json.dumps(unmatched_arsenal, ensure_ascii=False))
+    print("Unmatched Arsenal roster entries:", json.dumps(unmatched_arsenal, ensure_ascii=False))
