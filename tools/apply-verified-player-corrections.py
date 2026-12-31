@@ -194,6 +194,7 @@ efhub_name_dictionary = {
     "Borja Iglesias": "ボルハ イグレシアス",
     "Sergio Canales": "セルヒオ カナレス",
     "Guido Rodríguez": "ギド ロドリゲス",
+    "Javi Guerra": "ハビ ゲラ",
     "Scott McTominay": "スコット マクトミネイ",
     "Vitinha": "ヴィティーニャ",
     "Nico Paz": "ニコ パス",
