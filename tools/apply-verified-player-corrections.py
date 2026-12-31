@@ -98,6 +98,9 @@ efhub_name_dictionary = {
     "Aleix García": "アレイクス ガルシア",
     "Nicolò Fagioli": "ニコロ ファジョーリ",
     "Pierre-Emile Højbjerg": "ピエール ホイビュア",
+    "Raphinha": "ハフィーニャ",
+    "Nico Williams": "ニコ ウィリアムス",
+    "Pablo Barrios": "パブロ バルリオス",
     "Adam Wharton": "アダム ウォートン",
 }
 efhub_name_updates = 0
