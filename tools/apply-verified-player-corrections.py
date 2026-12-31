@@ -183,6 +183,8 @@ efhub_name_dictionary = {
     "Julio Soler": "フリオ ソレル",
     "Tom Cairney": "トム ケアニー",
     "Habib Diarra": "アビブ ディアラ",
+    "Junior Kroupi": "エリ ジュニオール クルピ",
+    "Habib Diarra": "アビブ ディアラ",
     "Rodrigo Muniz": "ホドリゴ ムニス",
     "Tarik Muharemovic": "タリク ムハレモヴィッチ",
     "Aymeric Laporte": "エメリク ラポルト",
