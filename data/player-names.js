@@ -10340,7 +10340,7 @@ window.PLAYER_NAME_DATA = {
     "originalName": null,
     "sportsnaviName": "汰木 康也",
     "daznName": null,
-    "nameSource": "柏レイソル公式サイト（2026/27選手プロフィール）",
+    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
     "verificationStatus": "verified"
   },
   "J1::柏レイソル::17::手塚 康平": {
@@ -10644,7 +10644,7 @@ window.PLAYER_NAME_DATA = {
     "originalName": null,
     "sportsnaviName": "細谷 真大",
     "daznName": null,
-    "nameSource": "柏レイソル公式サイト（2026/27選手プロフィール）",
+    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
     "verificationStatus": "verified"
   },
   "J1::名古屋グランパス::::井内 庸介": {
