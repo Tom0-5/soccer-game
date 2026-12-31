@@ -392,6 +392,11 @@ efhub_name_dictionary = {
     "Renato Veiga": "レナト ヴェイガ",
     "Cédric Bakambu": "セドリク バカンブ",
     "Marc Casadó": "マルク カサド",
+    "Arnau Martínez": "アルナウ マルティネス",
+    "Emil Audero": "エミル アウデーロ",
+    "Giuliano Simeone": "ジュリアーノ シメオネ",
+    "Bryan Zaragoza": "ブライアン サラゴサ",
+    "Youssouf Fofana": "ユスフ フォファナ",
 }
 efhub_name_updates = 0
 
