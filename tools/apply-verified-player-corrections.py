@@ -410,6 +410,9 @@ efhub_name_dictionary = {
     "Víctor García": "ビクトル ガルシア",
     "Andrei Ratiu": "アンドレイ ラツィウ",
     "Jozhua Vertrouwd": "ヨジュア フェルトロウト",
+    "Mauro Arambarri": "マウロ アランバリ",
+    "Martín Satriano": "マルティン サトリアーノ",
+    "Enes Ünal": "エネス ウナル",
 }
 efhub_name_updates = 0
 
