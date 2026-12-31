@@ -1,4 +1,4 @@
-name: Sync player identity data from Sportsnavi
+name: Sync verified player names from Sportsnavi
 on:
   workflow_dispatch:
   push:
@@ -21,12 +21,14 @@ jobs:
           python-version: '3.12'
       - name: Install parser
         run: pip install requests beautifulsoup4
-      - name: Collect Sportsnavi rosters and update verified unique matches
+      - name: Collect and immediately persist verified player names
         run: python tools/sync-sportsnavi-player-data.py
-      - name: Commit verified player fields
+      - name: Commit verified name data only
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html docs/sportsnavi-player-sync-report.json
-          git commit -m "Sync verified player identity data from Sportsnavi" || exit 0
+          git add data/player-names.json data/player-names.js docs/sportsnavi-player-name-sync-report.json
+          git diff --cached --stat
+          git commit -m "Sync verified player names from Sportsnavi" || exit 0
+          git pull --rebase origin main
           git push
