@@ -72,7 +72,15 @@ def clean_display_name(value):
     return value
 
 def preferred_display_name(sportsnavi_name, existing_name):
+    # Sportsnavi's published Japanese display name is preferred. Never manufacture
+    # kana from Latin text; if the source is corrupted, retain only a clean existing label.
     return clean_display_name(sportsnavi_name) or clean_display_name(existing_name)
+
+def looks_mojibake(value):
+    value = str(value or "")
+    return ("\\ufffd" in value or
+            bool(re.search(r"[ÃÂãâï¿½]", value)) or
+            any(unicodedata.category(ch) in ("Cc", "Cs", "Co") for ch in value))
 
 def team_links(soup, league):
     links = {}
@@ -190,8 +198,10 @@ def main():
         source_index[(r["league"],norm(r["name"]))].append(r)
     game_index=defaultdict(list)
     for p in data["players"]:
+        if looks_mojibake(p.get("name")):
+            mojibake_existing += 1
         game_index[(p.get("league"),norm(p.get("name")))].append(p)
-    matched=0; ambiguous=0; unmatched=0; changed=0
+    matched=0; ambiguous=0; unmatched=0; changed=0; mojibake_existing=0; rejected_source_names=0
     for key, srcs in source_index.items():
         unique_src={(x["birthDate"],x["club"],x["pos"],x["nationality"]):x for x in srcs}
         targets=game_index.get(key,[])
@@ -201,10 +211,15 @@ def main():
         src=list(unique_src.values())[0]; p=targets[0]
         matched+=1
         display_name = preferred_display_name(src["name"], p.get("name"))
+        if not clean_display_name(src["name"]):
+            rejected_source_names += 1
         updates={
             "name":display_name or p.get("name"),
-            "nameJaMethod":"Sportsnavi (DAZN cross-check pending)",
+            "nameJaMethod":"Sportsnavi official display (DAZN cross-check pending)",
             "nameSource":"Sportsnavi "+src["source"],
+            "nameOriginal":p.get("nameOriginal") or p.get("nameEn") or p.get("name"),
+            "nameVerified":bool(display_name and not looks_mojibake(display_name)),
+            "nameReviewStatus":"Sportsnavi verified; DAZN cross-check pending",
             "age":src["age"],"birthDate":src["birthDate"],"ageAsOf":AS_OF.isoformat(),
             "ageSource":"Sportsnavi "+src["source"],"ageVerified":True,
             "nationality":src["nationality"],"pos":src["pos"],
@@ -239,6 +254,8 @@ def main():
         "asOf":AS_OF.isoformat(),"source":"Sportsnavi","teamsByLeague":team_counts,
         "sportsnaviRosterRows":len(all_rows),"uniqueMatchedPlayers":matched,
         "ambiguousMatches":ambiguous,"changedFields":changed,
+        "existingMojibakeNames":mojibake_existing,"rejectedSourceNames":rejected_source_names,
+        "namePolicy":"Sportsnavi Japanese display name first; DAZN cross-check pending; no automatic transliteration",
         "errors":errors
     }
     Path("docs").mkdir(exist_ok=True)
