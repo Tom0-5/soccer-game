@@ -185,6 +185,7 @@ efhub_name_dictionary = {
     "Habib Diarra": "アビブ ディアラ",
     "Junior Kroupi": "エリ ジュニオール クルピ",
     "Josh King": "ジョシュ キング",
+    "Caoimhín Kelleher": "クイーヴィン ケレハー",
     "Habib Diarra": "アビブ ディアラ",
     "Rodrigo Muniz": "ホドリゴ ムニス",
     "Tarik Muharemovic": "タリク ムハレモヴィッチ",
