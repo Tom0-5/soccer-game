@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Connect the standalone player-name registry to the game without changing other player fields."""
+"""Connect the standalone player-name registry to the game without changing other player fields. Name-only integration."""
 import json
 from pathlib import Path
 
