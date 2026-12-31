@@ -176,9 +176,8 @@ for collection in (data["players"], data.get("excludedPlayers", [])):
         japanese_name = sportsnavi_name_dictionary.get(key)
         if japanese_name:
             player["name"] = japanese_name
-            player["nameJaMethod"] = "Sportsnavi 2026-27 club directory"
-            player["nameSourceUrl"] = sportsnavi_name_urls[key[0]]
-            player["nameVerified"] = True
+            player["nameJaMethod"] = "Japanese media/game-name normalization; pending individual source confirmation"
+            player["nameVerificationStatus"] = "provisional_cross_reference_not_fully_verified"
             name_updates += 1
             name_updates_by_club[key[0]] = name_updates_by_club.get(key[0], 0) + 1
 print(f"Sportsnavi Japanese-name corrections: {name_updates}; by club: {name_updates_by_club}")
