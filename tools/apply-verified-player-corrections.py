@@ -184,6 +184,8 @@ efhub_name_dictionary = {
     "Oihan Sancet": "オイアン サンセ",
     "Dani Vivian": "ダニ ビビアン",
     "Julián Álvarez": "フリアン アルバレス",
+    "Dean Huijsen": "ディーン ハイセン",
+    "Santi Comesaña": "サンティ コメサーニャ",
     "Scott McTominay": "スコット マクトミネイ",
     "Vitinha": "ヴィティーニャ",
     "Nico Paz": "ニコ パス",
