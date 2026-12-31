@@ -62,6 +62,18 @@ def age_from_dob(s):
 def page_text(el):
     return re.sub(r"\s+", " ", el.get_text(" ", strip=True))
 
+def clean_display_name(value):
+    value = unicodedata.normalize("NFKC", str(value or "")).strip()
+    value = re.sub(r"\s+", " ", value)
+    if not value or any(unicodedata.category(ch) in ("Cc", "Cs", "Co") or ch == "\ufffd" for ch in value):
+        return None
+    if re.search(r"[ÃÂãâï¿½]", value) or len(value) > 80:
+        return None
+    return value
+
+def preferred_display_name(sportsnavi_name, existing_name):
+    return clean_display_name(sportsnavi_name) or clean_display_name(existing_name)
+
 def team_links(soup, league):
     links = {}
     if league.startswith("J"):
@@ -188,7 +200,11 @@ def main():
             continue
         src=list(unique_src.values())[0]; p=targets[0]
         matched+=1
+        display_name = preferred_display_name(src["name"], p.get("name"))
         updates={
+            "name":display_name or p.get("name"),
+            "nameJaMethod":"Sportsnavi (DAZN cross-check pending)",
+            "nameSource":"Sportsnavi "+src["source"],
             "age":src["age"],"birthDate":src["birthDate"],"ageAsOf":AS_OF.isoformat(),
             "ageSource":"Sportsnavi "+src["source"],"ageVerified":True,
             "nationality":src["nationality"],"pos":src["pos"],
