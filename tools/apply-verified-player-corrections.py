@@ -74,36 +74,38 @@ print("Corrected Bruno Fernandes: age=32, DOB=1994-09-08, nationality=Portugal, 
 print("Added market player-name layout rule.")
 print(f"Player records: {len(data['players'])}")
 
+
 # Sportsnavi-verified Manchester City roster corrections (2026-12-31).
-# This block changes only roster-backed name, age, nationality, shirt and position fields.
+# Keep this list restricted to names actually shown on the Sportsnavi roster page.
 roster = [
-    ("Mateo Kovacic","マテオ・コバチッチ","MF","1994-05-06","クロアチア","8"),
-    ("Rúben Dias","ルベン・ディアス","DF","1997-05-14","ポルトガル","3"),
-    ("Phil Foden","フィル・フォーデン","MF","2000-05-28","イングランド","47"),
-    ("Erling Haaland","アーリング・ハーランド","FW","2000-07-21","ノルウェー","9"),
-    ("Marc Guéhi","マーク・グエイ","DF","2000-07-13","イングランド","6"),
-    ("Rayan Cherki","ラヤン・シェルキ","MF","2003-08-17","フランス","10"),
-    ("Jérémy Doku","ジェレミ・ドク","FW","2002-05-27","ベルギー","11"),
-    ("Gerónimo Rulli","ヘロニモ・ルジ","GK","1992-05-20","アルゼンチン","28"),
-    ("Matheus Nunes","マテウス・ヌネス","MF","1998-08-27","ポルトガル","27"),
     ("Gianluigi Donnarumma","ジャンルイジ・ドンナルンマ","GK","1999-02-25","イタリア","1"),
-    ("Joško Gvardiol","ヨシュコ・グバルディオル","DF","2002-01-23","クロアチア","24"),
     ("Marcus Bettinelli","マーカス・ベッティネッリ","GK","1992-05-24","イングランド","13"),
-    ("Rico Lewis","リコ・ルイス","DF","2004-11-21","イングランド","82"),
-    ("Enzo Fernández","エンソ・フェルナンデス","MF","2001-01-17","アルゼンチン","17"),
-    ("Elliot Anderson","エリオット・アンダーソン","MF","2002-11-06","イングランド","5"),
+    ("Gerónimo Rulli","ヘロニモ・ルジ","GK","1992-05-20","アルゼンチン","28"),
+    ("Rúben Dias","ルベン・ディアス","DF","1997-05-14","ポルトガル","3"),
+    ("Marc Guéhi","マーク・グエイ","DF","2000-07-13","イングランド","6"),
+    ("Rayan Aït-Nouri","ラヤン・アイト ヌーリ","DF","2001-06-06","アルジェリア","21"),
+    ("Vitor Reis","ビトール・レイス","DF","2006-01-12","ブラジル","22"),
+    ("Joško Gvardiol","ヨシュコ・グバルディオル","DF","2002-01-23","クロアチア","24"),
     ("Abdukodir Khusanov","アブドゥコディル・フサノフ","DF","2004-02-29","ウズベキスタン","45"),
+    ("Kaden Braithwaite","カデン・ブレイスウェイト","DF","2008-02-08","イングランド","61"),
+    ("Rico Lewis","リコ・ルイス","DF","2004-11-21","イングランド","82"),
+    ("Josh Wilson-Esbrand","ジョシュ・ウィルソンエスブランド","DF","2002-12-26","イングランド","97"),
+    ("Elliot Anderson","エリオット・アンダーソン","MF","2002-11-06","イングランド","5"),
+    ("Mateo Kovacic","マテオ・コバチッチ","MF","1994-05-06","クロアチア","8"),
+    ("Rayan Cherki","ラヤン・シェルキ","MF","2003-08-17","フランス","10"),
+    ("Enzo Fernández","エンソ・フェルナンデス","MF","2001-01-17","アルゼンチン","17"),
+    ("Matheus Nunes","マテウス・ヌネス","MF","1998-08-27","ポルトガル","27"),
     ("Ayyoub Bouaddi","アユブ・ブアディ","MF","2007-10-02","モロッコ","32"),
     ("Nico O'Reilly","ニコ・オライリー","MF","2005-03-21","イングランド","33"),
-    ("Rayan Aït-Nouri","ラヤン・アイト ヌーリ","DF","2001-06-06","アルジェリア","21"),
-    ("Iliman Ndiaye","イリマン・ヌディアエ","FW","2000-03-06","セネガル","7"),
-    ("Kaden Braithwaite","カデン・ブレイスウェイト","DF","2008-02-08","イングランド","61"),
-    ("Josh Wilson-Esbrand","ジョシュ・ウィルソンエスブランド","DF","2002-12-26","イングランド","85"),
-    ("Allan Elias","アラン・エリアス","FW","2004-04-19","ブラジル","37"),
-    ("Antoine Semenyo","アントワヌ・セメンヨ","FW","2000-01-07","ガーナ","42"),
+    ("Phil Foden","フィル・フォーデン","MF","2000-05-28","イングランド","47"),
     ("Ryan McAidoo","ライアン・マカイドゥー","MF","2008-06-24","イングランド","56"),
-    ("Floyd Samba","フロイド・サンバ","MF","2009-01-15","イングランド","75"),
+    ("Floyd Samba","フロイド・サンバ","MF","2009-01-15","ドイツ","75"),
     ("Dexter Oliver","デクスター・オリバー","MF","2008-12-02","イングランド","76"),
+    ("Iliman Ndiaye","イリマン・ヌディアエ","FW","2000-03-06","セネガル","7"),
+    ("Erling Haaland","アーリング・ハーランド","FW","2000-07-21","ノルウェー","9"),
+    ("Jérémy Doku","ジェレミ・ドク","FW","2002-05-27","ベルギー","11"),
+    ("Allan","アラン","FW","2004-04-19","ブラジル","37"),
+    ("Antoine Semenyo","アントワヌ・セメンヨ","FW","2000-01-07","ガーナ","42"),
 ]
 verified_at = "2026-12-31"
 source_url = "https://soccer.yahoo.co.jp/ws/category/eng/teams/4222/players?gk=52"
@@ -141,7 +143,6 @@ for original, display_name, position, dob, nationality, shirt in roster:
     })
     updated_roster.append(original)
 
-# Re-embed the modified player records without touching game logic or ratings/value fields.
 html = path.read_text(encoding="utf-8")
 start = html.index(marker) + len(marker)
 depth = 0
