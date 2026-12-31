@@ -228,6 +228,7 @@ efhub_name_dictionary = {
     "Alex Berenguer": "アレックス ベレンゲル",
     "Iñigo Lekue": "イニゴ レクエ",
     "Jorge de Frutos": "ホルヘ デ フルトス",
+    "Hugo Álvarez": "ウーゴ アルバレス",
     "Scott McTominay": "スコット マクトミネイ",
     "Vitinha": "ヴィティーニャ",
     "Nico Paz": "ニコ パス",
