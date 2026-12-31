@@ -233,6 +233,7 @@ efhub_name_dictionary = {
     "Dani Olmo": "ダニ オルモ",
     "César Azpilicueta": "セサル アスピリクエタ",
     "David Soria": "ダビド ソリア",
+    "José Gayà": "ホセ ガヤ",
     "Ferland Mendy": "フェルラン メンディ",
     "Jules Koundé": "ジュール クンデ",
     "João Cancelo": "ジョアン カンセロ",
