@@ -384,6 +384,9 @@ efhub_name_dictionary = {
     "Marcos Llorente": "マルコス ジョレンテ",
     "Carlos Soler": "カルロス ソレール",
     "Denzel Dumfries": "デンゼル ドゥンフリース",
+    "Troy Parrott": "トロイ パロット",
+    "Antony": "アントニ",
+    "Vinícius Júnior": "ヴィニシウス ジュニオール",
 }
 efhub_name_updates = 0
 
