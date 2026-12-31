@@ -29,6 +29,56 @@ if end is None:
 
 data = json.loads(html[start:end])
 
+# Re-audit the two clubs against Sportsnavi's live 2026-27 squad directories.
+# Squad fields below are roster facts only; they do NOT assert match appearances.
+sportsnavi_name_fixes = {
+    ("Arsenal", "Gabriel Magalhães"): "ガブリエル・マガリャンイス",
+    ("Arsenal", "Illan Meslier"): "イーラン・メシレ",
+    ("Arsenal", "Noni Madueke"): "チュクノンソー・マドゥエケ",
+}
+sportsnavi_nationality_fixes = {
+    ("Manchester City", "Floyd Samba"): "イングランド",
+}
+sportsnavi_club_urls = {
+    "Arsenal": "https://soccer.yahoo.co.jp/ws/category/eng/teams/4007/players?gk=52",
+    "Manchester City": "https://soccer.yahoo.co.jp/ws/category/eng/teams/4222/players?gk=52",
+}
+audited_counts = {"Arsenal": 0, "Manchester City": 0}
+for player in data["players"]:
+    club = player.get("club")
+    if club not in sportsnavi_club_urls:
+        continue
+    original = player.get("nameOriginal")
+    if not original:
+        raise SystemExit(f"Missing original name in {club} player record: {player.get('name')}")
+    player["name"] = sportsnavi_name_fixes.get((club, original), player.get("name"))
+    if (club, original) in sportsnavi_nationality_fixes:
+        player["nationality"] = sportsnavi_nationality_fixes[(club, original)]
+    dob = player.get("birthDate")
+    if dob:
+        year, month, day = map(int, dob.split("-"))
+        player["age"] = 2026 - year - (1 if (12, 31) < (month, day) else 0)
+        player["ageAsOf"] = "2026-12-31"
+        player["ageSource"] = "Sportsnavi current club roster; date of birth; age calculated as of 2026-12-31"
+        player["ageVerified"] = True
+    player["nameJaMethod"] = "Sportsnavi current 2026-27 squad directory"
+    player["sourceTeamAsOf"] = "2026-12-31"
+    player["source"] = "Sportsnavi current 2026-27 squad directory; checked 2026-12-31"
+    player["sportsnaviRosterSourceUrl"] = sportsnavi_club_urls[club]
+    player["positionSource"] = "Sportsnavi current squad directory; registered position"
+    player["positionVerified"] = True
+    player["nationalitySource"] = "Sportsnavi current squad directory"
+    player["shirtNumberSource"] = "Sportsnavi current squad directory"
+    # Retain legacy 11footy stats but stop falsely labelling them as verified.
+    if player.get("statsSource", "").startswith("11footy"):
+        player["statsVerified"] = False
+        player["statsVerificationStatus"] = "not_verified_against_sportsnavi"
+        player["statsSourceStatus"] = "legacy_snapshot_not_currently_verified"
+    audited_counts[club] += 1
+
+if audited_counts != {"Arsenal": 30, "Manchester City": 26}:
+    raise SystemExit(f"Unexpected roster audit counts: {audited_counts}")
+
 html = html[:start] + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + html[end:]
 
 css_anchor = "  th.market-sortable { cursor: pointer; user-select: none; white-space: nowrap; }"
