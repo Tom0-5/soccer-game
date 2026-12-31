@@ -206,6 +206,8 @@ efhub_name_dictionary = {
     "Noni Madueke": "ノニ マデュエケ",
     "Dominic Calvert-Lewin": "ドミニク カルヴァート ルイン",
     "Callum Wilson": "カラム ウィルソン",
+    "Chris Wood": "クリス ウッド",
+    "Pedro Porro": "ペドロ ポロ",
 }
 efhub_name_updates = 0
 
