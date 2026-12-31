@@ -10308,7 +10308,7 @@ window.PLAYER_NAME_DATA = {
     "originalName": null,
     "sportsnaviName": "猿田 遥己",
     "daznName": null,
-    "nameSource": "柏レイソル公式サイト（2026/27選手プロフィール）",
+    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
     "verificationStatus": "verified"
   },
   "J1::柏レイソル::11::渡井 理己": {
@@ -10444,7 +10444,7 @@ window.PLAYER_NAME_DATA = {
     "originalName": null,
     "sportsnaviName": "戸嶋 祥郎",
     "daznName": null,
-    "nameSource": "柏レイソル公式サイト（2026/27選手プロフィール）",
+    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
     "verificationStatus": "verified"
   },
   "J1::柏レイソル::29::永井 堅梧": {
@@ -10468,7 +10468,7 @@ window.PLAYER_NAME_DATA = {
     "originalName": null,
     "sportsnaviName": "古谷 柊介",
     "daznName": null,
-    "nameSource": "柏レイソル公式サイト（2026/27選手プロフィール）",
+    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
     "verificationStatus": "verified"
   },
   "J1::柏レイソル::32::山之内 佑成": {
@@ -10484,7 +10484,7 @@ window.PLAYER_NAME_DATA = {
     "originalName": null,
     "sportsnaviName": "岩永 創太",
     "daznName": null,
-    "nameSource": "柏レイソル公式サイト（2026/27選手プロフィール）",
+    "nameSource": "Sportsnavi Jリーグ選手名鑑（個別プロフィール）",
     "verificationStatus": "verified"
   },
   "J1::柏レイソル::36::古澤 ナベル慈宇": {
