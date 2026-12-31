@@ -137,6 +137,8 @@ efhub_name_dictionary = {
     "Ronald Araújo": "ロナルド アラウホ",
     "Micky van de Ven": "ミッキー ファン デ フェン",
     "Maxence Lacroix": "マクサンス ラクロワ",
+    "Gianluigi Donnarumma": "ジャンルイージ ドンナルンマ",
+    "Romeo Lavia": "ロメオ ラヴィア",
     "Jordan Henderson": "ジョーダン ヘンダーソン",
     "Matz Sels": "マッツ セルス",
     "Youri Tielemans": "ユーリ ティーレマンス",
