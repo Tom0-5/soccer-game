@@ -227,6 +227,7 @@ efhub_name_dictionary = {
     "Gorka Guruzeta": "ゴルカ グルセタ",
     "Alex Berenguer": "アレックス ベレンゲル",
     "Iñigo Lekue": "イニゴ レクエ",
+    "Jorge de Frutos": "ホルヘ デ フルトス",
     "Scott McTominay": "スコット マクトミネイ",
     "Vitinha": "ヴィティーニャ",
     "Nico Paz": "ニコ パス",
