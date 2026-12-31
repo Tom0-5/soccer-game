@@ -29,6 +29,102 @@ if end is None:
 
 data = json.loads(html[start:end])
 
+# Sportsnavi current first-team roster facts, transcribed from the club player
+# directories checked on 2026-12-31. These fields do not imply appearances.
+sportsnavi_roster_profiles = {
+    ("Arsenal", "David Raya"): ("ダビド・ラヤ", "GK", "1995-09-15", "スペイン", "1"),
+    ("Arsenal", "Kepa Arrizabalaga"): ("ケパ・アリサバラガ", "GK", "1994-10-03", "スペイン", "13"),
+    ("Arsenal", "Illan Meslier"): ("イーラン・メシレ", "GK", "2000-03-02", "フランス", "30"),
+    ("Arsenal", "William Saliba"): ("ウィリアン・サリバ", "DF", "2001-03-24", "フランス", "2"),
+    ("Arsenal", "Cristhian Mosquera"): ("クリスティアン・モスケラ", "DF", "2004-06-27", "スペイン", "3"),
+    ("Arsenal", "Ben White"): ("ベン・ホワイト", "DF", "1997-10-08", "イングランド", "4"),
+    ("Arsenal", "Piero Hincapié"): ("ピエロ・インカピエ", "DF", "2002-01-09", "エクアドル", "5"),
+    ("Arsenal", "Gabriel Magalhães"): ("ガブリエル・マガリャンイス", "DF", "1997-12-19", "ブラジル", "6"),
+    ("Arsenal", "Jurriën Timber"): ("ユリエン・ティンバー", "DF", "2001-06-17", "オランダ", "12"),
+    ("Arsenal", "Ezri Konsa"): ("エズリ・コンサ", "DF", "1997-10-23", "イングランド", "15"),
+    ("Arsenal", "Riccardo Calafiori"): ("リッカルド・カラフィオーリ", "DF", "2002-05-19", "イタリア", "33"),
+    ("Arsenal", "Marli Salmon"): ("マーリー・サーモン", "DF", "2009-08-29", "イングランド", "89"),
+    ("Arsenal", "Martin Ødegaard"): ("マルティン・エデゴール", "MF", "1998-12-17", "ノルウェー", "8"),
+    ("Arsenal", "Mikel Merino"): ("ミケル・メリーノ", "MF", "1996-06-22", "スペイン", "23"),
+    ("Arsenal", "Kai Havertz"): ("カイ・ハベルツ", "MF", "1999-06-11", "ドイツ", "29"),
+    ("Arsenal", "Martín Zubimendi"): ("マルティン・スビメンディ", "MF", "1999-02-02", "スペイン", "36"),
+    ("Arsenal", "Bruno Guimarães"): ("ブルーノ・ギマランイス", "MF", "1997-11-16", "ブラジル", "39"),
+    ("Arsenal", "Declan Rice"): ("デクラン・ライス", "MF", "1999-01-14", "イングランド", "41"),
+    ("Arsenal", "Andre Annous"): ("アンドレ・ハリマン アヌース", "MF", "2007-12-27", "イングランド", "43"),
+    ("Arsenal", "Ife Ibrahim"): ("イフェ・イブラヒム", "MF", "2008-01-20", "イングランド", "44"),
+    ("Arsenal", "Louie Copley"): ("ルイ・コプリー", "MF", "2006-10-20", "イングランド", "47"),
+    ("Arsenal", "Myles Lewis-Skelly"): ("マイルズ・ルイス スケリー", "MF", "2006-09-26", "イングランド", "49"),
+    ("Arsenal", "Max Dowman"): ("マックス・ダウマン", "MF", "2009-12-31", "イングランド", "56"),
+    ("Arsenal", "Maalik Hashi"): ("マーリク・ハシ", "MF", "2008-09-03", "イングランド", "74"),
+    ("Arsenal", "Bukayo Saka"): ("ブカヨ・サカ", "FW", "2001-09-05", "イングランド", "7"),
+    ("Arsenal", "Eberechi Eze"): ("エベレチ・エゼ", "FW", "1998-06-29", "イングランド", "10"),
+    ("Arsenal", "Viktor Gyökeres"): ("ビクトル・ギェケレシュ", "FW", "1998-06-04", "スウェーデン", "14"),
+    ("Arsenal", "Christos Tzolis"): ("クリストス・ツォリス", "FW", "2002-01-30", "ギリシャ", "17"),
+    ("Arsenal", "Noni Madueke"): ("チュクノンソー・マドゥエケ", "FW", "2002-03-10", "イングランド", "20"),
+    ("Arsenal", "Ceadach O’Neill"): ("シーダッチ・オニール", "FW", "2008-04-10", "北アイルランド", "53"),
+    ("Manchester City", "Gianluigi Donnarumma"): ("ジャンルイジ・ドンナルンマ", "GK", "1999-02-25", "イタリア", "1"),
+    ("Manchester City", "Marcus Bettinelli"): ("マーカス・ベッティネッリ", "GK", "1992-05-24", "イングランド", "13"),
+    ("Manchester City", "Gerónimo Rulli"): ("ヘロニモ・ルジ", "GK", "1992-05-20", "アルゼンチン", "28"),
+    ("Manchester City", "Rúben Dias"): ("ルベン・ディアス", "DF", "1997-05-14", "ポルトガル", "3"),
+    ("Manchester City", "Marc Guéhi"): ("マーク・グエイ", "DF", "2000-07-13", "イングランド", "6"),
+    ("Manchester City", "Rayan Aït-Nouri"): ("ラヤン・アイト ヌーリ", "DF", "2001-06-06", "アルジェリア", "21"),
+    ("Manchester City", "Vitor Reis"): ("ビトール・レイス", "DF", "2006-01-12", "ブラジル", "22"),
+    ("Manchester City", "Josko Gvardiol"): ("ヨシュコ・グバルディオル", "DF", "2002-01-23", "クロアチア", "24"),
+    ("Manchester City", "Abdukodir Khusanov"): ("アブドゥコディル・フサノフ", "DF", "2004-02-29", "ウズベキスタン", "45"),
+    ("Manchester City", "Kaden Braithwaite"): ("カデン・ブレイスウェイト", "DF", "2008-02-08", "イングランド", "61"),
+    ("Manchester City", "Rico Lewis"): ("リコ・ルイス", "DF", "2004-11-21", "イングランド", "82"),
+    ("Manchester City", "Elliot Anderson"): ("エリオット・アンダーソン", "MF", "2002-11-06", "イングランド", "5"),
+    ("Manchester City", "Mateo Kovacic"): ("マテオ・コバチッチ", "MF", "1994-05-06", "クロアチア", "8"),
+    ("Manchester City", "Rayan Cherki"): ("ラヤン・シェルキ", "MF", "2003-08-17", "フランス", "10"),
+    ("Manchester City", "Enzo Fernández"): ("エンソ・フェルナンデス", "MF", "2001-01-17", "アルゼンチン", "17"),
+    ("Manchester City", "Matheus Nunes"): ("マテウス・ヌネス", "MF", "1998-08-27", "ポルトガル", "27"),
+    ("Manchester City", "Ayyoub Bouaddi"): ("アユブ・ブアディ", "MF", "2007-10-02", "モロッコ", "32"),
+    ("Manchester City", "Nico O'Reilly"): ("ニコ・オライリー", "MF", "2005-03-21", "イングランド", "33"),
+    ("Manchester City", "Phil Foden"): ("フィル・フォーデン", "MF", "2000-05-28", "イングランド", "47"),
+    ("Manchester City", "Ryan McAidoo"): ("ライアン・マカイドゥー", "MF", "2008-06-24", "イングランド", "56"),
+    ("Manchester City", "Floyd Samba"): ("フロイド・サンバ", "MF", "2009-01-15", "イングランド", "75"),
+    ("Manchester City", "Iliman Ndiaye"): ("イリマン・ヌディアエ", "FW", "2000-03-06", "セネガル", "7"),
+    ("Manchester City", "Erling Haaland"): ("アーリング・ハーランド", "FW", "2000-07-21", "ノルウェー", "9"),
+    ("Manchester City", "Jérémy Doku"): ("ジェレミ・ドク", "FW", "2002-05-27", "ベルギー", "11"),
+    ("Manchester City", "Allan Elias"): ("アラン・エリアス", "FW", "2004-04-19", "ブラジル", "37"),
+    ("Manchester City", "Antoine Semenyo"): ("アントワヌ・セメンヨ", "FW", "2000-01-07", "ガーナ", "42"),
+}
+sportsnavi_roster_urls = {
+    "Arsenal": "https://soccer.yahoo.co.jp/ws/category/eng/teams/4007/players?gk=52",
+    "Manchester City": "https://soccer.yahoo.co.jp/ws/category/eng/teams/4222/players?gk=52",
+}
+roster_updates = 0
+for collection in (data["players"], data.get("excludedPlayers", [])):
+    for player in collection:
+        club = player.get("club")
+        profile = sportsnavi_roster_profiles.get((club, player.get("nameOriginal")))
+        if not profile:
+            continue
+        jp_name, position, dob, nationality, shirt = profile
+        player["name"] = jp_name
+        player["pos"] = position
+        player["birthDate"] = dob
+        player["age"] = 2026 - int(dob[:4]) - (1 if (12, 31) < (int(dob[5:7]), int(dob[8:10])) else 0)
+        player["ageAsOf"] = "2026-12-31"
+        player["ageVerified"] = True
+        player["ageSource"] = "Sportsnavi club player directory; DOB and age as of 2026-12-31"
+        player["nationality"] = nationality
+        player["shirtNumber"] = shirt
+        player["nameJaMethod"] = "Sportsnavi official club player directory"
+        player["clubVerified"] = True
+        player["positionVerified"] = True
+        player["nationalityVerified"] = True
+        player["sourceTeamAsOf"] = "2026-12-31"
+        player["source"] = "Sportsnavi club player directory checked 2026-12-31"
+        player["sportsnaviRosterSourceUrl"] = sportsnavi_roster_urls[club]
+        player["positionSource"] = "Sportsnavi club player directory"
+        player["nationalitySource"] = "Sportsnavi club player directory"
+        player["shirtNumberSource"] = "Sportsnavi club player directory"
+        roster_updates += 1
+if roster_updates < 50:
+    raise SystemExit(f"Unexpectedly few Sportsnavi roster profile updates: {roster_updates}")
+print(f"Sportsnavi roster profile fields corrected: {roster_updates}")
+
 # EXCLUDED_WITHOUT_APPEARANCES: the playable overseas pool must contain only
 # players with at least one recorded competitive appearance in the supplied
 # season history. Preserve excluded records for audit; do not silently delete.
