@@ -161,6 +161,8 @@ sportsnavi_name_dictionary = {
     ("Manchester United", "Jack Fletcher"): "ジャック・フレッチャー",
     ("Manchester United", "Bendito Mantato"): "ベンディト・マンタト",
     ("Everton", "Christian Nørgaard"): "クリスティアン・ノアゴー",
+    ("Aston Villa", "Victor Lindelöf"): "ビクトル・リンデロフ",
+    ("Tottenham Hotspur", "Xavi Simons"): "シャビ・シモンズ",
 }
 sportsnavi_name_urls = {
     "Brighton & Hove Albion": "https://soccer.yahoo.co.jp/ws/category/eng/teams/100050/directory?gk=52",
