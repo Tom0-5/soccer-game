@@ -43,12 +43,51 @@ current_club_updates = {
     },
 }
 current_club_update_count = 0
+current_rating_updates = {
+    "Robert Lewandowski": {
+        "ovr": 70,
+        "pot": 70,
+        "marketValueEur": 6.3,
+        "marketValueSource": "FotMob transfer value 2026-12-31",
+        "marketValueStatus": "fotmob_current_value_2026",
+        "fotmobRating": 7.19,
+        "fotmobRatingSource": "FotMob MLS 2026 season",
+        "fotmobRatingSourceUrl": "https://www.fotmob.com/players/93447/robert-lewandowski",
+        "sofascoreRating": 6.9,
+        "sofascoreRatingSource": "Sofascore last-12-month average rating",
+        "sofascoreRatingSourceUrl": "https://www.sofascore.com/football/player/robert-lewandowski/41789",
+        "ratingMethod": "OVR derived as rounded mean of FotMob season rating and Sofascore rolling average, multiplied by 10",
+        "ratingRevision": 2,
+        "ratingStatus": "derived_from_fotmob_and_sofascore_ratings_2026",
+        "seasonStats": {
+            "2026": {
+                "season": 2026,
+                "seasonName": "2026 MLS",
+                "seasonStatus": "closed",
+                "appearances": 21,
+                "starts": 17,
+                "minutes": 1490,
+                "goals": 10,
+                "assists": 4,
+                "fotmobRating": 7.19
+            }
+        },
+        "statsSource": "FotMob MLS 2026 player profile",
+        "statsVerified": True,
+        "statsVerificationStatus": "fotmob_2026_season_stats_confirmed"
+    }
+}
+current_rating_update_count = 0
 for collection in (data["players"], data.get("excludedPlayers", [])):
     for player in collection:
         update = current_club_updates.get(player.get("nameOriginal"))
         if update:
             player.update(update)
             current_club_update_count += 1
+        rating_update = current_rating_updates.get(player.get("nameOriginal"))
+        if rating_update:
+            player.update(rating_update)
+            current_rating_update_count += 1
 
 efhub_name_dictionary = {
     ("Arsenal", "Martin Ødegaard"): "マルティン ウーデゴーア",
@@ -99,6 +138,7 @@ for collection in (data["players"], data.get("excludedPlayers", [])):
 print(f"Corrupted Japanese-name character repairs: {normalization_updates}")
 print(f"eFHUB Japanese-name corrections: {efhub_name_updates}")
 print(f"Current club corrections: {current_club_update_count}")
+print(f"Current rating corrections: {current_rating_update_count}")
 
 html = html[:start] + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + html[end:]
 
