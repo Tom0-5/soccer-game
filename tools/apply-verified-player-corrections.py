@@ -14,7 +14,7 @@ for i in range(start, len(html)):
     ch = html[i]
     if in_string:
         if escaped: escaped = False
-        elif ch == "\\\\": escaped = True
+        elif ch == "\\": escaped = True
         elif ch == '"': in_string = False
     else:
         if ch == '"': in_string = True
