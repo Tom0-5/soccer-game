@@ -31,6 +31,25 @@ data = json.loads(html[start:end])
 
 # Japanese names verified against eFHUB's Japanese player pages.
 # Match by exact English player name and club where the source confirms the identity.
+# Current-club corrections verified against current club records; never infer from old team snapshot.
+current_club_updates = {
+    "Robert Lewandowski": {
+        "club": "Chicago Fire",
+        "league": "MLS",
+        "sourceTeamAsOf": "2026-12-31",
+        "clubVerified": True,
+        "clubVerificationStatus": "current_club_confirmed_chicago_fire_2026",
+        "clubSourceUrl": "https://www.chicagofirefc.com/players/robert-lewandowski/",
+    },
+}
+current_club_update_count = 0
+for collection in (data["players"], data.get("excludedPlayers", [])):
+    for player in collection:
+        update = current_club_updates.get(player.get("nameOriginal"))
+        if update:
+            player.update(update)
+            current_club_update_count += 1
+
 efhub_name_dictionary = {
     ("Arsenal", "Martin Ødegaard"): "マルティン ウーデゴーア",
     ("Aston Villa", "Leon Goretzka"): "レオン ゴレツカ",
@@ -79,6 +98,7 @@ for collection in (data["players"], data.get("excludedPlayers", [])):
         player["name"] = repaired
 print(f"Corrupted Japanese-name character repairs: {normalization_updates}")
 print(f"eFHUB Japanese-name corrections: {efhub_name_updates}")
+print(f"Current club corrections: {current_club_update_count}")
 
 html = html[:start] + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + html[end:]
 
