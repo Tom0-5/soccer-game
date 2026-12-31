@@ -175,3 +175,14 @@ Verified import output:
 Important freshness limitation: dynamic release lookup prevents the importer from remaining pinned to an old tag, but it cannot create newer source data. At the time of this run, the upstream repository still exposed only the 2026-11-10 release. The weekly check will automatically use a newer release when one is actually published. It does not prove that the underlying source currently contains match data through 2026-12-31.
 
 The importer writes only `seasonStats`, `statsSource`, and `statsVerified`. OVR, POT, marketValueEur, age, and positions remain unchanged. The workflow is on the audit branch only; production `main` and the public game site were not changed.
+
+
+## Sportsnavi spot-check of age-audit exceptions (2026-12-31)
+
+Sportsnavi roster/profile pages were checked for several of the seven 11footy-vs-game age exceptions. These are source checks only; no player ages were edited.
+
+- Calvin Bassey: Sportsnavi Fulham player profile gives DOB 1999-12-31 and nationality Nigeria. [Profile](https://soccer.yahoo.co.jp/ws/category/eng/teams/102785/players/11835?gk=52). Sportsnavi's search-indexed age label showed 26, while the DOB-based age on the explicit audit reference date 2026-12-31 is 27. Use the DOB and a consistent reference date, not the page's cached age label.
+- Max Dowman: Sportsnavi Arsenal player profile gives DOB 2009-12-31 and nationality England. [Profile](https://soccer.yahoo.co.jp/ws/category/eng/teams/4007/players/51488?gk=52). The roster also lists the same DOB. On 2026-12-31 his DOB-based age is 17; the profile's indexed age label showed 16.
+- Joe Scally: Sportsnavi Borussia Mönchengladbach roster lists DOB 2002-12-31, nationality USA, position DF. [Roster](https://soccer.yahoo.co.jp/ws/category/ger/teams/4231/players?gk=56). On 2026-12-31 his DOB-based age is 24.
+
+This spot-check confirms the DOB-based calculation rule and shows why displayed age labels can lag the declared audit date. The remaining four exceptions (Leif Davis, Djené, Zakaria El Ouahdi, Ludovic Blas) still require individual Sportsnavi DOB confirmation. No exception is auto-corrected until the source identity, club and DOB are all corroborated.
