@@ -208,6 +208,7 @@ efhub_name_dictionary = {
     "Callum Wilson": "カラム ウィルソン",
     "Chris Wood": "クリス ウッド",
     "Gonzalo García": "ゴンサロ ガルシア",
+    "Jamie Gittens": "ジェイミー ギッテンス",
     "Sandro Tonali": "サンドロ トナーリ",
     "Pedro Porro": "ペドロ ポロ",
 }
