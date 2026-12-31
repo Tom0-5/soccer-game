@@ -197,6 +197,8 @@ efhub_name_dictionary = {
     "Javi Guerra": "ハビ ゲラ",
     "Enzo Boyomo": "エンゾ ボヨモ",
     "Tyrhys Dolan": "タイライズ ドラン",
+    "Javi Hernandez": "ハビ エルナンデス",
+    "Giacomo Quagliata": "ジャコモ クアッリャータ",
     "Scott McTominay": "スコット マクトミネイ",
     "Vitinha": "ヴィティーニャ",
     "Nico Paz": "ニコ パス",
