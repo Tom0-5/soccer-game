@@ -135,6 +135,8 @@ efhub_name_dictionary = {
     "James Garner": "ジェームズ ガーナー",
     "Bruno Guimarães": "ブルーノ ギマランイス",
     "Ronald Araújo": "ロナルド アラウホ",
+    "Micky van de Ven": "ミッキー ファン デ フェン",
+    "Maxence Lacroix": "マクサンス ラクロワ",
     "Jordan Henderson": "ジョーダン ヘンダーソン",
     "Matz Sels": "マッツ セルス",
     "Youri Tielemans": "ユーリ ティーレマンス",
